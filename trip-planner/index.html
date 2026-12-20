@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripPlanner 3D — Multi-Agent AI Trip Planning</title>
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Custom 3D Glassmorphic Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Three.js 0.187.0 ES Module Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            inter: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#0a1124',
+              900: '#0c152e',
+              800: '#132042',
+            },
+            canvas: '#eef3fb',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen flex text-slate-900">
+
+  <!-- ==================== AMBIENT 3D PARTICLE SKY ==================== -->
+  <canvas id="ambient3dCanvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== MOBILE SIDEBAR BACKDROP ==================== -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 hidden md:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+  <!-- ==================== FIXED LEFT SIDEBAR (3D Glass Dock) ==================== -->
+  <aside id="sidebar" class="sidebar-bg fixed top-0 left-0 z-50 h-screen w-[256px] flex flex-col justify-between px-4 py-6 text-slate-300 transition-transform duration-300 -translate-x-full md:translate-x-0">
+    <div>
+      <!-- 3D Floating Brand Logo -->
+      <div class="flex items-center justify-between px-2 mb-8">
+        <button type="button" onclick="switchPage('home')" class="flex flex-col items-center w-full group focus:outline-none">
+          <div class="w-12 h-12 rounded-2xl logo-gradient logo-3d-badge flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-paper-plane text-white text-xl"></i>
+          </div>
+          <span class="text-white font-extrabold text-xl tracking-tight leading-none">TripPlanner <span class="text-cyan-400 text-xs font-bold align-top">3D</span></span>
+          <span class="text-[11px] text-slate-400 tracking-wide mt-1">Plan. Explore. Travel.</span>
+        </button>
+        <button type="button" aria-label="Close navigation menu" onclick="toggleMobileSidebar(false)" class="md:hidden text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="space-y-1.5" id="sidebarNav" aria-label="Primary navigation">
+        <button type="button" data-page="home" onclick="switchPage('home')" class="nav-btn nav-item-active w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold text-white">
+          <i class="fa-solid fa-house w-5 text-center text-base"></i>
+          <span>Home</span>
+          <span class="ml-auto text-[9px] font-extrabold uppercase tracking-wider bg-cyan-400/20 text-cyan-200 px-2 py-0.5 rounded-full">3D</span>
+        </button>
+        <button type="button" data-page="trips" onclick="switchPage('trips')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">
+          <i class="fa-solid fa-suitcase-rolling w-5 text-center text-base"></i>
+          <span>My Trips</span>
+          <span id="sidebarTripsBadge" class="ml-auto text-[10px] font-bold bg-white/15 px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button type="button" data-page="saved" onclick="switchPage('saved')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">
+          <i class="fa-solid fa-bookmark w-5 text-center text-base"></i>
+          <span>Saved Plans</span>
+          <span id="sidebarSavedBadge" class="ml-auto text-[10px] font-bold bg-indigo-500/30 text-indigo-200 px-2 py-0.5 rounded-full">4</span>
+        </button>
+        <button type="button" data-page="settings" onclick="switchPage('settings')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">
+          <i class="fa-solid fa-gear w-5 text-center text-base"></i>
+          <span>Settings</span>
+        </button>
+        <button type="button" data-page="help" onclick="switchPage('help')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">
+          <i class="fa-regular fa-circle-question w-5 text-center text-base"></i>
+          <span>Help &amp; Support</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom Go Premium Card & Footer -->
+    <div class="space-y-4">
+      <div class="relative overflow-hidden rounded-2xl border border-white/10 shadow-xl">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=500&q=80" alt="Mountains" class="absolute inset-0 w-full h-full object-cover opacity-55" onerror="this.style.display='none'" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0a1124] via-[#0c152e]/80 to-[#0c152e]/60"></div>
+        <div class="relative p-4 text-center">
+          <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center">
+            <i class="fa-solid fa-crown text-amber-400 text-base"></i>
+          </div>
+          <h4 class="text-white font-bold text-sm">Go Premium</h4>
+          <p class="text-[11px] text-slate-300 mt-1 mb-3 leading-snug">Unlock advanced AI agents &amp; 3D trip previews!</p>
+          <button type="button" onclick="openPremiumModal()" class="btn-purple w-full py-2 rounded-xl text-white text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-95">
+            <span>Upgrade</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center text-[10px] text-slate-500 leading-relaxed">
+        <p>© 2025 <span class="text-slate-300 font-semibold">TripPlanner</span></p>
+        <p>Crafted in <span class="text-cyan-400 font-semibold">WebGL 3D</span> for Travelers</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <div class="relative z-10 flex-1 md:pl-[256px] min-h-screen flex flex-col w-full max-w-full">
+
+    <!-- STICKY TOP BAR -->
+    <header class="sticky top-0 z-30 bg-white/75 backdrop-blur-xl border-b border-slate-200/70 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3 transition-colors duration-300">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Mobile Menu Button -->
+        <button type="button" aria-label="Open navigation menu" onclick="toggleMobileSidebar(true)" class="md:hidden px-3 py-2 rounded-xl bg-indigo-600/20 border border-indigo-400/40 flex items-center gap-2 text-indigo-200 text-xs font-bold shadow-sm shrink-0">
+          <i class="fa-solid fa-bars"></i>
+          <span>Menu</span>
+        </button>
+
+        <!-- Breadcrumb / Active Page Pill -->
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="hidden sm:inline text-xs font-medium text-slate-400">TripPlanner 3D</span>
+          <i class="hidden sm:inline fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+          <span id="topBarPageBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold truncate">
+            <i class="fa-solid fa-house text-[11px]"></i>
+            Home
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Controls: Daylight / Cosmic 3D Switch + AI Agent Status + Profile -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button type="button" id="cosmicToggleBtn" onclick="toggleCosmicMode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold shadow-sm transition" title="Switch between Daylight 3D Glass (Default) and Cosmic 3D Dark">
+          <i id="cosmicToggleIcon" class="fa-solid fa-moon text-cyan-300"></i>
+          <span id="cosmicToggleLabel" class="hidden sm:inline">Cosmic 3D</span>
+        </button>
+
+        <button type="button" onclick="switchPage('settings', 'agents')" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition" title="Click to configure AI agents">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 agent-dot"></span>
+          <span>4/4 AI Agents Online</span>
+        </button>
+
+        <button type="button" id="privacyStatusBtn" onclick="switchPage('settings', 'security')" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition" title="View Privacy Vault & MongoDB Encryption Settings">
+          <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+          <span id="privacyStatusLabel">Privacy Vault</span>
+        </button>
+
+        <button type="button" onclick="switchPage('settings', 'profile')" class="flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#0f172a] hover:bg-[#1e293b] text-white text-xs font-semibold shadow-md transition">
+          <div id="headerProfileAvatar" class="w-7 h-7 rounded-full logo-gradient flex items-center justify-center text-[11px] font-bold">GT</div>
+          <span id="headerProfileName" class="hidden sm:inline">Guest Traveler</span>
+          <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 hidden sm:inline"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== PAGE CONTAINER ==================== -->
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1400px] w-full mx-auto">
+
+      <!-- ======================================================== -->
+      <!-- PAGE 1: HOME (Interactive 3D Earth Globe Hero)            -->
+      <!-- ======================================================== -->
+      <section id="page-home" class="page-section active">
+        <!-- Interactive 3D Hero Stage -->
+        <div class="hero-3d-stage relative rounded-[26px] overflow-hidden mb-14">
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[420px] lg:min-h-[460px]">
+            <!-- Left Hero Copy & Quick 3D Destination Switcher -->
+            <div class="lg:col-span-5 relative z-10 px-6 sm:px-9 pt-8 pb-6 lg:pb-20">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-cyan-300/30 text-cyan-200 text-xs font-semibold mb-4">
+                <i class="fa-solid fa-cube text-cyan-300"></i>
+                <span>3D Interactive Multi-Agent Engine</span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl xl:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                <span class="text-gradient-ai">AI</span> Trip Planner <span class="text-cyan-300">3D</span>
+              </h1>
+              <p class="text-slate-300 text-sm mt-2.5 max-w-md leading-relaxed">
+                Explore travel destinations on an interactive 3D Earth, scroll to zoom from full-Earth space down to state scale, and preview 3D mountain terrain.
+              </p>
+
+              <!-- Dual From + To Route Controls & Globe Pin Picker Mode -->
+              <div class="mt-4 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Type Any Route (From → To)</span>
+                  <div class="inline-flex items-center gap-1 p-0.5 rounded-full bg-white/10 border border-white/15">
+                    <button type="button" id="pinModeFromBtn" onclick="setGlobePinMode('from')" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold text-slate-300 hover:text-white transition">Pin Origin</button>
+                    <button type="button" id="pinModeToBtn" onclick="setGlobePinMode('to')" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500 text-slate-950 transition">Pin Dest</button>
+                  </div>
+                </div>
+                <datalist id="cityDatalist"></datalist>
+                <div class="flex items-center gap-2">
+                  <input id="heroFromInput" type="text" list="cityDatalist" aria-label="Origin city" placeholder="From city (e.g. Delhi, Indore)" value="" onchange="onCityInputChanged('from', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();onCityInputChanged('from', this.value);}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/20 text-white text-xs font-bold placeholder:text-slate-400 focus:outline-none focus:border-cyan-400" />
+                  <button type="button" onclick="swapRouteCities()" title="Swap Origin and Destination" aria-label="Swap route cities" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-cyan-300 flex items-center justify-center shrink-0 transition">
+                    <i class="fa-solid fa-right-left text-xs"></i>
+                  </button>
+                  <input id="heroToInput" type="text" list="cityDatalist" aria-label="Destination city" placeholder="To city (e.g. Manali, London)" value="" onchange="onCityInputChanged('to', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();onCityInputChanged('to', this.value);}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900/80 border border-white/20 text-white text-xs font-bold placeholder:text-slate-400 focus:outline-none focus:border-cyan-400" />
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="selectHeroRoutePill('manali', this)" class="hero-route-pill px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-slate-200 hover:bg-white/20 text-[11px] font-semibold transition">Manali</button>
+                  <button type="button" onclick="selectCustomQuickRoute('Indore', 'Ujjain')" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-amber-200 hover:bg-amber-400/20 text-[11px] font-semibold transition">Indore → Ujjain</button>
+                  <button type="button" onclick="selectHeroRoutePill('goa', this)" class="hero-route-pill px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-slate-200 hover:bg-white/20 text-[11px] font-semibold transition">Goa</button>
+                  <button type="button" onclick="selectHeroRoutePill('jaipur', this)" class="hero-route-pill px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-slate-200 hover:bg-white/20 text-[11px] font-semibold transition">Jaipur</button>
+                  <button type="button" onclick="selectHeroRoutePill('dubai', this)" class="hero-route-pill px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-slate-200 hover:bg-white/20 text-[11px] font-semibold transition">Dubai</button>
+                  <button type="button" onclick="selectHeroRoutePill('london', this)" class="hero-route-pill px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-slate-200 hover:bg-white/20 text-[11px] font-semibold transition">London</button>
+                  <button type="button" onclick="selectHeroRoutePill('paris', this)" class="hero-route-pill px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-slate-200 hover:bg-white/20 text-[11px] font-semibold transition">Paris</button>
+                </div>
+              </div>
+
+              <!-- Launch 3D Landmark & AI Chat CTA -->
+              <div class="mt-4 flex flex-wrap gap-2.5">
+                <button type="button" onclick="openActiveHeroTerrain()" class="btn-gradient px-4 py-2.5 rounded-xl text-white text-xs font-bold inline-flex items-center gap-2">
+                  <i class="fa-solid fa-landmark"></i> Launch 3D Scene View
+                </button>
+                <button type="button" onclick="toggleFloatingAiChat(true)" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-200 text-xs font-bold inline-flex items-center gap-2 transition">
+                  <i class="fa-solid fa-wand-magic-sparkles text-cyan-300"></i> Ask AI Planner
+                </button>
+                <button type="button" onclick="openActiveHeroDrawer('all')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold inline-flex items-center gap-2 transition">
+                  <i class="fa-solid fa-table-columns text-indigo-300"></i> Trip Details Sidebar
+                </button>
+              </div>
+
+              <!-- Active Destination & Live Weather HUD Pills -->
+              <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                <div id="heroRouteHud" class="hud-pill-3d px-3.5 py-2 rounded-2xl text-xs text-white inline-flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-xl logo-gradient flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-plane-up text-xs"></i>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-cyan-300 font-bold uppercase">Live Route Telemetry • Scroll Earth to Zoom</div>
+                    <div id="heroRouteHudLabel" class="font-extrabold">Select Origin &amp; Destination — Global flights cruising</div>
+                  </div>
+                </div>
+                <button type="button" id="heroWeatherPill" onclick="openActiveHeroDrawer('weather')" title="Click to inspect full 4-day destination forecast" class="hud-pill-3d px-3.5 py-2 rounded-2xl text-xs text-white inline-flex items-center gap-2.5 text-left">
+                  <span id="heroWeatherEmoji" class="text-base leading-none">🌍</span>
+                  <div>
+                    <div class="text-[10px] text-cyan-300 font-bold uppercase">Live Weather</div>
+                    <div id="heroWeatherText" class="font-bold">Select a destination</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Interactive Google-Earth-Style 3D Globe Viewport -->
+            <div class="lg:col-span-7 relative h-[350px] sm:h-[410px] lg:h-[460px] w-full">
+              <canvas id="hero3dCanvas" aria-label="Interactive 3D Earth Globe"></canvas>
+              <div id="heroPinOverlay" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+              <!-- Floating 3D Zoom & Telemetry HUD Controls -->
+              <div class="absolute top-3.5 right-3.5 flex flex-wrap items-center justify-end gap-2 z-20">
+                <div class="hud-pill-3d px-3 py-1.5 rounded-full text-[11px] font-bold text-cyan-200 flex items-center gap-2 pointer-events-none">
+                  <i class="fa-solid fa-earth-asia text-cyan-300"></i>
+                  <span id="heroZoomBadge">Full Earth</span>
+                </div>
+                <div class="hud-pill-3d p-1 rounded-full flex items-center gap-1">
+                  <button type="button" onclick="window.TripPlanner3D?.zoomIn()" title="Zoom In (Max: State View)" aria-label="Zoom In" class="w-7 h-7 rounded-full hover:bg-white/15 text-white text-xs font-bold flex items-center justify-center transition">
+                    <i class="fa-solid fa-plus"></i>
+                  </button>
+                  <button type="button" onclick="window.TripPlanner3D?.zoomOut()" title="Zoom Out (Full Earth)" aria-label="Zoom Out" class="w-7 h-7 rounded-full hover:bg-white/15 text-white text-xs font-bold flex items-center justify-center transition">
+                    <i class="fa-solid fa-minus"></i>
+                  </button>
+                  <button type="button" onclick="window.TripPlanner3D?.viewFullEarth()" title="Reset to Full Earth" class="px-2.5 h-7 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 text-[10px] font-bold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-expand"></i> Full
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlapping Glassmorphic 3D Search Bar (All Controls Fully Interactive) -->
+        <div class="tp-card card-3d -mt-20 relative z-20 p-3 sm:p-4 mx-2 sm:mx-6 mb-5">
+          <div class="flex flex-wrap gap-2 mb-3 px-1">
+            <button type="button" data-mode="plan" onclick="selectHomeMode('plan', this)" class="home-mode-btn px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+              <i class="fa-solid fa-plane-departure"></i> Plan a Trip
+            </button>
+            <button type="button" data-mode="compare" onclick="selectHomeMode('compare', this)" class="home-mode-btn px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-scale-balanced"></i> Compare Options
+            </button>
+            <button type="button" data-mode="itinerary" onclick="selectHomeMode('itinerary', this)" class="home-mode-btn px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-route"></i> Build Itinerary
+            </button>
+            <button type="button" data-mode="budget" onclick="selectHomeMode('budget', this)" class="home-mode-btn px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200/70 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-wallet"></i> Check Budget
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-center">
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition">
+              <i class="fa-solid fa-location-dot text-indigo-600 text-sm shrink-0"></i>
+              <div class="min-w-0 flex-1">
+                <label for="homeFromInput" class="text-[10px] text-slate-400 font-semibold uppercase block">From (Any City)</label>
+                <input id="homeFromInput" type="text" list="cityDatalist" value="" placeholder="Type origin city..." onchange="onCityInputChanged('from', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();onCityInputChanged('from', this.value);}" class="bg-transparent text-sm font-semibold text-slate-800 w-full focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition">
+              <i class="fa-solid fa-mountain-sun text-cyan-600 text-sm shrink-0"></i>
+              <div class="min-w-0 flex-1">
+                <label for="homeToInput" class="text-[10px] text-slate-400 font-semibold uppercase block">To (Any City)</label>
+                <input id="homeToInput" type="text" list="cityDatalist" value="" placeholder="Type destination city..." onchange="onCityInputChanged('to', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();onCityInputChanged('to', this.value);}" class="bg-transparent text-sm font-semibold text-slate-800 w-full focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition">
+              <i class="fa-regular fa-calendar text-violet-600 text-sm shrink-0"></i>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between">
+                  <label for="homeStartDate" class="text-[10px] text-slate-400 font-semibold uppercase">Dates</label>
+                  <span id="homeDaysBadge" class="text-[10px] font-bold text-cyan-500">5 Days</span>
+                </div>
+                <div class="flex items-center gap-1 text-[11px] font-semibold text-slate-800">
+                  <input id="homeStartDate" type="date" value="2025-04-18" onchange="updatePlannerCalculations()" class="bg-transparent w-full min-w-0 focus:outline-none" />
+                  <span>–</span>
+                  <input id="homeEndDate" type="date" value="2025-04-22" onchange="updatePlannerCalculations()" class="bg-transparent w-full min-w-0 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition">
+              <i class="fa-solid fa-user-group text-emerald-600 text-sm shrink-0"></i>
+              <div class="min-w-0 flex-1">
+                <label for="homeTravelers" class="text-[10px] text-slate-400 font-semibold uppercase block">Travelers</label>
+                <select id="homeTravelers" onchange="updatePlannerCalculations()" class="bg-transparent text-sm font-semibold text-slate-800 w-full focus:outline-none cursor-pointer">
+                  <option value="1">1 Solo</option>
+                  <option value="2" selected>2 People</option>
+                  <option value="3">3 People</option>
+                  <option value="4">4 Group</option>
+                  <option value="6">6 Family</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition">
+              <i class="fa-solid fa-wallet text-amber-600 text-sm shrink-0"></i>
+              <div class="min-w-0 flex-1">
+                <label for="homeBudgetInput" class="text-[10px] text-slate-400 font-semibold uppercase block">Budget (₹)</label>
+                <input id="homeBudgetInput" type="number" min="4000" step="1000" value="30000" oninput="updatePlannerCalculations()" class="bg-transparent text-sm font-semibold text-slate-800 w-full focus:outline-none" />
+              </div>
+            </div>
+            <button type="button" onclick="handlePlanMyTrip()" class="btn-gradient text-white font-bold text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2">
+              <span>Plan My Trip</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Home Mode Workbench (Compare / Itinerary Builder / Budget Optimizer) -->
+        <div id="homeModePanel" class="hidden tp-card card-3d p-5 mx-2 sm:mx-6 mb-6"></div>
+
+        <!-- 5 Feature Chips (Interactive 3D Tactile Buttons + 3D Icon Cubes) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-7">
+          <button type="button" onclick="selectHomeMode('compare')" class="card-3d text-left flex items-center gap-3 p-3.5 rounded-2xl bg-blue-50/80 border border-blue-100 hover:border-cyan-400/60 transition">
+            <div class="icon-3d w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-bolt"></i></div>
+            <div><div class="text-xs font-bold text-slate-800">Smart Comparison</div><div class="text-[10px] text-slate-500">Train • Bus • Flight</div></div>
+          </button>
+          <button type="button" onclick="selectHomeMode('compare')" class="card-3d text-left flex items-center gap-3 p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-100 hover:border-cyan-400/60 transition">
+            <div class="icon-3d w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-bed"></i></div>
+            <div><div class="text-xs font-bold text-slate-800">Best Stays</div><div class="text-[10px] text-slate-500">Hotels &amp; Homestays</div></div>
+          </button>
+          <button type="button" onclick="selectHomeMode('itinerary')" class="card-3d text-left flex items-center gap-3 p-3.5 rounded-2xl bg-pink-50/80 border border-pink-100 hover:border-cyan-400/60 transition">
+            <div class="icon-3d w-9 h-9 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-location-dot"></i></div>
+            <div><div class="text-xs font-bold text-slate-800">Top Attractions</div><div class="text-[10px] text-slate-500">Places &amp; Activities</div></div>
+          </button>
+          <button type="button" onclick="selectHomeMode('budget')" class="card-3d text-left flex items-center gap-3 p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-100 hover:border-cyan-400/60 transition">
+            <div class="icon-3d w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-calculator"></i></div>
+            <div><div class="text-xs font-bold text-slate-800">Budget Optimizer</div><div class="text-[10px] text-slate-500">Plan within budget</div></div>
+          </button>
+          <button type="button" onclick="openActiveHeroTerrain()" class="card-3d text-left flex items-center gap-3 p-3.5 rounded-2xl bg-teal-50/80 border border-teal-100 hover:border-cyan-400/60 transition col-span-2 sm:col-span-1">
+            <div class="icon-3d w-9 h-9 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-cube"></i></div>
+            <div><div class="text-xs font-bold text-slate-800">3D Terrain View</div><div class="text-[10px] text-slate-500">Interactive Peaks</div></div>
+          </button>
+        </div>
+
+        <!-- Personalized Plan Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-star text-amber-400"></i> Your Personalized Trip Plan
+              </h2>
+              <button type="button" onclick="switchPage('trips')" class="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3.5 py-1.5 rounded-full transition">View All Trips →</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <!-- Best Pick 3D Card (Click anywhere on card to open Full Trip Details Sidebar) -->
+              <div id="bestPickCard" onclick="if(!event.target.closest('button')){openActiveHeroDrawer('all');}" class="card-3d md:col-span-7 relative rounded-[22px] overflow-hidden min-h-[295px] shadow-lg group cursor-pointer" title="Click to open Right Trip Details Sidebar">
+                <img id="bestPickImg" src="https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80" alt="Destination Valley" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/800x500/1e293b/ffffff?text=Trip+Plan'" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0a1124]/95 via-[#0a1124]/30 to-transparent"></div>
+                <div class="relative h-full p-5 flex flex-col justify-between card-3d-pop">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-extrabold shadow">
+                      <i class="fa-solid fa-trophy"></i> Best Pick
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                      <span id="bestPickWeatherBadge" class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-md border border-cyan-300/35 text-cyan-200 text-[11px] font-bold">⛅ --°C</span>
+                      <button type="button" id="bestPickTerrainBtn" onclick="openActiveHeroTerrain()" class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[11px] font-bold hover:bg-white/25 transition">
+                        <i class="fa-solid fa-cubes mr-1 text-cyan-300"></i> 3D Terrain
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 id="bestPickTitle" class="text-2xl font-extrabold text-white">Choose Your Route</h3>
+                    <p class="text-xs text-slate-200 mt-1 flex flex-wrap items-center gap-2">
+                      <span id="bestPickDays"><i class="fa-regular fa-clock mr-1"></i>5 Days</span>•
+                      <span id="bestPickPeople"><i class="fa-solid fa-user-group mr-1"></i>2 People</span>•
+                      <span id="bestPickBudget" class="text-cyan-300 font-bold">Instant AI Quote</span>
+                    </p>
+                    <p id="bestPickDesc" class="text-xs text-slate-300 mt-2">Enter any From &amp; To cities above, click pins on the 3D Earth, or ask the AI Chat Assistant.</p>
+                    <div class="flex flex-wrap gap-2 mt-4">
+                      <button type="button" id="bestPickPlanBtn" onclick="openActiveHeroDrawer()" class="btn-gradient px-4 py-2.5 rounded-xl text-white text-xs font-bold inline-flex items-center gap-2">
+                        View Full Plan <i class="fa-solid fa-arrow-right"></i>
+                      </button>
+                      <button type="button" onclick="openActiveHeroTerrain()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-vr-cardboard text-cyan-300"></i> Explore 3D
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 Summary Tiles -->
+              <div class="md:col-span-5 flex flex-col justify-between gap-2.5">
+                <button type="button" onclick="openActiveHeroDrawer('transport')" class="tp-card tp-card-interactive card-3d p-3.5 flex items-center gap-3.5 text-left w-full">
+                  <div class="icon-3d w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-plane-up"></i></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm font-bold text-slate-800">Train • Flight • Bus Details</div>
+                    <div id="tileTransportText" class="text-xs text-slate-500">Pick cities for live travel time &amp; fares</div>
+                  </div>
+                  <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </button>
+                <button type="button" onclick="openActiveHeroDrawer('hotels')" class="tp-card tp-card-interactive card-3d p-3.5 flex items-center gap-3.5 text-left w-full">
+                  <div class="icon-3d w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-hotel"></i></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm font-bold text-slate-800">Available Hotels</div>
+                    <div id="tileHotelText" class="text-xs text-slate-500">Select a destination to compare stays</div>
+                  </div>
+                  <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </button>
+                <button type="button" onclick="openActiveHeroDrawer('places')" class="tp-card tp-card-interactive card-3d p-3.5 flex items-center gap-3.5 text-left w-full">
+                  <div class="icon-3d w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-mountain"></i></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm font-bold text-slate-800">Top Places to Visit</div>
+                    <div id="tilePlacesText" class="text-xs text-slate-500">Sightseeing highlights appear here</div>
+                  </div>
+                  <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </button>
+                <button type="button" onclick="selectHomeMode('budget')" class="tp-card tp-card-interactive card-3d p-3.5 flex items-center gap-3.5 text-left w-full">
+                  <div class="icon-3d w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-wallet"></i></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-sm font-bold text-slate-800">Total Budget</div>
+                    <div id="tileBudgetText" class="text-xs text-slate-500 font-semibold">Set cities &amp; budget for live match</div>
+                  </div>
+                  <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dark-header Your Trip Itinerary -->
+          <div class="lg:col-span-4 tp-card card-3d overflow-hidden flex flex-col">
+            <div class="bg-[#0f1a38] text-white px-5 py-4 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-regular fa-calendar-check text-cyan-400"></i>
+                <h3 id="homeItineraryTitle" class="font-bold text-sm">Your Trip Itinerary</h3>
+              </div>
+              <button type="button" onclick="openActiveHeroTerrain()" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-cyan-400/20 text-cyan-300 hover:bg-cyan-400/30 transition">
+                3D Flyover
+              </button>
+            </div>
+            <div id="homeItineraryList" class="p-4 space-y-3.5 flex-1">
+              <div class="rounded-xl border border-dashed border-slate-300/80 p-4 text-center text-xs text-slate-500 space-y-2">
+                <i class="fa-solid fa-compass text-xl text-indigo-500"></i>
+                <div class="font-bold text-slate-700">No Route Selected Yet</div>
+                <p>Choose an Origin &amp; Destination above or chat with the AI Planner to generate your day-by-day itinerary.</p>
+              </div>
+            </div>
+            <div class="px-4 pb-4">
+              <button type="button" onclick="downloadActiveItinerary()" class="w-full py-2.5 rounded-xl border border-indigo-300 text-indigo-700 hover:bg-indigo-50 text-xs font-bold flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-download"></i> Download Itinerary
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PAGE 2: MY TRIPS (With 3D Multi-Agent Orbital Core)       -->
+      <!-- ======================================================== -->
+      <section id="page-trips" class="page-section">
+        <!-- Scenic Compact Hero Header Banner -->
+        <div class="relative rounded-[22px] overflow-hidden shadow-lg mb-6">
+          <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=80" alt="My Trips Banner" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />
+          <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-indigo-950/75"></div>
+          <div class="relative px-6 sm:px-8 py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-cyan-200 text-[11px] font-semibold mb-2">
+                <i class="fa-solid fa-robot"></i> 3D Multi-Agent Trip Tracker
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">My Trips</h1>
+              <p class="text-slate-300 text-xs sm:text-sm mt-1">Track active itineraries, live 3D agent sync, and interactive mountain route previews</p>
+            </div>
+            <button type="button" onclick="switchPage('home')" class="btn-gradient px-5 py-3 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 shrink-0">
+              <i class="fa-solid fa-plus"></i> Plan New Trip
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Stats Row (4 3D Tilt KPI Cards + 3D Icon Cubes) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="tp-card card-3d p-4 sm:p-5 flex items-center gap-4">
+            <div class="icon-3d w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-plane-departure"></i>
+            </div>
+            <div>
+              <div class="text-xs font-medium text-slate-500">Upcoming Trips</div>
+              <div id="upcomingTripsCount" class="text-2xl font-extrabold text-slate-900">0</div>
+            </div>
+          </div>
+          <div class="tp-card card-3d p-4 sm:p-5 flex items-center gap-4">
+            <div class="icon-3d w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-piggy-bank"></i>
+            </div>
+            <div>
+              <div class="text-xs font-medium text-slate-500">Total Budget Saved</div>
+              <div id="savedBudgetTotal" class="text-2xl font-extrabold text-slate-900">₹0</div>
+            </div>
+          </div>
+          <div class="tp-card card-3d p-4 sm:p-5 flex items-center gap-4">
+            <div class="icon-3d w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+              <div class="text-xs font-medium text-slate-500">Completed Trips</div>
+              <div id="completedTripsCount" class="text-2xl font-extrabold text-slate-900">0</div>
+            </div>
+          </div>
+          <div class="tp-card card-3d p-4 sm:p-5 flex items-center gap-4">
+            <div class="icon-3d w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-microchip"></i>
+            </div>
+            <div>
+              <div class="text-xs font-medium text-slate-500">Active AI Agents</div>
+              <div class="text-2xl font-extrabold text-slate-900">4/4 <span class="text-xs font-bold text-emerald-600">Online</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs + Search Bar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-2 overflow-x-auto pb-1" id="tripFilterTabs">
+            <button type="button" data-filter="all" onclick="filterTrips('all', this)" class="trip-tab px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold whitespace-nowrap shadow-sm transition">All Trips</button>
+            <button type="button" data-filter="upcoming" onclick="filterTrips('upcoming', this)" class="trip-tab px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap transition">Upcoming</button>
+            <button type="button" data-filter="ongoing" onclick="filterTrips('ongoing', this)" class="trip-tab px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap transition">Ongoing</button>
+            <button type="button" data-filter="completed" onclick="filterTrips('completed', this)" class="trip-tab px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap transition">Completed</button>
+            <button type="button" data-filter="cancelled" onclick="filterTrips('cancelled', this)" class="trip-tab px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap transition">Cancelled</button>
+          </div>
+          <div class="relative w-full md:w-72">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="tripSearchInput" oninput="applyTripFilters()" type="text" placeholder="Search destination or date..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400" />
+          </div>
+        </div>
+
+        <!-- User Planned Trips Grid (Starts Empty — Populated by User & Encrypted MongoDB Vault) -->
+        <h3 id="tripsSectionHeading" class="hidden text-base font-extrabold text-slate-900 mb-3.5">Your Planned Trips</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" id="tripsGrid"></div>
+
+        <!-- Empty State -->
+        <div id="tripsEmptyState" class="tp-card p-10 text-center mt-4">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-3">
+            <i class="fa-solid fa-compass"></i>
+          </div>
+          <h4 id="tripsEmptyTitle" class="text-sm font-extrabold text-slate-800">No trips planned yet</h4>
+          <p id="tripsEmptyDesc" class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Choose your Origin &amp; Destination on Home or ask the floating AI Trip Assistant — your planned itineraries will appear cleanly here.</p>
+          <button type="button" onclick="switchPage('home')" class="btn-gradient mt-4 px-5 py-2.5 rounded-xl text-white text-xs font-bold inline-flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Plan Your First Trip
+          </button>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PAGE 3: SAVED PLANS (3D Glassmorphic Tilt Cards)          -->
+      <!-- ======================================================== -->
+      <section id="page-saved" class="page-section">
+        <!-- Header Banner -->
+        <div class="tp-card p-6 sm:p-7 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-white via-indigo-50/40 to-cyan-50/40">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold mb-2">
+              <i class="fa-solid fa-heart text-rose-500"></i> Wishlisted AI Drafts
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Saved Plans</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Compare your favorite AI-generated trip drafts in 3D glass cards and lock them in</p>
+          </div>
+          <button type="button" onclick="openCompareModal()" id="compareBtn" class="btn-gradient px-5 py-3 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 shrink-0">
+            <i class="fa-solid fa-scale-balanced"></i>
+            <span>Compare Selected (<span id="compareCount">2</span>)</span>
+          </button>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6">
+          <button type="button" onclick="filterSaved('all', this)" class="saved-pill px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold whitespace-nowrap">All Saved (<span id="allSavedPillCount">4</span>)</button>
+          <button type="button" onclick="filterSaved('budget', this)" class="saved-pill px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap">Under ₹25,000</button>
+          <button type="button" onclick="filterSaved('weekend', this)" class="saved-pill px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap">Weekend Getaways</button>
+          <button type="button" onclick="filterSaved('adventure', this)" class="saved-pill px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap">Adventure</button>
+          <button type="button" onclick="filterSaved('family', this)" class="saved-pill px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold whitespace-nowrap">Family</button>
+        </div>
+
+        <!-- Saved Plans Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6" id="savedGrid">
+          <!-- Card 1: Darjeeling & Gangtok -->
+          <div class="saved-card tp-card card-3d overflow-hidden flex flex-col" data-tags="budget adventure family">
+            <div class="relative h-52 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=80" alt="Darjeeling" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/1e293b/ffffff?text=Darjeeling+%26+Gangtok'" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+              <div class="absolute top-3 left-3 flex items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-slate-800 text-[11px] font-bold cursor-pointer shadow">
+                  <input type="checkbox" class="compare-check accent-indigo-600" checked onchange="updateCompareCount()" data-plan="darjeeling" /> Compare
+                </label>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-bold shadow">96% Budget Match</span>
+              </div>
+              <button type="button" aria-label="Toggle favorite" onclick="toggleBookmark(this)" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-rose-500 flex items-center justify-center shadow hover:scale-105 transition">
+                <i class="fa-solid fa-heart"></i>
+              </button>
+              <div class="absolute bottom-3 left-4 right-4 text-white">
+                <h3 class="text-xl font-extrabold">Darjeeling &amp; Gangtok</h3>
+                <p class="text-xs text-slate-200">5 Days • 2 People • Tea Gardens &amp; Himalayan Views</p>
+              </div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-bold text-slate-400 uppercase">Estimated vs Target</div>
+                  <div class="text-lg font-extrabold text-slate-900">₹22,500 <span class="text-xs font-medium text-emerald-600">(Target ₹24,000)</span></div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">Best Value</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-train text-blue-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">Train + Cab</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-bed text-indigo-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">4 Nights</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-camera text-pink-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">9 Spots</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="convertSavedPlanToTrip('darjeeling')" class="btn-gradient flex-1 py-2.5 rounded-xl text-white text-xs font-bold">Convert to Trip</button>
+                <button type="button" onclick="customizeSavedPlan('darjeeling')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">Customize with AI</button>
+                <button type="button" aria-label="Remove saved plan" onclick="removeSavedCard(this)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-rose-500 hover:bg-rose-50 text-xs transition"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Udaipur Royal Escape -->
+          <div class="saved-card tp-card card-3d overflow-hidden flex flex-col" data-tags="family">
+            <div class="relative h-52 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=900&q=80" alt="Udaipur" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/1e293b/ffffff?text=Udaipur+Royal+Escape'" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+              <div class="absolute top-3 left-3 flex items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-slate-800 text-[11px] font-bold cursor-pointer shadow">
+                  <input type="checkbox" class="compare-check accent-indigo-600" checked onchange="updateCompareCount()" data-plan="udaipur" /> Compare
+                </label>
+                <span class="px-2.5 py-1 rounded-full bg-indigo-500 text-white text-[11px] font-bold shadow">92% Match</span>
+              </div>
+              <button type="button" aria-label="Toggle favorite" onclick="toggleBookmark(this)" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-rose-500 flex items-center justify-center shadow hover:scale-105 transition">
+                <i class="fa-solid fa-heart"></i>
+              </button>
+              <div class="absolute bottom-3 left-4 right-4 text-white">
+                <h3 class="text-xl font-extrabold">Udaipur Royal Escape</h3>
+                <p class="text-xs text-slate-200">4 Days • 2 People • Lakes, Palaces &amp; Heritage Stays</p>
+              </div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-bold text-slate-400 uppercase">Estimated vs Target</div>
+                  <div id="udaipurPriceText" class="text-lg font-extrabold text-slate-900">₹28,000 <span class="text-xs font-medium text-slate-500">(Target ₹28,000)</span></div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-[11px] font-bold">Luxury Pick</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-plane text-blue-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">Flight</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-bed text-indigo-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">3 Nights</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-camera text-pink-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">7 Spots</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="convertSavedPlanToTrip('udaipur')" class="btn-gradient flex-1 py-2.5 rounded-xl text-white text-xs font-bold">Convert to Trip</button>
+                <button type="button" onclick="customizeSavedPlan('udaipur')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">Customize with AI</button>
+                <button type="button" aria-label="Remove saved plan" onclick="removeSavedCard(this)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-rose-500 hover:bg-rose-50 text-xs transition"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Meghalaya Eco Tour -->
+          <div class="saved-card tp-card card-3d overflow-hidden flex flex-col" data-tags="adventure">
+            <div class="relative h-52 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1589802829985-817e51171b92?auto=format&fit=crop&w=900&q=80" alt="Meghalaya" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/1e293b/ffffff?text=Meghalaya+Eco+Tour'" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+              <div class="absolute top-3 left-3 flex items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-slate-800 text-[11px] font-bold cursor-pointer shadow">
+                  <input type="checkbox" class="compare-check accent-indigo-600" onchange="updateCompareCount()" data-plan="meghalaya" /> Compare
+                </label>
+                <span class="px-2.5 py-1 rounded-full bg-cyan-500 text-white text-[11px] font-bold shadow">89% Match</span>
+              </div>
+              <button type="button" aria-label="Toggle favorite" onclick="toggleBookmark(this)" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-rose-500 flex items-center justify-center shadow hover:scale-105 transition">
+                <i class="fa-solid fa-heart"></i>
+              </button>
+              <div class="absolute bottom-3 left-4 right-4 text-white">
+                <h3 class="text-xl font-extrabold">Meghalaya Eco Tour</h3>
+                <p class="text-xs text-slate-200">6 Days • 2 People • Living Root Bridges &amp; Waterfalls</p>
+              </div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-bold text-slate-400 uppercase">Estimated vs Target</div>
+                  <div class="text-lg font-extrabold text-slate-900">₹34,500 <span class="text-xs font-medium text-amber-600">(Target ₹35,000)</span></div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold">Eco Nature</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-plane-up text-blue-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">Flight + Cab</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-bed text-indigo-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">5 Nights</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-camera text-pink-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">11 Spots</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="convertSavedPlanToTrip('meghalaya')" class="btn-gradient flex-1 py-2.5 rounded-xl text-white text-xs font-bold">Convert to Trip</button>
+                <button type="button" onclick="customizeSavedPlan('meghalaya')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">Customize with AI</button>
+                <button type="button" aria-label="Remove saved plan" onclick="removeSavedCard(this)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-rose-500 hover:bg-rose-50 text-xs transition"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Varanasi Spiritual Weekend -->
+          <div class="saved-card tp-card card-3d overflow-hidden flex flex-col" data-tags="budget weekend family">
+            <div class="relative h-52 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=900&q=80" alt="Varanasi" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/1e293b/ffffff?text=Varanasi+Weekend'" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+              <div class="absolute top-3 left-3 flex items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-slate-800 text-[11px] font-bold cursor-pointer shadow">
+                  <input type="checkbox" class="compare-check accent-indigo-600" onchange="updateCompareCount()" data-plan="varanasi" /> Compare
+                </label>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-bold shadow">98% Budget Match</span>
+              </div>
+              <button type="button" aria-label="Toggle favorite" onclick="toggleBookmark(this)" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-rose-500 flex items-center justify-center shadow hover:scale-105 transition">
+                <i class="fa-solid fa-heart"></i>
+              </button>
+              <div class="absolute bottom-3 left-4 right-4 text-white">
+                <h3 class="text-xl font-extrabold">Varanasi Spiritual Weekend</h3>
+                <p class="text-xs text-slate-200">2 Days • 2 People • Ganga Aarti, Ghats &amp; Sarnath</p>
+              </div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-bold text-slate-400 uppercase">Estimated vs Target</div>
+                  <div class="text-lg font-extrabold text-slate-900">₹9,800 <span class="text-xs font-medium text-emerald-600">(Target ₹12,000)</span></div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 text-[11px] font-bold">Quick Escape</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-train text-blue-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">Vande Bharat</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-bed text-indigo-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">1 Night</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                  <i class="fa-solid fa-camera text-pink-600 text-xs"></i>
+                  <div class="text-[10px] font-bold text-slate-700 mt-1">5 Spots</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="convertSavedPlanToTrip('varanasi')" class="btn-gradient flex-1 py-2.5 rounded-xl text-white text-xs font-bold">Convert to Trip</button>
+                <button type="button" onclick="customizeSavedPlan('varanasi')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">Customize with AI</button>
+                <button type="button" aria-label="Remove saved plan" onclick="removeSavedCard(this)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-rose-500 hover:bg-rose-50 text-xs transition"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick AI Agent Tip Banner -->
+        <div class="rounded-[20px] p-5 bg-gradient-to-r from-[#0c152e] via-[#1e2952] to-[#312e81] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+          <div class="flex items-start sm:items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl logo-gradient flex items-center justify-center shrink-0 text-xl shadow-lg">
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-cyan-300 uppercase tracking-wider">Quick AI Budget Agent Tip</div>
+              <p class="text-sm font-medium text-slate-100 mt-0.5">
+                Shifting your <strong>Udaipur Royal Escape</strong> departure from Friday to Tuesday can save <span class="text-emerald-300 font-extrabold">₹3,200</span> on round-trip flights and heritage hotel tariffs.
+              </p>
+            </div>
+          </div>
+          <button type="button" id="applyTipBtn" onclick="applySavedTip()" class="px-4 py-2.5 rounded-xl bg-white text-indigo-900 hover:bg-cyan-50 text-xs font-bold shrink-0 transition">
+            Apply Tip (-₹3,200)
+          </button>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PAGE 4: SETTINGS                                          -->
+      <!-- ======================================================== -->
+      <section id="page-settings" class="page-section">
+        <div class="mb-6">
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Settings</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Customize your profile, travel style, and how your AI agents collaborate</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Inner Settings Sub-Nav -->
+          <div class="lg:col-span-3">
+            <div class="tp-card p-3 space-y-1">
+              <button type="button" data-tab="agents" onclick="switchSettingsTab('agents')" class="settings-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 transition">
+                <i class="fa-solid fa-robot w-4 text-center"></i> AI Agent Preferences
+              </button>
+              <button type="button" data-tab="profile" onclick="switchSettingsTab('profile')" class="settings-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+                <i class="fa-regular fa-user w-4 text-center"></i> Profile &amp; Account
+              </button>
+              <button type="button" data-tab="budget" onclick="switchSettingsTab('budget')" class="settings-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+                <i class="fa-solid fa-wallet w-4 text-center"></i> Budget &amp; Currency
+              </button>
+              <button type="button" data-tab="notifications" onclick="switchSettingsTab('notifications')" class="settings-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+                <i class="fa-regular fa-bell w-4 text-center"></i> Notifications
+              </button>
+              <button type="button" data-tab="security" onclick="switchSettingsTab('security')" class="settings-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+                <i class="fa-solid fa-shield-halved w-4 text-center"></i> Bookings &amp; Security
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Settings Panels -->
+          <div class="lg:col-span-9 space-y-5">
+
+            <!-- Panel: AI Agent Preferences (Default) -->
+            <div id="settings-panel-agents" class="settings-panel space-y-5">
+              <!-- Transport Agent -->
+              <div class="tp-card card-3d p-5 sm:p-6">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="icon-3d w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-train-subway"></i></div>
+                  <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">Transport Agent</h3>
+                    <p class="text-xs text-slate-500">Choose how the agent searches and ranks flights, trains &amp; buses</p>
+                  </div>
+                </div>
+                <div class="space-y-4">
+                  <div>
+                    <label class="text-xs font-bold text-slate-700 block mb-2">Preferred Travel Modes</label>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" onclick="toggleChip(this, 'bg-indigo-600')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold transition"><i class="fa-solid fa-train mr-1.5"></i>Train</button>
+                      <button type="button" onclick="toggleChip(this, 'bg-indigo-600')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold transition"><i class="fa-solid fa-plane mr-1.5"></i>Flight</button>
+                      <button type="button" onclick="toggleChip(this, 'bg-indigo-600')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold transition"><i class="fa-solid fa-bus mr-1.5"></i>Bus</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-slate-700 block mb-2">Optimization Priority</label>
+                    <div class="inline-flex p-1 rounded-xl bg-slate-100">
+                      <button type="button" onclick="selectPriority(this)" class="priority-btn px-4 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm text-xs font-bold">Cheapest</button>
+                      <button type="button" onclick="selectPriority(this)" class="priority-btn px-4 py-1.5 rounded-lg text-slate-600 text-xs font-semibold">Fastest</button>
+                      <button type="button" onclick="selectPriority(this)" class="priority-btn px-4 py-1.5 rounded-lg text-slate-600 text-xs font-semibold">Comfort</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hotel Agent -->
+              <div class="tp-card card-3d p-5 sm:p-6">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="icon-3d w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-bed"></i></div>
+                  <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">Hotel Agent</h3>
+                    <p class="text-xs text-slate-500">Define stay quality, accommodation types, and location rules</p>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="text-xs font-bold text-slate-700 block mb-2">Minimum Star Rating</label>
+                    <select class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-indigo-400">
+                      <option>3 Star &amp; above (Recommended)</option>
+                      <option>4 Star &amp; above</option>
+                      <option>5 Star Luxury</option>
+                      <option>Any Rating (Budget Friendly)</option>
+                    </select>
+                  </div>
+                  <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <div>
+                      <div class="text-xs font-bold text-slate-800">Near City Center</div>
+                      <div class="text-[11px] text-slate-500">Prefer stays within 3 km</div>
+                    </div>
+                    <label class="tp-toggle"><input type="checkbox" checked /><span class="tp-slider"></span></label>
+                  </div>
+                </div>
+                <div class="mt-4">
+                  <label class="text-xs font-bold text-slate-700 block mb-2">Stay Type Preferences</label>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="toggleChip(this, 'bg-indigo-600')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold transition">Hotel</button>
+                    <button type="button" onclick="toggleChip(this, 'bg-indigo-600')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold transition">Homestay</button>
+                    <button type="button" onclick="toggleChip(this, 'bg-indigo-600')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold transition">Hostel</button>
+                    <button type="button" onclick="toggleChip(this, 'bg-indigo-600')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold transition">Resort</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tourism Agent -->
+              <div class="tp-card card-3d p-5 sm:p-6">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="icon-3d w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center"><i class="fa-solid fa-map-location-dot"></i></div>
+                  <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">Tourism Agent</h3>
+                    <p class="text-xs text-slate-500">Adjust itinerary pace and personal travel interests</p>
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <div class="flex justify-between text-xs font-bold text-slate-700 mb-2">
+                    <span>Itinerary Pace</span>
+                    <span id="paceLabel" class="text-indigo-600">Balanced</span>
+                  </div>
+                  <input type="range" min="1" max="3" value="2" oninput="updatePaceLabel(this.value)" class="w-full accent-indigo-600 cursor-pointer" />
+                  <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                    <span>Relaxed (2-3 spots/day)</span>
+                    <span>Balanced (4-5 spots/day)</span>
+                    <span>Packed (6+ spots/day)</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-700 block mb-2">Interests</label>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="toggleChip(this, 'bg-pink-600')" class="px-3.5 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-semibold transition">Nature</button>
+                    <button type="button" onclick="toggleChip(this, 'bg-pink-600')" class="px-3.5 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-semibold transition">Adventure</button>
+                    <button type="button" onclick="toggleChip(this, 'bg-pink-600')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold transition">Spiritual</button>
+                    <button type="button" onclick="toggleChip(this, 'bg-pink-600')" class="px-3.5 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-semibold transition">Food</button>
+                    <button type="button" onclick="toggleChip(this, 'bg-pink-600')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold transition">Photography</button>
+                    <button type="button" onclick="toggleChip(this, 'bg-pink-600')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold transition">Nightlife</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Budget Agent -->
+              <div class="tp-card card-3d p-5 sm:p-6">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="icon-3d w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></div>
+                  <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">Budget Agent</h3>
+                    <p class="text-xs text-slate-500">Strict spend limits, emergency buffer, and currency</p>
+                  </div>
+                </div>
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                    <div>
+                      <div class="text-xs font-bold text-slate-800">Strict Budget Cap</div>
+                      <div class="text-[11px] text-slate-500">Never exceed the given trip budget</div>
+                    </div>
+                    <label class="tp-toggle"><input type="checkbox" checked /><span class="tp-slider"></span></label>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <div class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                        <span>Auto-Reserve Buffer</span>
+                        <span id="bufferLabel" class="text-emerald-600">10%</span>
+                      </div>
+                      <input type="range" min="0" max="25" value="10" oninput="document.getElementById('bufferLabel').innerText = this.value + '%'" class="w-full accent-emerald-600 cursor-pointer" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-bold text-slate-700 block mb-1.5">Default Currency</label>
+                      <select class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+                        <option>INR (₹) — Indian Rupee</option>
+                        <option>USD ($) — US Dollar</option>
+                        <option>EUR (€) — Euro</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Profile & Account -->
+            <div id="settings-panel-profile" class="settings-panel hidden tp-card card-3d p-6">
+              <h3 class="text-base font-extrabold text-slate-900 mb-4">Profile &amp; Account</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="settingName" class="text-xs font-bold text-slate-700 block mb-1.5">Full Name</label>
+                  <input id="settingName" type="text" placeholder="Your full name" value="" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-400" />
+                </div>
+                <div>
+                  <label for="settingEmail" class="text-xs font-bold text-slate-700 block mb-1.5">Email Address (Optional • Encrypted)</label>
+                  <input id="settingEmail" type="email" placeholder="name@example.com" value="" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-400" />
+                </div>
+                <div>
+                  <label for="settingPhone" class="text-xs font-bold text-slate-700 block mb-1.5">Mobile Number (AES-256 Encrypted in MongoDB)</label>
+                  <input id="settingPhone" type="tel" placeholder="+91 98765 43210" value="" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-400" />
+                </div>
+                <div>
+                  <label for="settingHomeCity" class="text-xs font-bold text-slate-700 block mb-1.5">Home City (Optional)</label>
+                  <input id="settingHomeCity" type="text" list="cityDatalist" placeholder="e.g. Indore, Delhi" value="" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-400" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="settingTravelStyle" class="text-xs font-bold text-slate-700 block mb-1.5">Preferred Travel Companions</label>
+                  <select id="settingTravelStyle" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium">
+                    <option>Balanced Explorer</option>
+                    <option>Friends &amp; Small Groups</option>
+                    <option>Family</option>
+                    <option>Solo Traveler</option>
+                    <option>Couple</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Budget & Currency -->
+            <div id="settings-panel-budget" class="settings-panel hidden tp-card p-6">
+              <h3 class="text-base font-extrabold text-slate-900 mb-2">Budget &amp; Currency</h3>
+              <p class="text-xs text-slate-500 mb-4">Manage your default trip spending ranges and payment preferences.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs font-bold text-slate-700 block mb-1.5">Typical Weekend Budget (₹)</label>
+                  <input type="number" value="12000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium" />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-slate-700 block mb-1.5">Typical 5-Day Trip Budget (₹)</label>
+                  <input type="number" value="30000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Notifications -->
+            <div id="settings-panel-notifications" class="settings-panel hidden tp-card p-6 space-y-4">
+              <h3 class="text-base font-extrabold text-slate-900">Notifications</h3>
+              <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                <div><div class="text-sm font-bold text-slate-800">Price Drop Alerts</div><div class="text-xs text-slate-500">Get notified when trains or flights drop in price</div></div>
+                <label class="tp-toggle"><input type="checkbox" checked /><span class="tp-slider"></span></label>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                <div><div class="text-sm font-bold text-slate-800">Agent Itinerary Updates</div><div class="text-xs text-slate-500">Real-time sync alerts when agents optimize your plan</div></div>
+                <label class="tp-toggle"><input type="checkbox" checked /><span class="tp-slider"></span></label>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                <div><div class="text-sm font-bold text-slate-800">Booking Confirmations</div><div class="text-xs text-slate-500">Instant SMS &amp; email receipts for bookings</div></div>
+                <label class="tp-toggle"><input type="checkbox" checked /><span class="tp-slider"></span></label>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <div><div class="text-sm font-bold text-slate-800">Weekly Travel Deals</div><div class="text-xs text-slate-500">Curated budget escapes departing from your home city</div></div>
+                <label class="tp-toggle"><input type="checkbox" /><span class="tp-slider"></span></label>
+              </div>
+            </div>
+
+            <!-- Panel: Security & Privacy Vault -->
+            <div id="settings-panel-security" class="settings-panel hidden tp-card p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Privacy Vault &amp; MongoDB Security</h3>
+                  <p class="text-xs text-slate-500">AES-256-GCM encryption for contact info, consent controls, and instant data erasure</p>
+                </div>
+                <span id="privacyVaultBadge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">AES-256 Encrypted</span>
+              </div>
+
+              <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-bold text-slate-900">Stored Identity Summary (<span class="text-indigo-600">tripusers</span>)</div>
+                  <div id="privacyMaskedSummary" class="text-[11px] text-slate-600 mt-0.5">Checking session vault...</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-[10px] font-bold text-indigo-700">Zero Third-Party Tracking</span>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <i class="fa-solid fa-database text-indigo-600 text-xl"></i>
+                  <div>
+                    <div class="text-sm font-bold text-slate-800">Save Planned Trips to MongoDB</div>
+                    <div class="text-xs text-slate-500">Turn OFF to keep new plans strictly in browser memory for this session</div>
+                  </div>
+                </div>
+                <label class="tp-toggle"><input id="settingSaveTripsToggle" type="checkbox" checked /><span class="tp-slider"></span></label>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <i class="fa-solid fa-shield-halved text-emerald-600 text-xl"></i>
+                  <div><div class="text-sm font-bold text-slate-800">Two-Factor Authentication (2FA)</div><div class="text-xs text-slate-500">Extra security for automated agent bookings</div></div>
+                </div>
+                <label class="tp-toggle"><input id="setting2faToggle" type="checkbox" checked onchange="toggle2FAStatus(this)" /><span class="tp-slider"></span></label>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5 pt-2">
+                <button type="button" onclick="exportMyPrivacyData()" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center gap-2 transition">
+                  <i class="fa-solid fa-file-export"></i> Export My Data (JSON)
+                </button>
+                <button type="button" onclick="logoutTripSession()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-2 transition">
+                  <i class="fa-solid fa-right-from-bracket"></i> Log Out / Switch User
+                </button>
+                <button type="button" onclick="deleteMyMongoAccount()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2 transition">
+                  <i class="fa-solid fa-trash-can"></i> Permanently Delete DB Data
+                </button>
+              </div>
+            </div>
+
+            <!-- Save Button Footer -->
+            <div class="flex justify-end">
+              <button type="button" onclick="saveAllSettings()" class="btn-gradient px-6 py-3 rounded-xl text-white text-sm font-bold flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- PAGE 5: HELP & SUPPORT                                    -->
+      <!-- ======================================================== -->
+      <section id="page-help" class="page-section">
+        <!-- Scenic Header Banner with Search Bar -->
+        <div class="relative rounded-[22px] overflow-hidden shadow-lg mb-6">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1600&q=80" alt="Help Banner" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />
+          <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-indigo-950/80"></div>
+          <div class="relative px-6 sm:px-10 py-10 text-center max-w-2xl mx-auto">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Help &amp; Support</h1>
+            <p class="text-slate-300 text-xs sm:text-sm mt-1.5 mb-5">How can we help you plan smarter? Search guides, FAQs, or ask our AI assistant</p>
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input id="helpSearchInput" oninput="searchFAQ()" type="text" placeholder="Search guides, FAQs, or agent help..." class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white text-slate-800 text-sm font-medium shadow-xl focus:outline-none focus:ring-4 focus:ring-indigo-500/30" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Quick Help Category Cards (Filter FAQs by Category) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <button type="button" onclick="filterFAQCategory('agents')" class="tp-card tp-card-interactive card-3d p-5 text-left">
+            <div class="icon-3d w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-robot"></i></div>
+            <h3 class="text-sm font-bold text-slate-900">Getting Started with AI Agents</h3>
+            <p class="text-xs text-slate-500 mt-1">Learn how our 4 agents collaborate on your trip.</p>
+          </button>
+          <button type="button" onclick="filterFAQCategory('bookings')" class="tp-card tp-card-interactive card-3d p-5 text-left">
+            <div class="icon-3d w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-ticket"></i></div>
+            <h3 class="text-sm font-bold text-slate-900">Bookings &amp; Cancellations</h3>
+            <p class="text-xs text-slate-500 mt-1">Manage train, flight, and hotel reservations.</p>
+          </button>
+          <button type="button" onclick="filterFAQCategory('budget')" class="tp-card tp-card-interactive card-3d p-5 text-left">
+            <div class="icon-3d w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-wallet"></i></div>
+            <h3 class="text-sm font-bold text-slate-900">Budget &amp; Refund Help</h3>
+            <p class="text-xs text-slate-500 mt-1">Track buffers, strict caps, and refund timelines.</p>
+          </button>
+          <button type="button" onclick="filterFAQCategory('privacy')" class="tp-card tp-card-interactive card-3d p-5 text-left">
+            <div class="icon-3d w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-shield-halved"></i></div>
+            <h3 class="text-sm font-bold text-slate-900">Account &amp; Privacy</h3>
+            <p class="text-xs text-slate-500 mt-1">Data protection, 2FA, and saved preferences.</p>
+          </button>
+        </div>
+
+        <!-- Live AI Support Chat + FAQ & Ticket Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: FAQ Accordions + Ticket Form -->
+          <div class="lg:col-span-7 space-y-6">
+            <!-- FAQ Accordion -->
+            <div class="tp-card p-6">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <h2 class="text-base font-extrabold text-slate-900">Frequently Asked Questions</h2>
+                <button type="button" id="faqResetFilterBtn" onclick="filterFAQCategory('all')" class="hidden text-xs font-bold text-cyan-400 hover:underline">Show All FAQs</button>
+              </div>
+              <div class="space-y-3" id="faqList">
+                <div class="faq-item open border border-slate-200 rounded-2xl overflow-hidden" data-cat="agents">
+                  <button type="button" onclick="toggleFAQ(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 bg-slate-50/70 hover:bg-slate-100/70 transition">
+                    <span class="text-xs sm:text-sm font-bold text-slate-800">How do the 4 AI agents communicate with each other?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron text-xs text-slate-400"></i>
+                  </button>
+                  <div class="faq-content px-4">
+                    <div class="faq-inner">
+                      <p class="text-xs text-slate-600 leading-relaxed py-3.5">The Budget Agent sets the spend ceiling first. Transport and Hotel Agents negotiate the best travel and stay rates within their share, and the Tourism Agent fills each day with optimized attractions while staying under the remaining budget buffer.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="faq-item border border-slate-200 rounded-2xl overflow-hidden" data-cat="budget">
+                  <button type="button" onclick="toggleFAQ(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 bg-slate-50/70 hover:bg-slate-100/70 transition">
+                    <span class="text-xs sm:text-sm font-bold text-slate-800">How accurate are the estimated INR trip budgets?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron text-xs text-slate-400"></i>
+                  </button>
+                  <div class="faq-content px-4">
+                    <div class="faq-inner">
+                      <p class="text-xs text-slate-600 leading-relaxed py-3.5">Our estimates use live route averages, hotel tiers, and a customizable 10% emergency buffer so you rarely exceed your target spend. You can enforce a strict cap inside Settings → AI Agent Preferences.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="faq-item border border-slate-200 rounded-2xl overflow-hidden" data-cat="bookings privacy">
+                  <button type="button" onclick="toggleFAQ(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 bg-slate-50/70 hover:bg-slate-100/70 transition">
+                    <span class="text-xs sm:text-sm font-bold text-slate-800">Can I download my itinerary &amp; manage privacy/2FA?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron text-xs text-slate-400"></i>
+                  </button>
+                  <div class="faq-content px-4">
+                    <div class="faq-inner">
+                      <p class="text-xs text-slate-600 leading-relaxed py-3.5">Yes! Open any trip in "My Trips" or the Home dashboard and click "Download Plan" or "Download Itinerary" to save an offline copy. Your preferences are stored locally in your browser and 2FA can be toggled under Settings → Bookings &amp; Security.</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="faq-item border border-slate-200 rounded-2xl overflow-hidden" data-cat="bookings budget">
+                  <button type="button" onclick="toggleFAQ(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 bg-slate-50/70 hover:bg-slate-100/70 transition">
+                    <span class="text-xs sm:text-sm font-bold text-slate-800">What happens if I need to cancel or change a booking?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron text-xs text-slate-400"></i>
+                  </button>
+                  <div class="faq-content px-4">
+                    <div class="faq-inner">
+                      <p class="text-xs text-slate-600 leading-relaxed py-3.5">Click "Manage Bookings" on your trip card. Refunds follow the respective train/airline/hotel cancellation policy and are typically credited within 5–7 business days.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Raise a Support Ticket Card -->
+            <div class="tp-card p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-base font-extrabold text-slate-900">Raise a Support Ticket</h2>
+                  <p class="text-xs text-slate-500">Email: <span class="font-semibold text-indigo-600">support@tripplanner.ai</span> • Hours: 9 AM – 9 PM IST</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">Avg reply: ~2 hrs</span>
+              </div>
+              <form onsubmit="submitTicket(event)" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <select class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+                    <option>Issue Category: Booking Help</option>
+                    <option>AI Agent Planning Issue</option>
+                    <option>Budget &amp; Refund</option>
+                    <option>Account &amp; Billing</option>
+                  </select>
+                  <select class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+                    <option>Trip ID: TP-MANALI-2025</option>
+                    <option>Trip ID: TP-RISHIKESH-2025</option>
+                    <option>Trip ID: TP-GOA-2025</option>
+                    <option>General Inquiry</option>
+                  </select>
+                </div>
+                <input id="ticketSubjectInput" required type="text" placeholder="Subject (e.g., Need help modifying train date)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-indigo-400" />
+                <textarea id="ticketDescInput" required rows="3" placeholder="Describe your issue..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-indigo-400"></textarea>
+                <button type="submit" class="btn-gradient px-5 py-2.5 rounded-xl text-white text-xs font-bold flex items-center gap-2">
+                  <i class="fa-solid fa-paper-plane"></i> Submit Ticket
+                </button>
+              </form>
+              <div id="submittedTicketsList" class="mt-4 space-y-2 hidden"></div>
+            </div>
+          </div>
+
+          <!-- Right: Live AI Support Chat Widget -->
+          <div class="lg:col-span-5">
+            <div class="tp-card overflow-hidden flex flex-col h-[520px] sticky top-24">
+              <div class="bg-[#0f1a38] text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl logo-gradient flex items-center justify-center">
+                    <i class="fa-solid fa-robot text-sm"></i>
+                  </div>
+                  <div>
+                    <div class="text-sm font-bold leading-none">TripPlanner AI Assistant</div>
+                    <div class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 agent-dot"></span> Online • Instant Replies
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Messages Container -->
+              <div id="chatMessages" class="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/50">
+                <div class="flex items-start gap-2.5">
+                  <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 text-xs"><i class="fa-solid fa-robot"></i></div>
+                  <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs text-slate-700 shadow-sm max-w-[85%]">
+                    Hi Ajeet! I'm your TripPlanner AI Support Assistant. Ask me anything about our 4 AI agents, 3D route explorer, budgets, or bookings.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Prompts -->
+              <div class="px-4 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+                <button type="button" onclick="sendQuickPrompt('How do the 4 AI agents communicate?')" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[10px] font-bold transition">How do the 4 AI agents communicate?</button>
+                <button type="button" onclick="sendQuickPrompt('Can I change my budget mid-plan?')" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[10px] font-bold transition">Can I change my budget mid-plan?</button>
+                <button type="button" onclick="sendQuickPrompt('How to cancel a train booking?')" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[10px] font-bold transition">How to cancel a train booking?</button>
+              </div>
+
+              <!-- Chat Input -->
+              <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                <input id="chatInput" type="text" placeholder="Type your question..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+                <button type="submit" aria-label="Send message" class="btn-gradient w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== 3D TERRAIN & ROUTE EXPLORER MODAL ==================== -->
+  <div id="terrainModal3D" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[58] hidden items-center justify-center p-3 sm:p-6" onclick="if (event.target === this) close3DTerrainModal()">
+    <div class="relative w-full max-w-5xl h-[82vh] min-h-[500px] rounded-[26px] overflow-hidden border border-cyan-400/30 shadow-2xl bg-[#071026] flex flex-col">
+      <!-- Top Bar -->
+      <div class="px-5 py-3.5 bg-[#0a1430]/95 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 z-10">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl logo-gradient flex items-center justify-center text-white shadow">
+            <i class="fa-solid fa-mountain-sun"></i>
+          </div>
+          <div>
+            <h3 id="terrainModalTitle" class="text-sm sm:text-base font-extrabold text-white">3D Route Explorer</h3>
+            <p id="terrainModalSub" class="text-[11px] text-cyan-300">Drag to orbit 3D peaks • Scroll to zoom • Click any Day beacon</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="terrainDayButtons" class="hidden sm:flex items-center gap-1.5"></div>
+          <button type="button" aria-label="Close 3D terrain explorer" onclick="close3DTerrainModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive WebGL Terrain Viewport -->
+      <div class="relative flex-1 w-full overflow-hidden">
+        <canvas id="terrain3dCanvas" class="w-full h-full block cursor-grab" aria-label="Interactive 3D Terrain Map"></canvas>
+        <div id="terrainPinOverlay" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <!-- Floating Day Detail Glass HUD -->
+        <div class="hud-pill-3d absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-md p-4 rounded-2xl text-white">
+          <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-cyan-300 mb-1">
+            <i class="fa-solid fa-location-crosshairs"></i>
+            <span>3D Waypoint Inspector</span>
+          </div>
+          <h4 id="terrainHudDayTitle" class="text-sm font-extrabold">Day 1 — Old Manali Arrival</h4>
+          <p id="terrainHudDayDesc" class="text-xs text-slate-300 mt-1 leading-relaxed">Check-in by the Beas river valley &amp; Mall Road evening stroll.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RIGHT TRIP DETAILS INSPECTOR SIDEBAR ==================== -->
+  <div id="itineraryDrawerBackdrop" class="fixed inset-0 bg-slate-950/55 backdrop-blur-sm z-50 hidden" onclick="closeItineraryDrawer()"></div>
+  <aside id="itineraryDrawer" class="fixed top-0 right-0 h-screen w-full max-w-xl bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="bg-[#0f1a38] text-white px-5 py-4 space-y-3 border-b border-white/10">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div id="drawerSubtitleBadge" class="text-[11px] text-cyan-300 font-bold uppercase tracking-wider">Full AI Trip Inspector Sidebar</div>
+          <h3 id="drawerTitle" class="text-lg font-extrabold mt-0.5">Select a Route</h3>
+          <p id="drawerMetaSummary" class="text-xs text-slate-300 mt-0.5">Live Weather • Transport (Train / Flight / Bus) • Hotels • Attractions</p>
+        </div>
+        <button type="button" aria-label="Close trip inspector sidebar" onclick="closeItineraryDrawer()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-1.5" id="inspectorTabBar">
+        <button type="button" data-itab="all" onclick="switchInspectorTab('all')" class="inspector-tab-btn active px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 transition">All Info</button>
+        <button type="button" data-itab="weather" onclick="switchInspectorTab('weather')" class="inspector-tab-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 transition"><i class="fa-solid fa-cloud-sun mr-1"></i>Weather</button>
+        <button type="button" data-itab="transport" onclick="switchInspectorTab('transport')" class="inspector-tab-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 transition"><i class="fa-solid fa-train mr-1"></i>Transport</button>
+        <button type="button" data-itab="hotels" onclick="switchInspectorTab('hotels')" class="inspector-tab-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 transition"><i class="fa-solid fa-hotel mr-1"></i>Hotels</button>
+        <button type="button" data-itab="places" onclick="switchInspectorTab('places')" class="inspector-tab-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 transition"><i class="fa-solid fa-compass mr-1"></i>Places to Visit</button>
+        <button type="button" data-itab="itinerary" onclick="switchInspectorTab('itinerary')" class="inspector-tab-btn px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 transition"><i class="fa-solid fa-route mr-1"></i>Itinerary</button>
+      </div>
+    </div>
+    <div id="drawerBody" class="flex-1 p-5 overflow-y-auto space-y-5">
+      <!-- Populated dynamically by JS -->
+    </div>
+    <div class="p-4 border-t border-slate-200/80 flex flex-wrap gap-2">
+      <button type="button" id="drawerOpen3DBtn" onclick="open3DTerrainModal('manali')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-cube"></i> 3D View
+      </button>
+      <button type="button" id="drawerSaveTripBtn" onclick="saveInspectedPlanToMyTrips()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-bookmark"></i> Save to My Trips
+      </button>
+      <button type="button" id="drawerDownloadBtn" onclick="downloadActiveDrawer()" class="btn-gradient flex-1 py-2.5 px-3 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-download"></i> Download .txt
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MANAGE BOOKINGS MODAL ==================== -->
+  <div id="manageBookingModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if (event.target === this) closeManageBookingModal()">
+    <div class="tp-card max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#0f1a38] text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="manageBookingTitle" class="text-base font-extrabold flex items-center gap-2"><i class="fa-solid fa-ticket text-cyan-400"></i> Manage Bookings</h3>
+        <button type="button" aria-label="Close booking modal" onclick="closeManageBookingModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label for="bookingTransportSelect" class="text-xs font-bold text-slate-500 uppercase block mb-1.5">Transport Mode</label>
+          <select id="bookingTransportSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+            <option value="Train Booked (Rajdhani Exp)">Train — Rajdhani Express (Confirmed)</option>
+            <option value="Direct Flight (IndiGo)">Flight — IndiGo Economy (+₹4,500)</option>
+            <option value="Volvo AC Sleeper Bus">Volvo AC Sleeper (-₹1,800)</option>
+          </select>
+        </div>
+        <div>
+          <label for="bookingHotelSelect" class="text-xs font-bold text-slate-500 uppercase block mb-1.5">Stay Reservation</label>
+          <select id="bookingHotelSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+            <option value="Old Manali Homestay">Old Manali Mountain Homestay (Confirmed)</option>
+            <option value="Himalayan Boutique Resort">Himalayan Boutique Resort (+₹3,200)</option>
+            <option value="Backpacker Eco Hostel">Backpacker Eco Hostel (-₹1,400)</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <button type="button" onclick="saveBookingChanges()" class="btn-gradient flex-1 py-2.5 rounded-xl text-white text-xs font-bold">Update Booking</button>
+          <button type="button" id="cancelRestoreTripBtn" onclick="toggleCancelManagedTrip()" class="px-4 py-2.5 rounded-xl border border-rose-500/40 text-rose-400 hover:bg-rose-500/15 text-xs font-bold transition">Cancel Trip</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GO PREMIUM MODAL ==================== -->
+  <div id="premiumModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if (event.target === this) closePremiumModal()">
+    <div class="tp-card max-w-2xl w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#0f1a38] text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-base font-extrabold flex items-center gap-2"><i class="fa-solid fa-crown text-amber-400"></i> TripPlanner 3D Pro</h3>
+        <button type="button" aria-label="Close premium modal" onclick="closePremiumModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+          <div class="text-xs font-bold text-slate-400 uppercase">Explorer (Current)</div>
+          <div class="text-2xl font-extrabold mt-1">₹0 <span class="text-xs font-normal text-slate-400">/ month</span></div>
+          <ul class="mt-3 space-y-2 text-xs text-slate-600">
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i>3D Earth Globe &amp; State Zoom</li>
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i>4 Core AI Travel Agents</li>
+            <li><i class="fa-solid fa-check text-emerald-500 mr-1.5"></i>3D Mountain Terrain Explorer</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl border border-cyan-400/50 bg-indigo-950/40">
+          <div class="text-xs font-bold text-cyan-300 uppercase">Pro 3D Voyager</div>
+          <div class="text-2xl font-extrabold text-white mt-1">₹299 <span class="text-xs font-normal text-slate-300">/ month</span></div>
+          <ul class="mt-3 space-y-2 text-xs text-slate-200">
+            <li><i class="fa-solid fa-check text-cyan-400 mr-1.5"></i>Unlimited Multi-City AI Itineraries</li>
+            <li><i class="fa-solid fa-check text-cyan-400 mr-1.5"></i>Auto Price-Drop Rebooking Alerts</li>
+            <li><i class="fa-solid fa-check text-cyan-400 mr-1.5"></i>Offline 3D Terrain &amp; PDF Packs</li>
+          </ul>
+          <button type="button" onclick="activateProPreview()" class="btn-gradient w-full mt-4 py-2.5 rounded-xl text-white text-xs font-bold">Activate 7-Day Free Trial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMPARE SAVED PLANS MODAL ==================== -->
+  <div id="compareModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if (event.target === this) closeCompareModal()">
+    <div class="bg-white rounded-[24px] max-w-3xl w-full shadow-2xl overflow-hidden animate-[fadeSlideIn_0.2s_ease]">
+      <div class="bg-[#0f1a38] text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="text-base font-extrabold flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-cyan-400"></i> Side-by-Side Plan Comparison</h3>
+        <button type="button" aria-label="Close comparison modal" onclick="closeCompareModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="compareTableContainer" class="p-6 overflow-x-auto">
+        <!-- Populated dynamically from selected plans -->
+      </div>
+      <div class="px-6 py-4 bg-slate-50 flex justify-end gap-2">
+        <button type="button" onclick="closeCompareModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700">Close</button>
+        <button id="compareSelectBestBtn" type="button" onclick="selectBestComparedPlan()" class="btn-gradient px-5 py-2 rounded-xl text-white text-xs font-bold">Select Best Value</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING DRAGGABLE AI ORB & CHAT BOX ==================== -->
+  <div id="floatingAiRoot" class="fixed z-[55]" style="right: 24px; bottom: 24px;">
+    <button type="button" id="floatingAiOrbBtn" aria-label="Open Draggable AI Trip Planner Chat" title="Drag me anywhere • Click to Chat with AI Trip Planner" class="floating-ai-orb relative flex items-center justify-center text-white">
+      <span class="absolute -inset-1 rounded-full bg-cyan-400/25 animate-ping pointer-events-none"></span>
+      <i class="fa-solid fa-robot text-xl drop-shadow"></i>
+      <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#0b1329]"></span>
+    </button>
+
+    <section id="floatingAiChatPanel" class="floating-ai-panel hidden flex-col overflow-hidden fixed z-[56]" aria-label="AI Trip Planner Chat Assistant">
+      <header id="floatingAiHeader" class="floating-ai-header px-4 py-3 bg-[#0f1a38]/95 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full logo-gradient flex items-center justify-center text-white text-xs shrink-0 shadow">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 class="text-xs font-extrabold text-white truncate flex items-center gap-1.5">
+              TripPlanner AI Chat
+              <span id="floatingAiModelBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">Groq • gpt-oss-120b</span>
+            </h4>
+            <p class="text-[10px] text-cyan-300 truncate">Drag bar • Ask any route (e.g. Indore → Ujjain)</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="clearFloatingAiChat()" title="Clear chat" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center text-[11px] transition">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          <button type="button" onclick="toggleFloatingAiChat(false)" title="Minimize to orb" aria-label="Minimize AI chat" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xs transition">
+            <i class="fa-solid fa-minus"></i>
+          </button>
+        </div>
+      </header>
+
+      <div id="floatingAiMessages" class="flex-1 p-3.5 overflow-y-auto space-y-3 text-xs">
+        <div class="flex items-start gap-2">
+          <div class="w-7 h-7 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-cyan-300 flex items-center justify-center shrink-0 text-[11px]">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div class="rounded-2xl rounded-tl-sm bg-slate-800/90 border border-white/10 px-3 py-2.5 text-slate-100 leading-relaxed">
+            Hi! I am your <strong>AI Trip Planner</strong>. Ask for any route — e.g. <em>"Plan a 2-day trip from Indore to Ujjain under ₹8,000"</em> — and I will build your 3D Globe route, live weather, Train/Flight/Bus times, hotels, and top attractions!
+          </div>
+        </div>
+      </div>
+
+      <div class="px-3 py-2 border-t border-white/10 flex flex-wrap gap-1.5 bg-slate-950/60">
+        <button type="button" onclick="sendFloatingQuickPrompt('Plan a 2-day trip from Indore to Ujjain under 8000 budget')" class="px-2.5 py-1 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-cyan-200 text-[10px] font-bold transition">Indore → Ujjain (2D)</button>
+        <button type="button" onclick="sendFloatingQuickPrompt('Bhopal to Pachmarhi 3 days family plan with train and hotels')" class="px-2.5 py-1 rounded-full bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-[10px] font-bold transition">Bhopal → Pachmarhi</button>
+        <button type="button" onclick="sendFloatingQuickPrompt('Delhi to Manali 4 days budget trip')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-[10px] font-bold transition">Delhi → Manali</button>
+      </div>
+
+      <form onsubmit="handleFloatingAiSubmit(event)" class="p-3 bg-slate-950/90 border-t border-white/10 flex items-center gap-2">
+        <input id="floatingAiInput" type="text" placeholder="Type any trip or question..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white text-xs placeholder:text-slate-400 focus:outline-none focus:border-cyan-400" />
+        <button type="submit" id="floatingAiSendBtn" class="btn-gradient px-3.5 py-2 rounded-xl text-white text-xs font-bold shrink-0 flex items-center gap-1.5">
+          <span>Ask</span>
+          <i class="fa-solid fa-paper-plane text-[10px]"></i>
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <!-- ==================== 3D PRIVACY-FIRST WELCOME GATE (5s 3D FLYTHROUGH INTRO + FORM) ==================== -->
+  <div id="welcomeGate" role="dialog" aria-modal="true" aria-labelledby="welcomeHeadline" class="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6 bg-[#09142e] overflow-y-auto">
+    <!-- Fullscreen 3D Alpine Valley Canvas (Mountains, Ice, River, Hotel, Airplane) -->
+    <canvas id="welcome3dCanvas" class="fixed inset-0 w-full h-full block pointer-events-none" aria-hidden="true"></canvas>
+
+    <!-- 5-Second Cinematic Intro HUD -->
+    <div id="welcomeIntroHud" class="fixed inset-0 z-[72] flex flex-col justify-between p-5 sm:p-8 pointer-events-none transition-opacity duration-500">
+      <div class="flex items-center justify-between gap-3">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-slate-950/60 backdrop-blur-md border border-cyan-400/30 text-white text-xs font-bold shadow-lg pointer-events-auto">
+          <div class="w-6 h-6 rounded-lg logo-gradient flex items-center justify-center text-[11px]">
+            <i class="fa-solid fa-paper-plane"></i>
+          </div>
+          <span>TripPlanner <span class="text-cyan-400">3D</span></span>
+          <span class="hidden sm:inline text-slate-400 font-normal">• Interactive Travel World</span>
+        </div>
+
+        <button type="button" id="welcomeSkipIntroBtn" onclick="skipWelcomeIntro()" class="pointer-events-auto px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg transition">
+          <span>Skip Intro</span>
+          <i class="fa-solid fa-forward-step text-[10px]"></i>
+        </button>
+      </div>
+
+      <div class="max-w-lg w-full mx-auto bg-slate-950/70 backdrop-blur-xl border border-white/15 rounded-3xl px-6 py-5 text-center shadow-2xl">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 text-[10px] font-extrabold uppercase tracking-wider mb-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          3D Destination Preview
+        </div>
+        <h2 id="welcomeIntroCaption" class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Snowy Peaks &amp; Glacial Ice</h2>
+        <p id="welcomeIntroSub" class="text-xs text-slate-300 mt-1">Flying across 3D mountain passes &amp; flight corridors...</p>
+        <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden mt-4">
+          <div id="welcomeIntroProgress" class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400 transition-all duration-100" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Frosted Glass Privacy-First Welcome Card (Reveals cleanly after 5s intro) -->
+    <div id="welcomeCardShell" class="relative z-[75] max-w-5xl w-full rounded-[28px] overflow-hidden shadow-2xl border border-white/25 bg-white/90 backdrop-blur-2xl grid grid-cols-1 lg:grid-cols-12 opacity-0 scale-95 pointer-events-none transition-all duration-700">
+      <!-- Left: 3D Brand & Privacy Architecture Pitch -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-[#0a1124] via-[#132042] to-[#1e1b4b] text-white p-7 sm:p-9 flex flex-col justify-between gap-6 relative overflow-hidden">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-[11px] font-bold mb-5">
+            <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+            <span>Privacy-First MongoDB Vault</span>
+          </div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-11 h-11 rounded-2xl logo-gradient flex items-center justify-center shadow-lg">
+              <i class="fa-solid fa-paper-plane text-white text-lg"></i>
+            </div>
+            <div>
+              <div class="text-xl font-extrabold tracking-tight leading-none">TripPlanner <span class="text-cyan-400 text-xs align-top">3D</span></div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Interactive Earth &amp; Multi-Agent AI</div>
+            </div>
+          </div>
+          <h1 id="welcomeHeadline" class="text-2xl sm:text-3xl font-extrabold leading-tight">Welcome Aboard. Travel Smart &amp; Private.</h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-2.5 leading-relaxed">
+            Set up your traveler profile once to sync personalized 3D itineraries safely with local MongoDB (<code class="text-cyan-300">tripusers</code>), or browse in Zero-DB Private Mode.
+          </p>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-2xl bg-white/10 border border-white/10 flex items-start gap-2.5">
+            <i class="fa-solid fa-lock text-emerald-400 mt-0.5"></i>
+            <div>
+              <div class="font-bold text-white">AES-256-GCM Encrypted Contact Data</div>
+              <div class="text-[11px] text-slate-300">Mobile numbers &amp; emails are encrypted before hitting MongoDB and matched via salted HMAC digests — zero plaintext PII stored.</div>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/10 border border-white/10 flex items-start gap-2.5">
+            <i class="fa-solid fa-user-shield text-cyan-300 mt-0.5"></i>
+            <div>
+              <div class="font-bold text-white">Zero Third-Party Tracking</div>
+              <div class="text-[11px] text-slate-300">No social OAuth token hoarding or ad profiling. Signed <code class="text-cyan-200">HttpOnly</code> sessions stay strictly on your local server.</div>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/10 border border-white/10 flex items-start gap-2.5">
+            <i class="fa-solid fa-sliders text-violet-300 mt-0.5"></i>
+            <div>
+              <div class="font-bold text-white">Export or Erase Anytime</div>
+              <div class="text-[11px] text-slate-300">Download your trips as JSON or wipe your entire MongoDB profile with 1 click inside Settings.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Onboarding Form -->
+      <div class="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-center">
+        <div class="mb-5">
+          <h2 class="text-xl font-extrabold text-slate-900">Get Started</h2>
+          <p class="text-xs text-slate-500 mt-1">Choose how your data is handled before entering the 3D Trip Planner.</p>
+        </div>
+
+        <!-- Storage Mode Toggle -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+          <button type="button" id="welcomeModeDbBtn" onclick="setWelcomeStorageMode('db')" class="p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-indigo-700"><i class="fa-solid fa-database mr-1.5"></i>Encrypted MongoDB</span>
+              <span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-bold">Saved</span>
+            </div>
+            <p class="text-[10px] text-slate-600 mt-1">Save encrypted profile &amp; trips across visits.</p>
+          </button>
+          <button type="button" id="welcomeModePrivateBtn" onclick="setWelcomeStorageMode('ephemeral')" class="p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-slate-800"><i class="fa-solid fa-user-secret mr-1.5"></i>Zero-DB Private Mode</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-bold">0% Stored</span>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">Session-only access; zero database writes.</p>
+          </button>
+        </div>
+
+        <form id="welcomeForm" onsubmit="handleWelcomeSubmit(event)" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="welcomeNameInput" class="text-xs font-bold text-slate-700 block mb-1">Full Name <span class="text-rose-500">*</span></label>
+              <input id="welcomeNameInput" type="text" required minlength="2" maxlength="80" placeholder="e.g. Bhaskar Kumar" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white" />
+            </div>
+            <div id="welcomeMobileFieldWrap">
+              <label for="welcomeMobileInput" class="text-xs font-bold text-slate-700 block mb-1">Mobile Number <span id="welcomeMobileReqStar" class="text-rose-500">*</span></label>
+              <input id="welcomeMobileInput" type="tel" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="welcomeCityInput" class="text-xs font-bold text-slate-700 block mb-1">Home City <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <input id="welcomeCityInput" type="text" list="cityDatalist" placeholder="e.g. Indore, Delhi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white" />
+            </div>
+            <div id="welcomeEmailFieldWrap">
+              <label for="welcomeEmailInput" class="text-xs font-bold text-slate-700 block mb-1">Email Address <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <input id="welcomeEmailInput" type="email" placeholder="you@example.com (encrypted)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white" />
+            </div>
+          </div>
+
+          <div id="welcomeConsentWrap" class="p-3.5 rounded-2xl bg-indigo-50/75 border border-indigo-200/80 space-y-2">
+            <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-700 leading-relaxed">
+              <input id="welcomeConsentCheck" type="checkbox" required class="mt-0.5 w-4 h-4 rounded accent-indigo-600 shrink-0" />
+              <span>I consent to storing my <strong>AES-256-GCM encrypted</strong> profile &amp; trip plans in local MongoDB (<code class="text-indigo-700 font-bold">tripusers</code>). Returning with the same mobile restores my trips automatically.</span>
+            </label>
+            <label class="flex items-center gap-2.5 cursor-pointer text-[11px] text-slate-600 pl-6">
+              <input id="welcomeSaveTripsCheck" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-emerald-600 shrink-0" />
+              <span>Also save my generated itineraries to my encrypted vault</span>
+            </label>
+          </div>
+
+          <div id="welcomePrivateNote" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2">
+            <i class="fa-solid fa-shield-check text-emerald-600 mt-0.5"></i>
+            <span><strong>Zero-DB Private Mode:</strong> Mobile number is not required and <strong>nothing</strong> will be written to MongoDB. Your session stays strictly in memory.</span>
+          </div>
+
+          <div id="welcomeErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+
+          <div class="pt-1 flex flex-wrap items-center justify-between gap-2.5">
+            <button type="submit" id="welcomeSubmitBtn" class="btn-gradient px-6 py-3 rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg">
+              <span>Enter TripPlanner 3D</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" onclick="startWelcomeCinematicIntro()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition">
+                <i class="fa-solid fa-film"></i> Replay 3D Intro
+              </button>
+              <span id="welcomeDbStatusChip" class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Local MongoDB &amp; Encryption Ready
+              </span>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[85] bg-[#0f172a] text-white px-4 py-3 rounded-2xl shadow-2xl border border-white/10 flex items-center gap-2.5 text-xs font-semibold transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastText">Action completed!</span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPTS ==================== -->
+  <script src="app.js"></script>
+  <script type="module" src="scenes-3d.js"></script>
+</body>
+</html>

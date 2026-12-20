@@ -1,0 +1,767 @@
+/* ==========================================================================
+   TripPlanner 3D — Full-Dashboard 3D Glassmorphism & Spatial Design System
+   ========================================================================== */
+
+:root {
+  --tp-navy-950: #0a1124;
+  --tp-navy-900: #0c152e;
+  --tp-navy-800: #132042;
+  --tp-canvas: #eef3fb;
+  --tp-surface: rgba(255, 255, 255, 0.9);
+  --tp-border: rgba(203, 213, 225, 0.85);
+  --tp-border-strong: #cbd5e1;
+  --tp-indigo: #4f46e5;
+  --tp-blue: #2563eb;
+  --tp-cyan: #06b6d4;
+  --tp-violet: #7c3aed;
+  --tp-shadow-card:
+    0 6px 0 rgba(199, 210, 254, 0.85),
+    0 20px 38px -12px rgba(15, 23, 42, 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+  --tp-shadow-card-hover:
+    0 10px 0 rgba(165, 180, 252, 0.9),
+    0 30px 54px -14px rgba(37, 99, 235, 0.28),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1);
+  --tp-transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tp-border-strong) transparent;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(circle at 15% 12%, rgba(99, 102, 241, 0.09), transparent 42%),
+    radial-gradient(circle at 85% 24%, rgba(6, 182, 212, 0.09), transparent 40%),
+    var(--tp-canvas);
+  color: #0f172a;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Fixed Ambient 3D WebGL Layer */
+#ambient3dCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Accessible keyboard focus indicator */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--tp-indigo);
+  outline-offset: 2px;
+}
+
+/* ==================== 3D FLOATING SIDEBAR DOCK ==================== */
+.sidebar-bg {
+  background: linear-gradient(180deg, rgba(11, 20, 44, 0.96) 0%, rgba(6, 12, 28, 0.99) 100%);
+  backdrop-filter: blur(22px);
+  border-right: 1px solid rgba(99, 102, 241, 0.28);
+  box-shadow:
+    14px 0 42px -12px rgba(0, 0, 0, 0.68),
+    inset -1px 0 0 rgba(56, 189, 248, 0.14);
+}
+
+.logo-3d-badge {
+  box-shadow:
+    0 14px 26px -6px rgba(79, 70, 229, 0.62),
+    0 5px 0 rgba(49, 46, 129, 0.9),
+    inset 0 2px 2px rgba(255, 255, 255, 0.5);
+  transform-style: preserve-3d;
+  animation: float3D 4.5s ease-in-out infinite;
+}
+
+@keyframes float3D {
+  0%, 100% {
+    transform: translateY(0px) rotateX(4deg) rotateY(-4deg);
+  }
+  50% {
+    transform: translateY(-5px) rotateX(-6deg) rotateY(8deg);
+  }
+}
+
+.nav-btn {
+  transition: background-color var(--tp-transition), color var(--tp-transition),
+    transform var(--tp-transition), box-shadow var(--tp-transition);
+}
+
+.nav-btn:hover {
+  transform: translateX(4px) translateY(-1px);
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+}
+
+.nav-btn.nav-item-active {
+  background: linear-gradient(90deg, var(--tp-blue) 0%, var(--tp-indigo) 55%, #1e3a8a 100%);
+  box-shadow:
+    0 4px 0 rgba(30, 58, 138, 0.92),
+    0 12px 26px -6px rgba(59, 130, 246, 0.62),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+  transform: translateX(3px) translateY(-1px);
+}
+
+/* ==================== 3D EXTRUDED TACTILE BUTTONS ==================== */
+.btn-gradient {
+  background: linear-gradient(90deg, var(--tp-violet) 0%, #3b82f6 55%, var(--tp-cyan) 100%);
+  box-shadow:
+    0 4px 0 rgba(49, 46, 129, 0.92),
+    0 12px 26px -6px rgba(79, 70, 229, 0.55),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.38);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow var(--tp-transition),
+    filter var(--tp-transition);
+}
+
+.btn-gradient:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 rgba(49, 46, 129, 0.95),
+    0 16px 32px -6px rgba(59, 130, 246, 0.7),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+  filter: brightness(1.06);
+}
+
+.btn-gradient:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 rgba(49, 46, 129, 0.95),
+    0 6px 14px -4px rgba(59, 130, 246, 0.5);
+}
+
+.btn-purple {
+  background: linear-gradient(90deg, var(--tp-violet) 0%, var(--tp-indigo) 100%);
+  box-shadow:
+    0 4px 0 rgba(49, 46, 129, 0.95),
+    0 10px 20px -4px rgba(124, 58, 237, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.14s ease, box-shadow var(--tp-transition), opacity var(--tp-transition);
+}
+
+.btn-purple:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 rgba(49, 46, 129, 0.95),
+    0 14px 24px -4px rgba(124, 58, 237, 0.65);
+}
+
+.btn-purple:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(49, 46, 129, 0.95);
+}
+
+/* ==================== 3D BEVELED GLASS CARDS & ICON CUBES ==================== */
+.tp-card {
+  position: relative;
+  background: var(--tp-surface);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 22px;
+  border: 1px solid var(--tp-border);
+  box-shadow: var(--tp-shadow-card);
+  transition: border-color var(--tp-transition),
+    box-shadow var(--tp-transition),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tp-card-interactive:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: var(--tp-shadow-card-hover);
+  transform: translateY(-4px);
+}
+
+/* 3D Elevated Icon Cubes across KPI, Feature & Summary Cards */
+.icon-3d {
+  box-shadow:
+    0 4px 0 rgba(15, 23, 42, 0.35),
+    0 10px 18px -6px rgba(37, 99, 235, 0.35),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42);
+  transform: translateZ(18px);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.card-3d:hover .icon-3d {
+  transform: translateZ(28px) scale(1.06);
+}
+
+/* 3D Pointer Tilt & Specular Light Reflection */
+.card-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+  --mx: 50%;
+  --my: 50%;
+  --glare-opacity: 0;
+}
+
+.card-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    440px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.4),
+    rgba(56, 189, 248, 0.12) 42%,
+    transparent 72%
+  );
+  opacity: var(--glare-opacity);
+  transition: opacity 0.25s ease;
+  z-index: 2;
+}
+
+.card-3d-pop {
+  transform: translateZ(26px);
+}
+
+/* ==================== 3D HERO GLOBE STAGE & FLOATING HUD ==================== */
+.hero-3d-stage {
+  background: radial-gradient(circle at 65% 48%, #162a5c 0%, #091229 56%, #030712 100%);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow:
+    0 8px 0 rgba(15, 23, 42, 0.9),
+    0 32px 64px -16px rgba(0, 0, 0, 0.72),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
+}
+
+#hero3dCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#hero3dCanvas:active {
+  cursor: grabbing;
+}
+
+.hud-pill-3d {
+  background: rgba(12, 20, 42, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow:
+    0 3px 0 rgba(2, 6, 23, 0.8),
+    0 14px 28px -10px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.hud-pill-3d:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.65);
+}
+
+/* 3D Globe Projected HTML Destination Pins */
+.globe-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(10, 17, 36, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.18s ease, border-color 0.2s ease, background 0.2s ease, padding 0.2s ease, gap 0.2s ease;
+  z-index: 5;
+}
+
+.globe-pin span:last-child {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-width 0.22s ease, opacity 0.2s ease;
+}
+
+.globe-pin:hover,
+.globe-pin-active,
+.globe-pin-origin,
+.globe-pin-expanded {
+  gap: 5px;
+  padding: 3px 9px;
+  z-index: 10;
+}
+
+.globe-pin:hover span:last-child,
+.globe-pin-active span:last-child,
+.globe-pin-origin span:last-child,
+.globe-pin-expanded span:last-child {
+  max-width: 140px;
+  opacity: 1;
+}
+
+.globe-pin:hover,
+.globe-pin-active {
+  background: linear-gradient(90deg, rgba(79, 70, 229, 0.94), rgba(6, 182, 212, 0.94));
+  border-color: #ffffff;
+  z-index: 12;
+}
+
+.globe-pin-origin {
+  border-color: rgba(251, 191, 36, 0.85);
+  background: rgba(10, 17, 36, 0.92);
+  cursor: pointer;
+}
+
+.globe-pin-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  box-shadow: 0 0 8px currentColor;
+  flex-shrink: 0;
+}
+
+/* 3D Terrain Projected Day Beacons */
+.terrain-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(12, 21, 46, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+  z-index: 6;
+}
+
+.terrain-pin-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.terrain-pin-active,
+.terrain-pin:hover {
+  background: linear-gradient(90deg, #4f46e5, #0891b2);
+  border-color: #ffffff;
+  z-index: 12;
+}
+
+/* 3D Multi-Agent Orbital Canvas Card */
+.agents-3d-shell {
+  background: radial-gradient(circle at 50% 45%, #172554 0%, #091229 70%, #050a18 100%);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  box-shadow:
+    0 5px 0 rgba(15, 23, 42, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 18px 34px -12px rgba(15, 23, 42, 0.55);
+}
+
+/* ==================== GRADIENTS & SCROLLBAR ==================== */
+.text-gradient-ai {
+  background: linear-gradient(90deg, #c4b5fd 0%, #38bdf8 55%, #34d399 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.logo-gradient {
+  background: linear-gradient(135deg, #a855f7 0%, #3b82f6 55%, var(--tp-cyan) 100%);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--tp-border-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ==================== PAGE TRANSITIONS ==================== */
+.page-section {
+  display: none;
+  animation: fadeSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.page-section.active {
+  display: block;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==================== TOGGLE & ACCORDION ==================== */
+.tp-toggle {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.tp-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.tp-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: var(--tp-border-strong);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  border-radius: 999px;
+}
+
+.tp-slider::before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #ffffff;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.18);
+}
+
+.tp-toggle input:checked + .tp-slider {
+  background: linear-gradient(90deg, var(--tp-violet), #3b82f6);
+}
+
+.tp-toggle input:checked + .tp-slider::before {
+  transform: translateX(20px);
+}
+
+.tp-toggle input:focus-visible + .tp-slider {
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.28);
+}
+
+.faq-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.24s ease;
+}
+
+.faq-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.faq-item.open .faq-content {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.faq-chevron {
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.faq-item.open .faq-chevron {
+  transform: rotate(180deg);
+}
+
+@keyframes softPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.2);
+  }
+}
+
+.agent-dot {
+  animation: softPulse 2s infinite ease-in-out;
+}
+
+/* ==========================================================================
+   COSMIC 3D DARK THEME (Default — Deep Space + Extruded Neon Glass)
+   ========================================================================== */
+body.theme-cosmic {
+  --tp-canvas: #040916;
+  --tp-surface: rgba(13, 22, 46, 0.8);
+  --tp-border: rgba(99, 102, 241, 0.3);
+  --tp-shadow-card:
+    0 6px 0 rgba(15, 23, 52, 0.92),
+    0 22px 44px -14px rgba(0, 0, 0, 0.72),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.14);
+  --tp-shadow-card-hover:
+    0 9px 0 rgba(30, 41, 82, 0.95),
+    0 28px 56px -14px rgba(56, 189, 248, 0.32),
+    0 0 0 1px rgba(56, 189, 248, 0.42),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22);
+  background:
+    radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.22), transparent 45%),
+    radial-gradient(circle at 80% 25%, rgba(6, 182, 212, 0.18), transparent 42%),
+    #040916;
+  color: #f1f5f9;
+}
+
+body.theme-cosmic header {
+  background-color: rgba(7, 13, 30, 0.82);
+  border-color: rgba(99, 102, 241, 0.22);
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+}
+
+body.theme-cosmic .text-slate-900,
+body.theme-cosmic .text-slate-800 {
+  color: #f8fafc;
+}
+
+body.theme-cosmic .text-slate-700,
+body.theme-cosmic .text-slate-600 {
+  color: #cbd5e1;
+}
+
+body.theme-cosmic .text-slate-500,
+body.theme-cosmic .text-slate-400 {
+  color: #94a3b8;
+}
+
+body.theme-cosmic .bg-white,
+body.theme-cosmic .bg-slate-50,
+body.theme-cosmic .bg-slate-50\/80,
+body.theme-cosmic .bg-slate-50\/70,
+body.theme-cosmic .bg-slate-50\/60,
+body.theme-cosmic .bg-slate-50\/50 {
+  background-color: rgba(15, 23, 42, 0.86);
+  color: #e2e8f0;
+}
+
+body.theme-cosmic .bg-slate-100,
+body.theme-cosmic .bg-slate-100\/70,
+body.theme-cosmic .bg-slate-100\/60 {
+  background-color: rgba(30, 41, 59, 0.88);
+  color: #e2e8f0;
+}
+
+body.theme-cosmic .border-slate-200,
+body.theme-cosmic .border-slate-200\/80,
+body.theme-cosmic .border-slate-200\/60,
+body.theme-cosmic .border-slate-100 {
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+body.theme-cosmic .text-cyan-600 {
+  color: #38bdf8;
+}
+
+body.theme-cosmic .text-emerald-600 {
+  color: #34d399;
+}
+
+body.theme-cosmic .bg-blue-50\/80,
+body.theme-cosmic .bg-indigo-50\/80,
+body.theme-cosmic .bg-pink-50\/80,
+body.theme-cosmic .bg-emerald-50\/80,
+body.theme-cosmic .bg-teal-50\/80,
+body.theme-cosmic .bg-blue-50\/70,
+body.theme-cosmic .bg-indigo-50\/70,
+body.theme-cosmic .bg-pink-50\/70,
+body.theme-cosmic .bg-emerald-50\/70,
+body.theme-cosmic .bg-blue-50,
+body.theme-cosmic .bg-indigo-50,
+body.theme-cosmic .bg-sky-50,
+body.theme-cosmic .bg-cyan-50,
+body.theme-cosmic .bg-orange-50,
+body.theme-cosmic .bg-emerald-50,
+body.theme-cosmic .bg-violet-50,
+body.theme-cosmic .bg-amber-50 {
+  background-color: rgba(15, 23, 42, 0.86);
+  border-color: rgba(99, 102, 241, 0.3);
+  box-shadow:
+    0 5px 0 rgba(12, 19, 44, 0.9),
+    0 16px 32px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+body.theme-cosmic .bg-white\/90,
+body.theme-cosmic .bg-white\/95 {
+  background-color: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+body.theme-cosmic .bg-blue-100,
+body.theme-cosmic .bg-indigo-100,
+body.theme-cosmic .bg-pink-100,
+body.theme-cosmic .bg-emerald-100,
+body.theme-cosmic .bg-teal-100 {
+  background-color: rgba(30, 41, 59, 0.95);
+}
+
+body.theme-cosmic .text-indigo-700,
+body.theme-cosmic .text-indigo-600 {
+  color: #a5b4fc;
+}
+
+body.theme-cosmic input,
+body.theme-cosmic select,
+body.theme-cosmic textarea {
+  color: #f8fafc;
+}
+
+body.theme-cosmic .card-3d::after {
+  background: radial-gradient(
+    440px circle at var(--mx) var(--my),
+    rgba(56, 189, 248, 0.22),
+    rgba(124, 58, 237, 0.1) 45%,
+    transparent 72%
+  );
+}
+
+body.theme-cosmic #itineraryDrawer,
+body.theme-cosmic #compareModal > div,
+body.theme-cosmic #manageBookingModal > div,
+body.theme-cosmic #premiumModal > div {
+  background-color: #0b1329;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+/* ==================== FLOATING DRAGGABLE AI CHAT ORB ==================== */
+.floating-ai-orb {
+  width: 60px;
+  height: 60px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #4f46e5 0%, #06b6d4 58%, #22d3ee 100%);
+  box-shadow:
+    0 5px 0 rgba(15, 23, 42, 0.85),
+    0 18px 36px -6px rgba(6, 182, 212, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.floating-ai-orb:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow:
+    0 7px 0 rgba(15, 23, 42, 0.85),
+    0 22px 44px -4px rgba(56, 189, 248, 0.7),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+
+.floating-ai-orb:active,
+.floating-ai-orb.dragging {
+  cursor: grabbing;
+  transform: scale(0.96);
+}
+
+.floating-ai-panel {
+  width: min(390px, calc(100vw - 24px));
+  height: min(530px, calc(100vh - 96px));
+  background: rgba(11, 19, 41, 0.96);
+  color: #f8fafc;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  border-radius: 24px;
+  box-shadow:
+    0 10px 0 rgba(2, 6, 23, 0.78),
+    0 28px 60px -12px rgba(2, 6, 23, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.floating-ai-header {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.floating-ai-header:active {
+  cursor: grabbing;
+}
+
+.inspector-tab-btn.active {
+  background: linear-gradient(90deg, #4f46e5, #0891b2);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.35);
+}
+
+/* ==================== REDUCED MOTION ==================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .page-section,
+  .agent-dot,
+  .logo-3d-badge {
+    animation: none;
+  }
+
+  .nav-btn,
+  .btn-gradient,
+  .btn-purple,
+  .tp-card,
+  .tp-slider,
+  .tp-slider::before,
+  .faq-content,
+  .faq-chevron,
+  .card-3d,
+  .icon-3d {
+    transition: none;
+  }
+}
