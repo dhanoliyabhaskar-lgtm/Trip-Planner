@@ -675,7 +675,38 @@ const CURATED_PLACES = {
 /* ==================== STATE ==================== */
 let currentUserSession = null;
 let welcomeStorageMode = 'db';
-let welcomeAuthMode = 'signup';
+let welcomeAuthMode = 'login';
+let userManuallyEditedDates = false;
+
+function computeSmartRouteDays(fromKey, destKey) {
+  const fromCity = getCity(fromKey);
+  const toCity = getCity(destKey);
+  if (!toCity) return 3;
+  if (fromCity && toCity) {
+    const distKm = haversineKm(fromCity.lat, fromCity.lon, toCity.lat, toCity.lon);
+    if (distKm < 120) return 2;
+    if (distKm < 450) return Math.min(3, Number(toCity.defaultDays) || 3);
+  }
+  return Math.max(2, Number(toCity.defaultDays) || 4);
+}
+
+function applySmartDefaultDates(fromKey, destKey) {
+  if (userManuallyEditedDates) return;
+  const startEl = document.getElementById('homeStartDate');
+  const endEl = document.getElementById('homeEndDate');
+  if (!startEl || !endEl) return;
+  const targetDays = computeSmartRouteDays(fromKey, destKey);
+  const today = new Date();
+  const baseStartMs = Date.parse(startEl.value || '');
+  const startDate = !Number.isNaN(baseStartMs) && baseStartMs >= today.getTime() - 86400000
+    ? new Date(baseStartMs)
+    : new Date(today.getTime() + 5 * 86400000);
+  const endDate = new Date(startDate.getTime() + (targetDays - 1) * 86400000);
+  startEl.value = getLocalIsoDate(startDate);
+  endEl.value = getLocalIsoDate(endDate);
+  endEl.min = startEl.value;
+  document.getElementById('homeDateError')?.classList.add('hidden');
+}
 let activeOriginKey = null;
 let activeDestKey = null;
 let activePinMode = 'to';
@@ -1030,37 +1061,50 @@ async function resolveCityToKey(rawText, roleColor = 0x22d3ee) {
       if (data?.city) {
         return registerCityEntry(data.city, roleColor);
       }
+    } else {
+      const errData = await resp.json().catch(() => null);
+      if (errData?.error) {
+        showToast(errData.error);
+        return null;
+      }
     }
   } catch {
-    // Fallback below if offline
+    // Handled cleanly below
   }
 
-  return registerCityEntry(
-    { key: slugCity(clean), name: titleCase(clean), lat: 23.1, lon: 77.2 },
-    roleColor
-  );
+  showToast(`Could not locate "${clean}" — choose a suggestion or check spelling.`);
+  return null;
+}
+
+function getLocalIsoDate(dateObj = new Date()) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
 function getActivePlannerInputs() {
   const startVal = document.getElementById('homeStartDate')?.value;
   const endVal = document.getElementById('homeEndDate')?.value;
   let days = getCity(activeDestKey)?.defaultDays || 3;
+  let isDateOrderValid = true;
 
   if (startVal && endVal) {
     const startMs = Date.parse(startVal);
     const endMs = Date.parse(endVal);
-    if (!Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs >= startMs) {
-      days = Math.min(30, Math.max(1, Math.round((endMs - startMs) / 86400000) + 1));
+    if (!Number.isNaN(startMs) && !Number.isNaN(endMs)) {
+      if (endMs < startMs) {
+        isDateOrderValid = false;
+      } else {
+        days = Math.min(30, Math.max(1, Math.round((endMs - startMs) / 86400000) + 1));
+      }
     }
   }
 
   const travelersVal = parseInt(document.getElementById('homeTravelers')?.value || '2', 10);
   const travelers = Number.isNaN(travelersVal) ? 2 : Math.max(1, travelersVal);
 
-  const budgetInputVal = parseInt(document.getElementById('homeBudgetInput')?.value || '', 10);
-  const budgetCap = Number.isNaN(budgetInputVal) ? null : Math.max(2000, budgetInputVal);
-
-  return { days, travelers, budgetCap, startVal, endVal };
+  return { days, travelers, budgetCap: null, startVal, endVal, isDateOrderValid };
 }
 
 function buildRichTripDetails(fromKey, toKey, days, travelers, budgetCap) {
@@ -1466,14 +1510,10 @@ function populateCityDatalist() {
 function syncCityInputValues() {
   const fromName = getCity(activeOriginKey)?.name || '';
   const toName = getCity(activeDestKey)?.name || '';
-  ['heroFromInput', 'homeFromInput'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.value = fromName;
-  });
-  ['heroToInput', 'homeToInput'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.value = toName;
-  });
+  const fromEl = document.getElementById('homeFromInput');
+  const toEl = document.getElementById('homeToInput');
+  if (fromEl) fromEl.value = fromName;
+  if (toEl) toEl.value = toName;
 }
 
 function highlightHeroPills() {
@@ -1529,6 +1569,10 @@ async function onCityInputChanged(role, rawValue) {
   }
 
   const key = await resolveCityToKey(clean, role === 'from' ? 0xfbbf24 : 0x22d3ee);
+  if (!key) {
+    syncCityInputValues();
+    return;
+  }
   if (role === 'from') {
     if (activeDestKey && key === activeDestKey) activeDestKey = activeOriginKey || null;
     activeOriginKey = key;
@@ -1537,6 +1581,7 @@ async function onCityInputChanged(role, rawValue) {
     activeDestKey = key;
   }
 
+  applySmartDefaultDates(activeOriginKey, activeDestKey);
   syncCityInputValues();
   highlightHeroPills();
   syncActiveRouteTo3DGlobe();
@@ -1560,8 +1605,9 @@ async function selectCustomQuickRoute(fromName, toName) {
     resolveCityToKey(fromName, 0xfbbf24),
     resolveCityToKey(toName, 0x22d3ee),
   ]);
-  activeOriginKey = fKey;
-  activeDestKey = tKey;
+  if (fKey) activeOriginKey = fKey;
+  if (tKey) activeDestKey = tKey;
+  applySmartDefaultDates(activeOriginKey, activeDestKey);
   syncCityInputValues();
   highlightHeroPills();
   syncActiveRouteTo3DGlobe();
@@ -1597,6 +1643,7 @@ function selectHeroRoutePill(destKey) {
   if (activeOriginKey && destKey === activeOriginKey) activeOriginKey = activeDestKey || null;
   activeDestKey = destKey;
 
+  applySmartDefaultDates(activeOriginKey, activeDestKey);
   syncCityInputValues();
   highlightHeroPills();
   syncActiveRouteTo3DGlobe();
@@ -1615,6 +1662,7 @@ window.onHero3DRouteChange = function (fromKey, toKey, role) {
   if (toKey === null) activeDestKey = null;
   else if (toKey && CITY_CATALOG[toKey]) activeDestKey = toKey;
 
+  applySmartDefaultDates(activeOriginKey, activeDestKey);
   syncCityInputValues();
   highlightHeroPills();
   syncActiveRouteTo3DGlobe(true);
@@ -1756,9 +1804,13 @@ function updateWeatherUI(weatherObj, cityKey) {
     const textEl = document.getElementById('heroWeatherText');
     const badgeEl = document.getElementById('bestPickWeatherBadge');
     const cityLabel = weatherObj.city || getCity(key)?.name || 'Destination';
+    const isEst = weatherObj.source === 'climate-estimate';
     if (emojiEl) emojiEl.innerText = weatherObj.emoji || '⛅';
-    if (textEl) textEl.innerText = `${weatherObj.tempC}°C • ${weatherObj.condition} (${cityLabel})`;
-    if (badgeEl) badgeEl.innerText = `${weatherObj.emoji || '⛅'} ${weatherObj.tempC}°C • ${weatherObj.condition}`;
+    if (textEl) textEl.innerText = `${weatherObj.tempC}°C • ${weatherObj.condition} (${cityLabel}${isEst ? ' • Est.' : ''})`;
+    if (badgeEl) {
+      badgeEl.innerText = `${weatherObj.emoji || '⛅'} ${weatherObj.tempC}°C • ${weatherObj.condition}${isEst ? ' (Est.)' : ''}`;
+      badgeEl.title = isEst ? 'Estimated seasonal average (live weather API unavailable)' : 'Live weather from Open-Meteo';
+    }
   }
 
   const activeDetails = customTripDetails[activeDrawerTripKey];
@@ -1822,9 +1874,9 @@ function updatePlannerCalculations() {
   const itList = document.getElementById('homeItineraryList');
 
   if (!toCity || !est) {
-    if (emojiEl) emojiEl.innerText = '🌍';
-    if (weatherTextEl) weatherTextEl.innerText = 'Select a destination to check live weather';
-    if (badgeEl) badgeEl.innerText = '🌦️ Live Weather Ready';
+    if (emojiEl) emojiEl.innerText = '🌤️';
+    if (weatherTextEl) weatherTextEl.innerText = 'Pick a destination for weather';
+    if (badgeEl) badgeEl.innerText = '🌦️ Weather Forecast Ready';
     if (hudLabel) {
       hudLabel.innerText = fromCity
         ? `Origin: ${fromCity.name} • Pick a Destination`
@@ -1938,16 +1990,18 @@ function updatePlannerCalculations() {
   }
 }
 
-function selectHomeMode(mode, btn) {
+function selectHomeMode(mode, btn, { forceOpen = false } = {}) {
   const nextMode = mode || 'plan';
-  if (!btn && nextMode !== 'plan' && activeHomeMode === nextMode) {
+  if (!btn && !forceOpen && nextMode !== 'plan' && activeHomeMode === nextMode) {
     activeHomeMode = 'plan';
   } else {
     activeHomeMode = nextMode;
   }
   renderHomeModePanel(activeHomeMode);
   if (activeHomeMode !== 'plan') {
-    document.getElementById('homeModePanel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const scrollTarget = () =>
+      document.getElementById('homeModePanel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    requestAnimationFrame(() => setTimeout(scrollTarget, forceOpen ? 120 : 0));
   }
 }
 
@@ -1998,7 +2052,7 @@ function renderHomeModePanel(mode) {
     return;
   }
 
-  const est = getActiveRouteDetails();
+  const est = getActiveRouteDetails(mode === 'itinerary');
   panel.classList.remove('hidden');
 
   if (!est) {
@@ -2017,7 +2071,7 @@ function renderHomeModePanel(mode) {
     return;
   }
 
-  const routeTitle = `${est.from.name} → ${est.to.name}`;
+  const routeTitle = est.from?.name && est.from.name !== 'Your City' ? `${est.from.name} → ${est.to.name}` : est.to.name;
 
   if (mode === 'compare') {
     const freshTiers = buildRichTripDetails(activeOriginKey, activeDestKey, est.days, est.travelers, est.budgetCap).tiers;
@@ -2059,11 +2113,19 @@ function renderHomeModePanel(mode) {
           .join('')}
       </div>`;
   } else if (mode === 'itinerary') {
+    const bpRouteKey = `${activeOriginKey || 'origin'}->${activeDestKey || 'dest'}`;
+    if (!customTripDetails[bpRouteKey]) {
+      customTripDetails[bpRouteKey] = { ...est };
+    }
+    const bpDays = customTripDetails[bpRouteKey].itinerary || est.itinerary || [];
     panel.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h4 class="text-sm font-extrabold text-slate-900">Full Route Blueprint • ${escapeHTML(routeTitle)} (${est.days} Days)</h4>
-          <p class="text-xs text-slate-500">${est.places?.slice(0, 3).map((p) => p.name).join(' • ')}</p>
+          <p class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+            <span>${escapeHTML(est.places?.slice(0, 3).map((p) => p.name).join(' • ') || '')}</span>
+            <span class="px-2 py-0.5 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-700 text-[10px] font-bold"><i class="fa-solid fa-grip-vertical mr-1"></i>Drag any day to reorder schedule</span>
+          </p>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="openActiveHeroDrawer('all')" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold">Open Right Sidebar</button>
@@ -2071,18 +2133,28 @@ function renderHomeModePanel(mode) {
           <button type="button" onclick="selectHomeMode('plan')" class="text-xs font-bold text-slate-500 hover:text-indigo-500">✕</button>
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        ${(est.itinerary || [])
+      <div id="blueprintItineraryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        ${bpDays
           .map(
-            (d) => `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
-              <div class="text-[11px] font-extrabold text-cyan-600 uppercase">${escapeHTML(d.d)}</div>
-              <div class="text-xs font-bold text-slate-900 mt-0.5">${escapeHTML(d.t)}</div>
+            (d, idx) => `
+            <div draggable="true" data-day-idx="${idx}" data-route-key="${escapeHTML(bpRouteKey)}" class="itinerary-drag-item p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-grab active:cursor-grabbing select-none">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[11px] font-extrabold text-cyan-600 uppercase flex items-center gap-1.5">
+                  <i class="fa-solid fa-grip-vertical text-slate-400"></i>
+                  <span>${escapeHTML(d.d)}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="event.stopPropagation(); moveItineraryDay('${escapeHTML(bpRouteKey)}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move earlier" class="w-6 h-6 rounded-md bg-slate-200/80 hover:bg-indigo-100 border border-slate-300 text-[10px] font-bold text-slate-800 hover:text-indigo-700 disabled:opacity-35 transition"><i class="fa-solid fa-arrow-up"></i></button>
+                  <button type="button" onclick="event.stopPropagation(); moveItineraryDay('${escapeHTML(bpRouteKey)}', ${idx}, 1)" ${idx === bpDays.length - 1 ? 'disabled' : ''} title="Move later" class="w-6 h-6 rounded-md bg-slate-200/80 hover:bg-indigo-100 border border-slate-300 text-[10px] font-bold text-slate-800 hover:text-indigo-700 disabled:opacity-35 transition"><i class="fa-solid fa-arrow-down"></i></button>
+                </div>
+              </div>
+              <div class="text-xs font-bold text-slate-900 mt-1">${escapeHTML(d.t)}</div>
               <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${escapeHTML(d.desc)}</p>
             </div>`
           )
           .join('')}
       </div>`;
+    bindItineraryDragContainer(document.getElementById('blueprintItineraryGrid'), bpRouteKey);
   } else if (mode === 'budget') {
     const tierModel = buildRichTripDetails(activeOriginKey, activeDestKey, est.days, est.travelers, null).tiers;
     const budgetEntries = [
@@ -2461,7 +2533,7 @@ function renderInspectorBody(data) {
         <div class="text-xs font-extrabold text-slate-900 mt-0.5">${data.days} Days • ${data.travelers}P</div>
       </div>
       <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
-        <div class="text-[10px] font-bold text-slate-400 uppercase">AI Est. Cost</div>
+        <div class="text-[10px] font-bold text-slate-400 uppercase">Approx. Est. Cost</div>
         <div class="text-xs font-extrabold text-emerald-600 mt-0.5">${formatINR(data.estimatedTotal)}</div>
       </div>
     </div>`);
@@ -2504,13 +2576,17 @@ function renderInspectorBody(data) {
     const destKey = data.to?.key || activeDestKey;
     const w = data.weather || CITY_WEATHER_CACHE[destKey];
     if (w) {
+      const isLiveW = w.source !== 'climate-estimate';
       parts.push(`
         <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
               <span class="text-2xl leading-none">${escapeHTML(w.emoji || '⛅')}</span>
               <div>
-                <div class="text-xs font-extrabold text-slate-900">${escapeHTML(w.city || data.to?.name || 'Destination')} Live Weather</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-slate-900">${escapeHTML(w.city || data.to?.name || 'Destination')} ${isLiveW ? 'Live Weather' : 'Seasonal Estimate'}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isLiveW ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${isLiveW ? 'Live' : 'Est. Climate'}</span>
+                </div>
                 <div class="text-[11px] text-cyan-600 font-bold">${escapeHTML(String(w.tempC))}°C • ${escapeHTML(w.condition || '')}</div>
               </div>
             </div>
@@ -2657,7 +2733,7 @@ function renderInspectorBody(data) {
                     <button type="button" onclick="setRouteTransportMode('${m.key}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isModeActive ? 'bg-cyan-500 text-slate-950' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'}">${isModeActive ? '3D Active ✓' : `Use 3D ${m.label.split(' ')[0]}`}</button>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
                       avail ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-500'
-                    }">${avail ? 'Available' : 'Alternate'}</span>
+                    }">${avail ? 'Est. Route' : 'Alternate'}</span>
                   </div>
                 </div>
                 <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
@@ -2666,7 +2742,7 @@ function renderInspectorBody(data) {
                     <div class="font-bold text-slate-900">${escapeHTML(info.duration || 'Check timetable')}</div>
                   </div>
                   <div>
-                    <div class="text-[10px] text-slate-400 font-semibold uppercase">Estimated Fare</div>
+                    <div class="text-[10px] text-slate-400 font-semibold uppercase">Approx. Est. Fare</div>
                     <div class="font-extrabold text-cyan-600">${escapeHTML(info.priceRange || 'Varies')}</div>
                   </div>
                 </div>
@@ -2700,7 +2776,7 @@ function renderInspectorBody(data) {
                 </div>
                 <div class="text-right shrink-0">
                   <div class="text-xs font-extrabold text-emerald-600">${formatINR(h.pricePerNight || 1500)}</div>
-                  <div class="text-[10px] text-slate-400">per night</div>
+                  <div class="text-[10px] text-slate-400">est. / night • Sample</div>
                 </div>
               </div>`
             )
@@ -2737,24 +2813,39 @@ function renderInspectorBody(data) {
   }
 
   if (showItinerary) {
-    const days = data.itinerary || [];
+    const itRouteKey = activeDrawerTripKey || `${data.from?.key || activeOriginKey || 'origin'}->${data.to?.key || activeDestKey || 'dest'}`;
+    if (!customTripDetails[itRouteKey]) {
+      customTripDetails[itRouteKey] = data;
+    }
+    const days = customTripDetails[itRouteKey].itinerary || data.itinerary || [];
     parts.push(`
       <div>
-        <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 mb-2.5 flex items-center gap-1.5">
-          <i class="fa-solid fa-calendar-days"></i> Day-by-Day Plan
-        </h4>
-        <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 flex items-center gap-1.5">
+            <i class="fa-solid fa-calendar-days"></i> Day-by-Day Plan
+          </h4>
+          <span class="px-2 py-0.5 rounded-full bg-cyan-50 border border-cyan-200 text-cyan-700 text-[10px] font-bold">
+            <i class="fa-solid fa-grip-vertical mr-1"></i>Drag to reorder days
+          </span>
+        </div>
+        <div id="drawerItineraryDragList" class="space-y-2.5">
           ${days
             .map(
               (item, idx) => `
-              <div class="flex gap-3">
-                <div class="flex flex-col items-center">
+              <div draggable="true" data-day-idx="${idx}" data-route-key="${escapeHTML(itRouteKey)}" class="itinerary-drag-item p-3 rounded-2xl border border-slate-200 bg-slate-50/70 flex gap-3 cursor-grab active:cursor-grabbing select-none">
+                <div class="flex flex-col items-center shrink-0">
                   <div class="w-7 h-7 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</div>
-                  ${idx < days.length - 1 ? '<div class="w-0.5 flex-1 bg-indigo-200 my-1"></div>' : ''}
+                  <i class="fa-solid fa-grip-vertical text-[11px] text-slate-400 mt-1.5"></i>
                 </div>
-                <div class="pb-2">
-                  <div class="text-[11px] font-bold text-cyan-600 uppercase">${escapeHTML(item.d)}</div>
-                  <div class="text-xs font-extrabold text-slate-900">${escapeHTML(item.t)}</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-bold text-cyan-600 uppercase">${escapeHTML(item.d)}</div>
+                    <div class="flex items-center gap-1">
+                      <button type="button" onclick="event.stopPropagation(); moveItineraryDay('${escapeHTML(itRouteKey)}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move earlier" class="w-6 h-6 rounded-md bg-slate-200/80 hover:bg-indigo-100 border border-slate-300 text-[10px] font-bold text-slate-800 hover:text-indigo-700 disabled:opacity-35 transition"><i class="fa-solid fa-arrow-up"></i></button>
+                      <button type="button" onclick="event.stopPropagation(); moveItineraryDay('${escapeHTML(itRouteKey)}', ${idx}, 1)" ${idx === days.length - 1 ? 'disabled' : ''} title="Move later" class="w-6 h-6 rounded-md bg-slate-200/80 hover:bg-indigo-100 border border-slate-300 text-[10px] font-bold text-slate-800 hover:text-indigo-700 disabled:opacity-35 transition"><i class="fa-solid fa-arrow-down"></i></button>
+                    </div>
+                  </div>
+                  <div class="text-xs font-extrabold text-slate-900 mt-0.5">${escapeHTML(item.t)}</div>
                   <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">${escapeHTML(item.desc)}</p>
                 </div>
               </div>`
@@ -2765,6 +2856,144 @@ function renderInspectorBody(data) {
   }
 
   bodyEl.innerHTML = parts.join('');
+  const drawerDragList = document.getElementById('drawerItineraryDragList');
+  if (drawerDragList) {
+    const itRouteKey = activeDrawerTripKey || `${data.from?.key || activeOriginKey || 'origin'}->${data.to?.key || activeDestKey || 'dest'}`;
+    bindItineraryDragContainer(drawerDragList, itRouteKey);
+  }
+}
+
+let activeDraggingDayIdx = null;
+let activeEditingSavedPlanKey = null;
+
+function reorderTripItineraryDay(routeKey, fromIdx, toIdx) {
+  const f = Number(fromIdx);
+  const t = Number(toIdx);
+  if (Number.isNaN(f) || Number.isNaN(t) || f === t) return;
+
+  const target = customTripDetails[routeKey] || getActiveRouteDetails(true);
+  if (!target || !Array.isArray(target.itinerary)) return;
+  if (f < 0 || f >= target.itinerary.length || t < 0 || t >= target.itinerary.length) return;
+
+  const cloned = target.itinerary.map((item) => ({ ...item }));
+  const [moved] = cloned.splice(f, 1);
+  cloned.splice(t, 0, moved);
+  const renumbered = cloned.map((item, idx) => ({
+    ...item,
+    d: `Day ${idx + 1}`,
+  }));
+
+  target.itinerary = renumbered;
+  customTripDetails[routeKey] = target;
+  const activeRouteKey = `${activeOriginKey}->${activeDestKey}`;
+  if (customTripDetails[activeRouteKey] && activeRouteKey !== routeKey) {
+    const ar = customTripDetails[activeRouteKey];
+    if (ar.from?.key === target.from?.key && ar.to?.key === target.to?.key && ar.days === target.days) {
+      ar.itinerary = renumbered.map((item) => ({ ...item }));
+    }
+  }
+
+  if (activeEditingSavedPlanKey && savedPlanCatalog[activeEditingSavedPlanKey]) {
+    const sp = savedPlanCatalog[activeEditingSavedPlanKey];
+    sp.fullDetails = { ...(sp.fullDetails || target), itinerary: renumbered.map((item) => ({ ...item })) };
+    if (isZeroDbSession()) {
+      persistEphemeralSavedPlansToSession();
+    } else if (currentUserSession?.mode === 'db') {
+      fetch('/api/user/saved-plans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planKey: activeEditingSavedPlanKey, ...sp }),
+      }).catch(() => {});
+    }
+  }
+
+  const tripCardEl = document.querySelector(`.trip-card-item[data-trip-id="${routeKey}"]`);
+  if (tripCardEl && typeof persistTripToMongo === 'function') {
+    persistTripToMongo(routeKey, {
+      fromKey: target.from?.key || '',
+      fromName: target.from?.name || 'Origin',
+      toKey: target.to?.key || '',
+      toName: target.to?.name || 'Destination',
+      days: target.days,
+      travelers: target.travelers,
+      budgetCap: target.budgetCap || target.estimatedTotal,
+      estimatedTotal: target.estimatedTotal,
+      dateRangeText: tripCardEl.querySelector('p')?.innerText || `${target.days} Days Planned`,
+      status: tripCardEl.dataset.status || 'upcoming',
+      summary: target.summary || '',
+      fullDetails: target,
+    });
+  }
+
+  updatePlannerCalculations();
+  if (activeHomeMode === 'itinerary') {
+    renderHomeModePanel('itinerary');
+  }
+  const drawer = document.getElementById('itineraryDrawer');
+  if (drawer && !drawer.classList.contains('translate-x-full')) {
+    renderInspectorBody(customTripDetails[activeDrawerTripKey || routeKey] || target);
+  }
+  showToast(`Schedule updated: moved activity to Day ${t + 1}!`);
+}
+
+function moveItineraryDay(routeKey, fromIdx, delta) {
+  reorderTripItineraryDay(routeKey, fromIdx, Number(fromIdx) + Number(delta));
+}
+
+function bindItineraryDragContainer(container, routeKey) {
+  if (!container || container.dataset.dragBound === '1') return;
+  container.dataset.dragBound = '1';
+
+  container.addEventListener('dragstart', (e) => {
+    const card = e.target.closest('.itinerary-drag-item');
+    if (!card) return;
+    activeDraggingDayIdx = Number(card.dataset.dayIdx);
+    card.classList.add('dragging');
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(activeDraggingDayIdx));
+    }
+  });
+
+  container.addEventListener('dragover', (e) => {
+    const card = e.target.closest('.itinerary-drag-item');
+    if (!card) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+    container.querySelectorAll('.itinerary-drag-item.drag-over').forEach((el) => {
+      if (el !== card) el.classList.remove('drag-over');
+    });
+    if (Number(card.dataset.dayIdx) !== activeDraggingDayIdx) {
+      card.classList.add('drag-over');
+    }
+  });
+
+  container.addEventListener('dragleave', (e) => {
+    const card = e.target.closest('.itinerary-drag-item');
+    if (card && !card.contains(e.relatedTarget)) {
+      card.classList.remove('drag-over');
+    }
+  });
+
+  container.addEventListener('drop', (e) => {
+    const card = e.target.closest('.itinerary-drag-item');
+    if (!card) return;
+    e.preventDefault();
+    card.classList.remove('drag-over');
+    const fromIdx = activeDraggingDayIdx !== null ? activeDraggingDayIdx : Number(e.dataTransfer?.getData('text/plain'));
+    const toIdx = Number(card.dataset.dayIdx);
+    activeDraggingDayIdx = null;
+    if (!Number.isNaN(fromIdx) && !Number.isNaN(toIdx) && fromIdx !== toIdx) {
+      reorderTripItineraryDay(routeKey, fromIdx, toIdx);
+    }
+  });
+
+  container.addEventListener('dragend', () => {
+    activeDraggingDayIdx = null;
+    container.querySelectorAll('.itinerary-drag-item').forEach((el) => {
+      el.classList.remove('dragging', 'drag-over');
+    });
+  });
 }
 
 function switchInspectorTab(tab) {
@@ -3242,6 +3471,7 @@ function toggleFloatingAiChat(forceState) {
     panel.classList.remove('hidden');
     panel.classList.add('flex');
     orb.classList.add('hidden');
+    updateFloatingAiWelcomeGreeting();
     nudgeFloatingPanelClearOfRightDrawer();
     setTimeout(() => document.getElementById('floatingAiInput')?.focus(), 50);
   } else {
@@ -3251,9 +3481,57 @@ function toggleFloatingAiChat(forceState) {
   }
 }
 
+function getFloatingAiWelcomeGreetingText() {
+  const rawName = String(currentUserSession?.displayName || '').trim();
+  if (!rawName || /^guest/i.test(rawName)) {
+    return 'Hey there!';
+  }
+  const firstName = rawName.split(/\s+/)[0];
+  return `Hey ${firstName}!`;
+}
+
+function updateFloatingAiWelcomeGreeting() {
+  const el = document.getElementById('floatingAiWelcomeGreeting');
+  if (el) {
+    el.innerText = getFloatingAiWelcomeGreetingText();
+  }
+}
+
+function buildFloatingAiWelcomeMarkup() {
+  const greeting = escapeHTML(getFloatingAiWelcomeGreetingText());
+  return `
+    <div id="floatingAiWelcome" class="min-h-full flex flex-col items-center justify-center text-center px-2 py-3">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500/35 via-cyan-500/30 to-teal-400/20 border border-cyan-400/40 flex items-center justify-center shadow-lg shadow-cyan-500/15 mb-3">
+        <i class="fa-solid fa-compass text-lg text-cyan-300"></i>
+      </div>
+      <h5 id="floatingAiWelcomeGreeting" class="text-[17px] font-extrabold text-white tracking-tight">${greeting}</h5>
+      <p class="text-[13px] font-bold bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent mt-0.5">
+        Where do you want to go today?
+      </p>
+      <p class="text-[11px] text-slate-300/90 mt-2 max-w-[265px] leading-relaxed">
+        Tell me a destination, days, or budget — I'll craft your 3D Globe route, live weather, stays &amp; itinerary.
+      </p>
+      <div class="w-full grid grid-cols-1 gap-1.5 mt-4 text-left">
+        <button type="button" onclick="sendFloatingQuickPrompt('Plan a 2-day trip from Indore to Ujjain under 8000 budget')" class="group px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/35 flex items-center justify-between gap-2 transition">
+          <span class="text-[11px] font-semibold text-slate-200 group-hover:text-white truncate">✨ "2-day Indore → Ujjain under ₹8,000"</span>
+          <i class="fa-solid fa-arrow-right text-[10px] text-cyan-300 opacity-70 group-hover:opacity-100"></i>
+        </button>
+        <button type="button" onclick="sendFloatingQuickPrompt('Plan a 5-day adventure trip from Delhi to Manali for 2 people')" class="group px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-400/35 flex items-center justify-between gap-2 transition">
+          <span class="text-[11px] font-semibold text-slate-200 group-hover:text-white truncate">🏔️ "5-day Manali getaway for 2 people"</span>
+          <i class="fa-solid fa-arrow-right text-[10px] text-indigo-300 opacity-70 group-hover:opacity-100"></i>
+        </button>
+        <button type="button" onclick="sendFloatingQuickPrompt('Weekend beach trip from Mumbai to Goa under 15000')" class="group px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-400/35 flex items-center justify-between gap-2 transition">
+          <span class="text-[11px] font-semibold text-slate-200 group-hover:text-white truncate">🌊 "Weekend Goa escape under ₹15,000"</span>
+          <i class="fa-solid fa-arrow-right text-[10px] text-emerald-300 opacity-70 group-hover:opacity-100"></i>
+        </button>
+      </div>
+    </div>`;
+}
+
 function appendFloatingAiMessage(htmlContent, sender) {
   const box = document.getElementById('floatingAiMessages');
   if (!box) return null;
+  document.getElementById('floatingAiWelcome')?.remove();
   const div = document.createElement('div');
   if (sender === 'user') {
     div.className = 'flex justify-end';
@@ -3275,43 +3553,63 @@ function clearFloatingAiChat() {
   floatingChatHistory.length = 0;
   const box = document.getElementById('floatingAiMessages');
   if (box) {
-    box.innerHTML = `
-      <div class="flex items-start gap-2">
-        <div class="w-7 h-7 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-cyan-300 flex items-center justify-center shrink-0 text-[11px]">
-          <i class="fa-solid fa-robot"></i>
-        </div>
-        <div class="rounded-2xl rounded-tl-sm bg-slate-800/90 border border-white/10 px-3 py-2.5 text-slate-100 leading-relaxed">
-          Fresh chat ready! Ask me to plan any route — e.g. <em>"Plan a 2-day trip from Indore to Ujjain under 8000"</em>.
-        </div>
-      </div>`;
+    box.innerHTML = buildFloatingAiWelcomeMarkup();
   }
 }
 
-function applyAiTripToWorkspace(tripObj, openSidebar = false) {
+async function applyAiTripToWorkspace(tripObj, openSidebar = false) {
   if (!tripObj || !tripObj.from || !tripObj.to) return null;
 
-  const fromKey = registerCityEntry({ ...tripObj.from, days: tripObj.days, terrainPreset: tripObj.terrainPreset }, 0xfbbf24);
-  const toKey = registerCityEntry({ ...tripObj.to, days: tripObj.days, tag: tripObj.tag, terrainPreset: tripObj.terrainPreset, landmarkType: tripObj.landmarkType, landmarkLabel: tripObj.landmarkLabel }, 0x22d3ee);
+  let fromData = { ...tripObj.from };
+  let toData = { ...tripObj.to };
+  if (Number.isNaN(Number(fromData.lat)) || Number.isNaN(Number(fromData.lon))) {
+    const resolvedFromKey = await resolveCityToKey(fromData.name, 0xfbbf24);
+    const resolvedFrom = resolvedFromKey ? getCity(resolvedFromKey) : null;
+    if (resolvedFrom) fromData = { ...fromData, ...resolvedFrom };
+  }
+  if (Number.isNaN(Number(toData.lat)) || Number.isNaN(Number(toData.lon))) {
+    const resolvedToKey = await resolveCityToKey(toData.name, 0x22d3ee);
+    const resolvedTo = resolvedToKey ? getCity(resolvedToKey) : null;
+    if (resolvedTo) toData = { ...toData, ...resolvedTo };
+  }
+
+  const fromKey = registerCityEntry({ ...fromData, days: tripObj.days, terrainPreset: tripObj.terrainPreset }, 0xfbbf24);
+  const toKey = registerCityEntry({ ...toData, days: tripObj.days, tag: tripObj.tag, terrainPreset: tripObj.terrainPreset, landmarkType: tripObj.landmarkType, landmarkLabel: tripObj.landmarkLabel }, 0x22d3ee);
 
   activeOriginKey = fromKey;
   activeDestKey = toKey;
 
   const inputs = getActivePlannerInputs();
-  const days = tripObj.days || inputs.days;
-  const travelers = tripObj.travelers || inputs.travelers;
+  const days = Math.min(30, Math.max(1, Number(tripObj.days) || inputs.days || 3));
+  const travelers = Math.max(1, Number(tripObj.travelers) || inputs.travelers || 2);
 
   const startEl = document.getElementById('homeStartDate');
   const endEl = document.getElementById('homeEndDate');
   if (startEl && endEl) {
-    const startMs = Date.parse(startEl.value || '2026-12-26');
-    if (!Number.isNaN(startMs)) {
-      const endDate = new Date(startMs + (days - 1) * 86400000);
-      endEl.value = endDate.toISOString().slice(0, 10);
-    }
+    const todayStr = getLocalIsoDate(new Date());
+    startEl.min = todayStr;
+    const baseStartMs = Date.parse(startEl.value || '');
+    const startDate = !Number.isNaN(baseStartMs) && baseStartMs >= Date.now() - 86400000
+      ? new Date(baseStartMs)
+      : new Date(Date.now() + 5 * 86400000);
+    const endDate = new Date(startDate.getTime() + (days - 1) * 86400000);
+    startEl.value = getLocalIsoDate(startDate);
+    endEl.value = getLocalIsoDate(endDate);
+    endEl.min = startEl.value;
+    document.getElementById('homeDateError')?.classList.add('hidden');
   }
 
   const travEl = document.getElementById('homeTravelers');
-  if (travEl && [1, 2, 3, 4, 6].includes(travelers)) travEl.value = String(travelers);
+  if (travEl && travelers >= 1) {
+    const strVal = String(travelers);
+    if (!Array.from(travEl.options).some((o) => o.value === strVal)) {
+      const opt = document.createElement('option');
+      opt.value = strVal;
+      opt.textContent = `${travelers} ${travelers === 1 ? 'Solo' : 'People'}`;
+      travEl.appendChild(opt);
+    }
+    travEl.value = strVal;
+  }
 
   const routeKey = `${fromKey}->${toKey}`;
   if (tripObj.activeMode && ['hybrid', 'train', 'bus', 'flight', 'car'].includes(String(tripObj.activeMode).toLowerCase())) {
@@ -3322,13 +3620,14 @@ function applyAiTripToWorkspace(tripObj, openSidebar = false) {
   const richFallback = buildRichTripDetails(fromKey, toKey, days, travelers, inputs.budgetCap);
   const aiEstimated = tripObj.estimatedTotal || richFallback.estimatedTotal;
   const budgetCap = Number(tripObj.budgetCap || inputs.budgetCap || richFallback.budgetCap || aiEstimated);
-  const budgetEl = document.getElementById('homeBudgetInput');
-  if (budgetEl && budgetCap) budgetEl.value = String(budgetCap);
   const aiHybrid = tripObj.hybridRoute && Array.isArray(tripObj.hybridRoute.legs) && tripObj.hybridRoute.legs.length >= 2
     ? tripObj.hybridRoute
     : richFallback.hybridRoute;
   const normalizeItineraryDays = (aiArr, fbArr, totalDays) => {
-    const base = Array.isArray(aiArr) && aiArr.length ? [...aiArr] : [...(fbArr || [])];
+    const cleanedAi = Array.isArray(aiArr)
+      ? aiArr.filter((it) => it && it.d && it.t && it.desc && String(it.desc).trim().length > 4)
+      : [];
+    const base = cleanedAi.length ? [...cleanedAi] : [...(fbArr || [])];
     const targetLen = Math.max(1, Number(totalDays || base.length || 3));
     if (base.length < targetLen && Array.isArray(fbArr)) {
       for (let idx = base.length; idx < targetLen; idx++) {
@@ -3435,28 +3734,39 @@ async function sendFloatingQuickPrompt(promptText) {
       floatingChatHistory.push({ role: 'assistant', content: data.reply });
 
       if (data.isTripPlan && data.trip) {
-        const routeKey = applyAiTripToWorkspace(data.trip, true);
+        const routeKey = await applyAiTripToWorkspace(data.trip, false);
+        const appliedDetails = customTripDetails[routeKey] || data.trip;
+        const fromLabel = appliedDetails.from?.name || data.trip.from.name;
+        const toLabel = appliedDetails.to?.name || data.trip.to.name;
+        const toCatKey = appliedDetails.to?.key || data.trip.to.key || '';
+        const estCost = Number(appliedDetails.estimatedTotal || data.trip.estimatedTotal || 0);
+        const daysCount = Number(appliedDetails.days || data.trip.days || 3);
+        const travCount = Number(appliedDetails.travelers || data.trip.travelers || 2);
+
+        if (!document.getElementById('page-home')?.classList.contains('active')) {
+          switchPage('home');
+        }
+        document.getElementById('homeSearchGrid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
         const engineTag = `${data.providerName || 'Browser AI'} • ${data.model || 'Active'}`;
-        const tr = data.trip.transport || {};
-        const hr = data.trip.hybridRoute;
-        const hybridSnippet = hr?.recommended && Array.isArray(hr.legs) && hr.legs.length >= 2
-          ? `<div class="p-2 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[10px] font-semibold">🔀 Hybrid: ${escapeHTML(hr.summary || '')} (${escapeHTML(hr.totalDuration || '')})</div>`
+        const hr = appliedDetails.hybridRoute || data.trip.hybridRoute;
+        const hybridBadge = hr?.recommended && Array.isArray(hr.legs) && hr.legs.length >= 2
+          ? `<div class="p-2 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[10px] font-semibold">🔀 ${escapeHTML(hr.summary || 'Hybrid Route')}</div>`
           : '';
         appendFloatingAiMessage(
           `<div>${escapeHTML(data.reply)}</div>
-           <div class="p-2.5 rounded-xl bg-slate-900/90 border border-cyan-400/35 text-[11px] space-y-1.5">
+           <div class="p-2.5 rounded-xl bg-slate-900/90 border border-cyan-400/35 text-[11px] space-y-2 mt-1.5">
              <div class="flex items-center justify-between gap-2">
-               <span class="font-extrabold text-cyan-300">${escapeHTML(data.trip.from.name)} → ${escapeHTML(data.trip.to.name)}</span>
-               <span class="px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200 text-[9px] font-bold">${escapeHTML(engineTag)}</span>
+               <span class="font-extrabold text-cyan-300">${escapeHTML(fromLabel)} → ${escapeHTML(toLabel)}</span>
+               <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">Home Filled ✓</span>
              </div>
-             ${hybridSnippet}
-             <div class="text-slate-300">
-               🚆 ${escapeHTML(tr.train?.duration || '-')} (${escapeHTML(tr.train?.priceRange || '-')}) •
-               🚌 ${escapeHTML(tr.bus?.duration || '-')}
+             <div class="text-slate-300 text-[10px]">
+               ${daysCount} Days • ${travCount} ${travCount === 1 ? 'Person' : 'People'}${estCost ? ` • Est. ${formatINR(estCost)}` : ''} • ${escapeHTML(engineTag)}
              </div>
-             <div class="flex flex-wrap gap-1.5 pt-1">
-               <button type="button" onclick="openItineraryDrawer('${escapeHTML(routeKey)}', '${escapeHTML(data.trip.to.key || '')}', 'all')" class="px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 font-bold text-[10px]">Inspect Full Sidebar</button>
-               <button type="button" onclick="open3DTerrainModal('${escapeHTML(data.trip.to.key || '')}', '${escapeHTML(data.trip.from.name + ' → ' + data.trip.to.name + ' • 3D Route')}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[10px]">3D Route &amp; Scene</button>
+             ${hybridBadge}
+             <div class="flex flex-wrap gap-1.5 pt-0.5">
+               <button type="button" onclick="openItineraryDrawer('${escapeHTML(routeKey)}', '${escapeHTML(toCatKey)}', 'all'); toggleFloatingAiChat(false);" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-[10px] transition">See Full Plan →</button>
+               <button type="button" onclick="open3DTerrainModal('${escapeHTML(toCatKey)}', '${escapeHTML(fromLabel + ' → ' + toLabel + ' • 3D Route')}'); toggleFloatingAiChat(false);" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[10px] transition">3D Scene</button>
              </div>
            </div>`,
           'ai'
@@ -3766,7 +4076,7 @@ function createTripCardInMyTrips({ tripId, fromKey, toKey, days, travelers, budg
           <div class="flex gap-1.5">
             <button type="button" onclick="openItineraryDrawer('${routeKey}', '${toKey}', 'all')" class="flex-1 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">Full Details</button>
             <button type="button" onclick="toggleCompleteTrip('${routeKey}')" class="${completeBtnClass}" title="${isCompleted ? 'Completed ✓ (Click to mark Upcoming)' : 'Mark Trip Completed'}"><i class="${isCompleted ? 'fa-solid' : 'fa-regular'} fa-circle-check"></i></button>
-            <button type="button" onclick="openManageBookingModal('${routeKey}', '${escapeHTML(routeTitle)}')" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" title="Manage Booking"><i class="fa-solid fa-ticket"></i></button>
+            <button type="button" onclick="openManageBookingModal('${routeKey}', '${escapeHTML(routeTitle)}')" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" title="Trip &amp; Booking Tracker"><i class="fa-solid fa-ticket"></i></button>
             <button type="button" onclick="downloadTripFile('${routeKey}', '${escapeHTML(routeTitle)}')" class="px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold" title="Download Itinerary"><i class="fa-solid fa-download"></i></button>
             <button type="button" onclick="open3DTerrainModal('${toKey}', '${escapeHTML(routeTitle + ' • 3D Route')}')" class="px-2.5 py-2 rounded-xl border border-indigo-200 hover:bg-indigo-50 text-indigo-700 text-xs font-bold">3D</button>
             <button type="button" onclick="deleteSavedTripCard('${routeKey}')" class="px-2.5 py-2 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-bold" title="Delete Trip"><i class="fa-solid fa-trash-can"></i></button>
@@ -3801,18 +4111,101 @@ function createTripCardInMyTrips({ tripId, fromKey, toKey, days, travelers, budg
   return routeKey;
 }
 
-async function handlePlanMyTrip() {
-  if (!requireUserAiKey('AI Trip Planning')) return;
+let pendingManualPlanContext = null;
 
+function openPlanModeChoiceModal(est, inputs) {
+  pendingManualPlanContext = { est, inputs };
+  const summaryEl = document.getElementById('planChoiceRouteSummary');
+  if (summaryEl && est) {
+    summaryEl.innerText = `${est.from.name} → ${est.to.name} • ${est.days} Days • ${est.travelers} ${est.travelers === 1 ? 'Person' : 'People'} • Est. ${formatINR(est.estimatedTotal)}`;
+  }
+  const modal = document.getElementById('planModeChoiceModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+}
+
+function closePlanModeChoiceModal() {
+  const modal = document.getElementById('planModeChoiceModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
+
+function choosePlaceTripWithAi() {
+  closePlanModeChoiceModal();
+  openProfileAiKeySection({
+    highlight: true,
+    reason: 'Add your personal AI API key below, then click Plan My Trip to generate a customized AI itinerary.',
+  });
+}
+
+function placeTripWithoutAi() {
+  closePlanModeChoiceModal();
+  const ctx = pendingManualPlanContext;
+  const est = ctx?.est || getActiveRouteDetails();
+  const inputs = ctx?.inputs || getActivePlannerInputs();
+  pendingManualPlanContext = null;
+  if (!est) return;
+
+  const dateRangeText =
+    inputs.startVal && inputs.endVal
+      ? `${formatDateShort(inputs.startVal)} – ${formatDateShort(inputs.endVal)}`
+      : `${est.days} Days Planned`;
+
+  const instantTrip = {
+    ...est,
+    plannerSource: 'preview-no-ai',
+  };
+
+  const cardKey = createTripCardInMyTrips({
+    fromKey: activeOriginKey,
+    toKey: activeDestKey,
+    days: instantTrip.days || est.days,
+    travelers: instantTrip.travelers || est.travelers,
+    budgetCap: resolveTripPlannedBudget(instantTrip, instantTrip.budgetCap || est.budgetCap),
+    totalCost: instantTrip.estimatedTotal || est.estimatedTotal,
+    dateRangeText,
+    startDate: inputs.startVal || '',
+    endDate: inputs.endVal || '',
+    status: 'upcoming',
+    fullDetails: instantTrip,
+  });
+
+  customTripDetails[cardKey] = instantTrip;
+  customTripDetails[`${activeOriginKey}->${activeDestKey}`] = instantTrip;
+  if (instantTrip.weather) updateWeatherUI(instantTrip.weather, activeDestKey);
+
+  switchPage('trips');
+  applyTripFilters();
+  showToast(`Placed ${est.from.name} → ${est.to.name} into My Trips (Preview Mode — no AI key used)!`);
+}
+
+async function handlePlanMyTrip() {
   if (!activeOriginKey || !activeDestKey) {
     showToast('Please enter both Origin (From) and Destination (To) cities first!');
-    const targetInput = !activeOriginKey ? document.getElementById('heroFromInput') : document.getElementById('heroToInput');
+    const targetInput = !activeOriginKey ? document.getElementById('homeFromInput') : document.getElementById('homeToInput');
     targetInput?.focus();
     return;
   }
   const inputs = getActivePlannerInputs();
+  if (!inputs.isDateOrderValid) {
+    const errEl = document.getElementById('homeDateError');
+    if (errEl) errEl.classList.remove('hidden');
+    showToast('Return date cannot be earlier than departure date.');
+    document.getElementById('homeEndDate')?.focus();
+    return;
+  }
   const est = getActiveRouteDetails();
   if (!est) return;
+
+  if (!hasActiveUserAiKey()) {
+    openPlanModeChoiceModal(est, inputs);
+    return;
+  }
+
   const dateRangeText =
     inputs.startVal && inputs.endVal
       ? `${formatDateShort(inputs.startVal)} – ${formatDateShort(inputs.endVal)}`
@@ -4042,13 +4435,41 @@ function initDefaultUpcomingDates() {
   const endEl = document.getElementById('homeEndDate');
   if (!startEl || !endEl) return;
   const now = new Date();
+  const todayStr = getLocalIsoDate(now);
+  startEl.min = todayStr;
+
   const startMs = Date.parse(startEl.value || '');
   if (Number.isNaN(startMs) || startMs < now.getTime() - 86400000) {
     const start = new Date(now.getTime() + 5 * 86400000);
     const end = new Date(now.getTime() + 9 * 86400000);
-    startEl.value = start.toISOString().slice(0, 10);
-    endEl.value = end.toISOString().slice(0, 10);
+    startEl.value = getLocalIsoDate(start);
+    endEl.value = getLocalIsoDate(end);
   }
+  endEl.min = startEl.value || todayStr;
+  document.getElementById('homeDateError')?.classList.add('hidden');
+}
+
+function onHomeDateChanged(which) {
+  userManuallyEditedDates = true;
+  const startEl = document.getElementById('homeStartDate');
+  const endEl = document.getElementById('homeEndDate');
+  const errEl = document.getElementById('homeDateError');
+  if (!startEl || !endEl) return;
+
+  const todayStr = getLocalIsoDate(new Date());
+  startEl.min = todayStr;
+  endEl.min = startEl.value || todayStr;
+
+  if (which === 'start' && startEl.value && endEl.value && endEl.value < startEl.value) {
+    endEl.value = startEl.value;
+    if (errEl) errEl.classList.add('hidden');
+  } else if (startEl.value && endEl.value && endEl.value < startEl.value) {
+    if (errEl) errEl.classList.remove('hidden');
+    showToast('Return date cannot be earlier than departure date.');
+  } else if (errEl) {
+    errEl.classList.add('hidden');
+  }
+  updatePlannerCalculations();
 }
 
 function filterTrips(status, btn) {
@@ -4099,7 +4520,7 @@ function openManageBookingModal(tripId, title) {
   managedTripId = tripId || null;
   const titleEl = document.getElementById('manageBookingTitle');
   if (titleEl) {
-    titleEl.innerHTML = `<i class="fa-solid fa-ticket text-cyan-400"></i> Manage Bookings • ${escapeHTML(title || 'Trip')}`;
+    titleEl.innerHTML = `<i class="fa-solid fa-ticket text-cyan-400"></i> Trip &amp; Booking Tracker • ${escapeHTML(title || 'Trip')}`;
   }
 
   const booking = (managedTripId && managedTripBookings[managedTripId]) || {
@@ -4225,11 +4646,137 @@ function refreshSavedCounts() {
   filterSaved(activeSavedFilterTag);
 }
 
-function addSavedPlanCard(details) {
+function persistEphemeralSavedPlansToSession() {
+  if (!isZeroDbSession()) return;
+  try {
+    const list = Object.entries(savedPlanCatalog).map(([planKey, p]) => ({
+      planKey,
+      ...p,
+    }));
+    sessionStorage.setItem('tripplanner_ephem_saved_plans_v1', JSON.stringify(list));
+  } catch {
+    // Ignore storage limits
+  }
+}
+
+function loadEphemeralSavedPlansFromSession() {
+  if (!isZeroDbSession()) return [];
+  try {
+    const raw = sessionStorage.getItem('tripplanner_ephem_saved_plans_v1');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function renderSavedPlanCard(planKey, planObj) {
+  const grid = document.getElementById('savedGrid');
+  if (!grid || !planObj) return;
+  const withinBudget = Number(planObj.budgetValue || 0) <= Number(planObj.budgetCap || planObj.budgetValue || 0);
+  const badgeLabel = planObj.match || (withinBudget ? 'Within Est.' : 'Flexible Est.');
+  const tags = Array.isArray(planObj.tags) ? planObj.tags.join(' ') : String(planObj.tags || '');
+  const spotsCount = (planObj.fullDetails?.places || []).length || 5;
+  const cardHtml = `
+    <div class="saved-card tp-card card-3d overflow-hidden flex flex-col" data-plan-key="${escapeHTML(planKey)}" data-tags="${escapeHTML(tags)}">
+      <div class="relative h-52 overflow-hidden">
+        <img src="${escapeHTML(planObj.img || '')}" alt="${escapeHTML(planObj.name)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/1e293b/ffffff?text=Trip+Draft'" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+        <div class="absolute top-3 left-3 flex items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-slate-800 text-[11px] font-bold cursor-pointer shadow">
+            <input type="checkbox" class="compare-check accent-indigo-600" onchange="updateCompareCount()" data-plan="${escapeHTML(planKey)}" /> Compare
+          </label>
+          <span class="px-2.5 py-1 rounded-full ${withinBudget ? 'bg-emerald-500' : 'bg-indigo-500'} text-white text-[11px] font-bold shadow">${escapeHTML(badgeLabel)}</span>
+        </div>
+        <button type="button" aria-label="Toggle favorite" onclick="toggleBookmark(this)" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-rose-500 flex items-center justify-center shadow hover:scale-105 transition">
+          <i class="fa-solid fa-heart"></i>
+        </button>
+        <div class="absolute bottom-3 left-4 right-4 text-white">
+          <h3 class="text-xl font-extrabold">${escapeHTML(planObj.name)}</h3>
+          <p class="text-xs text-slate-200">${Number(planObj.days || 4)} Days • ${Number(planObj.travelers || 2)} People</p>
+        </div>
+      </div>
+      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Approx. Estimate vs Target</div>
+            <div id="savedPrice_${escapeHTML(planKey)}" class="text-lg font-extrabold text-slate-900">${formatINR(planObj.budgetValue || 0)} <span class="text-xs font-medium ${withinBudget ? 'text-emerald-600' : 'text-amber-600'}">(Target ${formatINR(planObj.budgetCap || planObj.budgetValue || 0)})</span></div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">${withinBudget ? 'Within Target' : 'Flexible Draft'}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <i class="fa-solid fa-route text-blue-600 text-xs"></i>
+            <div class="text-[10px] font-bold text-slate-700 mt-1 truncate">${escapeHTML(planObj.transport || 'Train / Flight')}</div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <i class="fa-solid fa-bed text-indigo-600 text-xs"></i>
+            <div class="text-[10px] font-bold text-slate-700 mt-1">${Math.max(1, Number(planObj.days || 4) - 1)} Nights</div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <i class="fa-solid fa-camera text-pink-600 text-xs"></i>
+            <div class="text-[10px] font-bold text-slate-700 mt-1">${spotsCount} Spots</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="convertSavedPlanToTrip('${escapeHTML(planKey)}')" class="btn-gradient flex-1 py-2.5 rounded-xl text-white text-xs font-bold">Convert to Trip</button>
+          <button type="button" onclick="customizeSavedPlan('${escapeHTML(planKey)}')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">Customize with AI</button>
+          <button type="button" aria-label="Remove saved plan" onclick="removeSavedCard(this)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-rose-500 hover:bg-rose-50 text-xs transition"><i class="fa-regular fa-trash-can"></i></button>
+        </div>
+      </div>
+    </div>`;
+  grid.insertAdjacentHTML('afterbegin', cardHtml);
+}
+
+function hydrateSavedPlansList(plansArray = []) {
+  document.querySelectorAll('.saved-card').forEach((el) => el.remove());
+  Object.keys(savedPlanCatalog).forEach((k) => delete savedPlanCatalog[k]);
+  if (!Array.isArray(plansArray) || !plansArray.length) {
+    refreshSavedCounts();
+    return;
+  }
+  [...plansArray].reverse().forEach((p) => {
+    const key = p.planKey || `plan_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const withinBudget = Number(p.budgetValue || 0) <= Number(p.budgetCap || p.budgetValue || 0);
+    savedPlanCatalog[key] = {
+      name: p.name || 'Saved Draft',
+      fromKey: p.fromKey || '',
+      destKey: p.destKey || '',
+      days: Number(p.days || 4),
+      travelers: Number(p.travelers || 2),
+      duration: p.duration || `${Number(p.days || 4)} Days / ${Math.max(1, Number(p.days || 4) - 1)} Nights`,
+      transport: p.transport || 'Train / Flight',
+      stay: p.stay || 'Curated Stay',
+      places: p.places || 'Destination Highlights',
+      match: withinBudget ? 'Within Est.' : 'Flexible Est.',
+      matchClass: withinBudget ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700',
+      budgetText: formatINR(p.budgetValue || 15000),
+      budgetValue: Number(p.budgetValue || 15000),
+      budgetCap: Number(p.budgetCap || p.budgetValue || 15000),
+      img: p.img || 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80',
+      tags: Array.isArray(p.tags) ? p.tags : [],
+      fullDetails: p.fullDetails || null,
+    };
+    renderSavedPlanCard(key, savedPlanCatalog[key]);
+  });
+  bindSavedCardClicks();
+  refreshSavedCounts();
+  initCard3DTilt();
+}
+
+function addSavedPlanCard(details, { skipDbSync = false } = {}) {
   const grid = document.getElementById('savedGrid');
   if (!grid || !details) return;
   const destCity = details.to || getCity(activeDestKey);
-  const fromCity = details.from || getCity(activeOriginKey);
+  const candidateFrom =
+    details.from && details.from.key !== 'origin' && details.from.name && details.from.name !== 'Your City'
+      ? details.from
+      : getCity(activeOriginKey);
+  const fromCity = candidateFrom && candidateFrom.name && candidateFrom.name !== 'Your City' ? candidateFrom : null;
+  const resolvedFromKey = fromCity
+    ? (fromCity.key && fromCity.key !== 'origin' ? fromCity.key : slugCity(fromCity.name))
+    : '';
+  const resolvedDestKey = destCity ? (destCity.key || slugCity(destCity.name)) : '';
   const planKey = `plan_${Date.now()}`;
   const title = fromCity?.name ? `${fromCity.name} → ${destCity.name}` : destCity.name;
   const days = Number(details.days || 4);
@@ -4237,90 +4784,57 @@ function addSavedPlanCard(details) {
   const totalCost = Math.round(Number(details.estimatedTotal || details.budgetCap || 18500));
   const budgetCap = Math.round(Number(details.budgetCap || totalCost));
   const withinBudget = totalCost <= budgetCap;
-  const pct = Math.min(99, Math.max(76, Math.round((budgetCap / Math.max(1, totalCost)) * 90)));
-  const tags = [
+  const landmark = String(destCity.landmarkType || details.landmarkType || '').toLowerCase();
+  const preset = String(destCity.terrainPreset || details.terrainPreset || '').toLowerCase();
+  const tagList = [
     totalCost <= 25000 ? 'budget' : '',
-    days <= 3 ? 'weekend' : 'adventure',
-    travelers >= 2 ? 'family' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+    days <= 3 ? 'weekend' : '',
+    ['alpine', 'hilltown', 'jungle', 'waterfall', 'desert', 'coastal'].includes(landmark) || preset === 'alpine' || preset === 'coastal' ? 'adventure' : '',
+    travelers >= 4 ? 'family' : '',
+  ].filter(Boolean);
+
   const transportLabel = details.transport?.fastest?.mode || details.transport?.recommended?.mode || 'Train / Flight';
   const stayLabel = details.hotels?.[1]?.tier || details.hotels?.[0]?.name || 'Curated Stay';
   const placesLabel = (details.places || []).slice(0, 3).map((p) => p.name).join(', ') || `${destCity.name} Highlights`;
   const imgUrl = destCity.img || 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80';
 
-  savedPlanCatalog[planKey] = {
+  const planObj = {
     name: title,
-    fromKey: fromCity?.key || '',
-    destKey: destCity.key,
+    fromKey: resolvedFromKey,
+    destKey: resolvedDestKey,
     days,
     travelers,
     duration: `${days} Days / ${Math.max(1, days - 1)} Nights`,
     transport: transportLabel,
     stay: stayLabel,
     places: placesLabel,
-    match: `${pct}% Match`,
+    match: withinBudget ? 'Within Est.' : 'Flexible Est.',
     matchClass: withinBudget ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700',
     budgetText: formatINR(totalCost),
     budgetValue: totalCost,
+    budgetCap,
     img: imgUrl,
+    tags: tagList,
     fullDetails: details,
   };
 
-  const cardHtml = `
-    <div class="saved-card tp-card card-3d overflow-hidden flex flex-col" data-plan-key="${planKey}" data-tags="${escapeHTML(tags)}">
-      <div class="relative h-52 overflow-hidden">
-        <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(title)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/1e293b/ffffff?text=Trip+Draft'" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
-        <div class="absolute top-3 left-3 flex items-center gap-2">
-          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-slate-800 text-[11px] font-bold cursor-pointer shadow">
-            <input type="checkbox" class="compare-check accent-indigo-600" onchange="updateCompareCount()" data-plan="${planKey}" /> Compare
-          </label>
-          <span class="px-2.5 py-1 rounded-full ${withinBudget ? 'bg-emerald-500' : 'bg-indigo-500'} text-white text-[11px] font-bold shadow">${pct}% Match</span>
-        </div>
-        <button type="button" aria-label="Toggle favorite" onclick="toggleBookmark(this)" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-rose-500 flex items-center justify-center shadow hover:scale-105 transition">
-          <i class="fa-solid fa-heart"></i>
-        </button>
-        <div class="absolute bottom-3 left-4 right-4 text-white">
-          <h3 class="text-xl font-extrabold">${escapeHTML(title)}</h3>
-          <p class="text-xs text-slate-200">${days} Days • ${travelers} People • ${escapeHTML(destCity.tag || 'AI Planned Route')}</p>
-        </div>
-      </div>
-      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Estimated vs Target</div>
-            <div id="savedPrice_${planKey}" class="text-lg font-extrabold text-slate-900">${formatINR(totalCost)} <span class="text-xs font-medium ${withinBudget ? 'text-emerald-600' : 'text-amber-600'}">(Target ${formatINR(budgetCap)})</span></div>
-          </div>
-          <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">${withinBudget ? 'Under Budget' : 'Flexible Draft'}</span>
-        </div>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
-            <i class="fa-solid fa-route text-blue-600 text-xs"></i>
-            <div class="text-[10px] font-bold text-slate-700 mt-1 truncate">${escapeHTML(transportLabel)}</div>
-          </div>
-          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
-            <i class="fa-solid fa-bed text-indigo-600 text-xs"></i>
-            <div class="text-[10px] font-bold text-slate-700 mt-1">${Math.max(1, days - 1)} Nights</div>
-          </div>
-          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
-            <i class="fa-solid fa-camera text-pink-600 text-xs"></i>
-            <div class="text-[10px] font-bold text-slate-700 mt-1">${(details.places || []).length || 5} Spots</div>
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="convertSavedPlanToTrip('${planKey}')" class="btn-gradient flex-1 py-2.5 rounded-xl text-white text-xs font-bold">Convert to Trip</button>
-          <button type="button" onclick="customizeSavedPlan('${planKey}')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">Customize with AI</button>
-          <button type="button" aria-label="Remove saved plan" onclick="removeSavedCard(this)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-rose-500 hover:bg-rose-50 text-xs transition"><i class="fa-regular fa-trash-can"></i></button>
-        </div>
-      </div>
-    </div>`;
-
-  grid.insertAdjacentHTML('afterbegin', cardHtml);
+  savedPlanCatalog[planKey] = planObj;
+  renderSavedPlanCard(planKey, planObj);
   bindSavedCardClicks();
   refreshSavedCounts();
   initCard3DTilt();
+
+  if (!skipDbSync) {
+    if (isZeroDbSession()) {
+      persistEphemeralSavedPlansToSession();
+    } else if (currentUserSession?.mode === 'db') {
+      fetch('/api/user/saved-plans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planKey, ...planObj }),
+      }).catch(() => {});
+    }
+  }
   showToast(`Saved "${title}" into Saved Plans!`);
 }
 
@@ -4397,6 +4911,11 @@ function removeSavedCard(btn) {
   const planKey = card?.dataset.planKey;
   if (planKey) delete savedPlanCatalog[planKey];
   if (card) card.remove();
+  if (isZeroDbSession()) {
+    persistEphemeralSavedPlansToSession();
+  } else if (planKey && currentUserSession?.mode === 'db') {
+    fetch(`/api/user/saved-plans/${encodeURIComponent(planKey)}`, { method: 'DELETE' }).catch(() => {});
+  }
   refreshSavedCounts();
   showToast('Saved plan removed.');
 }
@@ -4420,11 +4939,11 @@ function openCompareModal() {
     { label: 'Stay Type', getter: (p) => escapeHTML(p.stay) },
     { label: 'Must-Visit Places', getter: (p) => escapeHTML(p.places) },
     {
-      label: 'AI Budget Match',
+      label: 'Budget Target Fit',
       getter: (p) => `<span class="px-2 py-0.5 rounded-full ${p.matchClass} font-bold">${escapeHTML(p.match)}</span>`,
     },
     {
-      label: 'Total Estimated Budget',
+      label: 'Approx. Estimated Cost',
       getter: (p) => `<span class="text-base font-extrabold ${p.key === cheapest.key ? 'text-emerald-600' : 'text-slate-900'}">${escapeHTML(p.budgetText)}</span>`,
     },
   ];
@@ -4502,21 +5021,124 @@ function convertSavedPlanToTrip(planKey) {
   showToast(`Converted "${plan.name}" into an active upcoming trip!`);
 }
 
-function customizeSavedPlan(planKey) {
+async function resolveCityEntryForSavedPlan(rawKey, rawCityObj, fallbackName, colorHex = 0x22d3ee) {
+  const cleanKey = rawKey && rawKey !== 'origin' ? String(rawKey).trim() : '';
+  const objName = rawCityObj?.name && rawCityObj.name !== 'Your City' ? String(rawCityObj.name).trim() : '';
+  const cleanFallback = fallbackName && fallbackName !== 'Your City' ? String(fallbackName).trim() : '';
+  const targetName = objName || cleanFallback;
+
+  if (cleanKey && CITY_CATALOG[cleanKey]) {
+    ensureCityIn3D(cleanKey, colorHex);
+    return cleanKey;
+  }
+
+  const nameToMatch = (targetName || cleanKey).toLowerCase();
+  if (nameToMatch) {
+    const targetSlug = slugCity(nameToMatch);
+    const byNameKey = Object.keys(CITY_CATALOG).find(
+      (k) => k === nameToMatch || slugCity(CITY_CATALOG[k].name) === targetSlug || CITY_CATALOG[k].name.toLowerCase() === nameToMatch
+    );
+    if (byNameKey) {
+      ensureCityIn3D(byNameKey, colorHex);
+      return byNameKey;
+    }
+  }
+
+  if (objName && rawCityObj && !Number.isNaN(Number(rawCityObj.lat)) && !Number.isNaN(Number(rawCityObj.lon))) {
+    return registerCityEntry({ ...rawCityObj, key: cleanKey || rawCityObj.key || slugCity(objName) }, colorHex);
+  }
+
+  if (targetName) {
+    const resolved = await resolveCityToKey(targetName, colorHex);
+    if (resolved) return resolved;
+    return registerCityEntry({ key: cleanKey || slugCity(targetName), name: targetName, lat: 23.0, lon: 77.0 }, colorHex);
+  }
+
+  return null;
+}
+
+async function customizeSavedPlan(planKey) {
   if (!requireUserAiKey('Customize with AI')) return;
   const plan = savedPlanCatalog[planKey];
   if (!plan) return;
-  const toKey = plan.destKey || planKey;
-  if (toKey === activeOriginKey) activeOriginKey = null;
-  activeDestKey = toKey;
+  activeEditingSavedPlanKey = planKey;
+
+  const routeParts = String(plan.name || '').split(/\s*(?:→|->)\s*/);
+  const parsedFromName = routeParts.length >= 2 ? routeParts[0].trim() : '';
+  const parsedToName = routeParts.length >= 2 ? routeParts.slice(1).join(' → ').trim() : String(plan.name || '').trim();
+
+  const resolvedToKey =
+    (await resolveCityEntryForSavedPlan(plan.destKey, plan.fullDetails?.to, parsedToName, 0x22d3ee)) ||
+    plan.destKey ||
+    planKey;
+  let resolvedFromKey = await resolveCityEntryForSavedPlan(plan.fromKey, plan.fullDetails?.from, parsedFromName, 0xfbbf24);
+
+  if (resolvedFromKey && resolvedFromKey === resolvedToKey) {
+    resolvedFromKey = null;
+  }
+
+  activeDestKey = resolvedToKey;
+  activeOriginKey = resolvedFromKey || null;
+  plan.destKey = activeDestKey;
+  plan.fromKey = activeOriginKey || '';
+
+  const planDays = Math.min(30, Math.max(1, Number(plan.days || plan.fullDetails?.days || 4)));
+  const startEl = document.getElementById('homeStartDate');
+  const endEl = document.getElementById('homeEndDate');
+  if (startEl && endEl) {
+    const todayStr = getLocalIsoDate(new Date());
+    startEl.min = todayStr;
+    const parsedStart = Date.parse(startEl.value || '');
+    const startDate =
+      !Number.isNaN(parsedStart) && parsedStart >= Date.now() - 86400000
+        ? new Date(parsedStart)
+        : new Date(Date.now() + 5 * 86400000);
+    startEl.value = getLocalIsoDate(startDate);
+    const endDate = new Date(startDate.getTime() + (planDays - 1) * 86400000);
+    endEl.value = getLocalIsoDate(endDate);
+    endEl.min = startEl.value;
+    document.getElementById('homeDateError')?.classList.add('hidden');
+  }
+
+  const planTravelers = Math.max(1, Number(plan.travelers || plan.fullDetails?.travelers || 2));
+  const travEl = document.getElementById('homeTravelers');
+  if (travEl) {
+    const strV = String(planTravelers);
+    if (!Array.from(travEl.options).some((o) => o.value === strV)) {
+      const opt = document.createElement('option');
+      opt.value = strV;
+      opt.textContent = `${planTravelers} ${planTravelers === 1 ? 'Solo' : 'People'}`;
+      travEl.appendChild(opt);
+    }
+    travEl.value = strV;
+  }
+
+  const routeKey = `${activeOriginKey || 'origin'}->${activeDestKey}`;
+  if (plan.fullDetails && Array.isArray(plan.fullDetails.itinerary) && plan.fullDetails.itinerary.length) {
+    const fromCityObj = getCity(activeOriginKey);
+    const toCityObj = getCity(activeDestKey);
+    customTripDetails[routeKey] = {
+      ...plan.fullDetails,
+      days: planDays,
+      travelers: planTravelers,
+      from: fromCityObj
+        ? { key: activeOriginKey, name: fromCityObj.name, lat: fromCityObj.lat, lon: fromCityObj.lon }
+        : plan.fullDetails.from,
+      to: toCityObj
+        ? { key: activeDestKey, name: toCityObj.name, lat: toCityObj.lat, lon: toCityObj.lon }
+        : plan.fullDetails.to,
+    };
+  } else {
+    delete customTripDetails[routeKey];
+  }
 
   syncCityInputValues();
   highlightHeroPills();
   syncActiveRouteTo3DGlobe();
   updatePlannerCalculations();
   switchPage('home');
-  selectHomeMode('itinerary');
-  showToast(`Customizing "${plan.name}" with Multi-Agent AI!`);
+  selectHomeMode('itinerary', null, { forceOpen: true });
+  showToast(`Loaded "${plan.name}" — drag any day card to customize schedule!`);
 }
 
 /* ==================== SETTINGS & PERSISTENCE ==================== */
@@ -4645,90 +5267,125 @@ function toggleWelcomePasswordVisibility(inputId, btnEl) {
   }
 }
 
+function isZeroDbSession() {
+  return Boolean(currentUserSession && currentUserSession.mode === 'ephemeral');
+}
+
 function setWelcomeAuthMode(mode) {
-  welcomeAuthMode = mode === 'login' ? 'login' : mode === 'ephemeral' ? 'ephemeral' : 'signup';
-  welcomeStorageMode = welcomeAuthMode === 'ephemeral' ? 'ephemeral' : 'db';
+  welcomeAuthMode = mode === 'signup' ? 'signup' : 'login';
+  welcomeStorageMode = 'db';
 
   const isSignup = welcomeAuthMode === 'signup';
-  const isLogin = welcomeAuthMode === 'login';
-  const isPrivate = welcomeAuthMode === 'ephemeral';
-  const isDb = !isPrivate;
-
-  const signupBtn = document.getElementById('welcomeAuthSignupBtn');
-  const loginBtn = document.getElementById('welcomeAuthLoginBtn');
-  const privBtn = document.getElementById('welcomeModePrivateBtn');
-  const activeCls = (border) => `p-2.5 rounded-2xl border-2 ${border} text-left transition`;
-  const idleCls = 'p-2.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition';
-
-  if (signupBtn) signupBtn.className = isSignup ? activeCls('border-indigo-600 bg-indigo-50/75') : idleCls;
-  if (loginBtn) loginBtn.className = isLogin ? activeCls('border-indigo-600 bg-indigo-50/75') : idleCls;
-  if (privBtn) privBtn.className = isPrivate ? activeCls('border-emerald-600 bg-emerald-50/75') : idleCls;
+  const isLogin = !isSignup;
 
   const nameWrap = document.getElementById('welcomeNameFieldWrap');
   const nameInput = document.getElementById('welcomeNameInput');
   const mobWrap = document.getElementById('welcomeMobileFieldWrap');
   const mobInput = document.getElementById('welcomeMobileInput');
-  const mobStar = document.getElementById('welcomeMobileReqStar');
   const passWrap = document.getElementById('welcomePasswordFieldWrap');
   const passInput = document.getElementById('welcomePasswordInput');
   const cityWrap = document.getElementById('welcomeCityFieldWrap');
   const emailWrap = document.getElementById('welcomeEmailFieldWrap');
   const consentWrap = document.getElementById('welcomeConsentWrap');
   const consentChk = document.getElementById('welcomeConsentCheck');
-  const privNote = document.getElementById('welcomePrivateNote');
   const errBox = document.getElementById('welcomeErrorBox');
   const titleEl = document.getElementById('welcomeCardTitle');
   const subEl = document.getElementById('welcomeCardSubtitle');
   const submitText = document.getElementById('welcomeSubmitText');
+  const loginFooter = document.getElementById('welcomeLoginFooter');
+  const signupFooter = document.getElementById('welcomeSignupFooter');
 
   if (errBox) errBox.classList.add('hidden');
   if (nameWrap) nameWrap.classList.toggle('hidden', isLogin);
-  if (nameInput) nameInput.required = !isLogin;
+  if (nameInput) nameInput.required = isSignup;
 
-  if (mobWrap) mobWrap.classList.toggle('hidden', isPrivate);
-  if (mobInput) mobInput.required = isDb;
-  if (mobStar) mobStar.classList.toggle('hidden', isPrivate);
+  if (mobWrap) {
+    mobWrap.classList.remove('hidden');
+    mobWrap.classList.toggle('sm:col-span-2', isLogin);
+  }
+  if (mobInput) mobInput.required = true;
 
-  if (passWrap) passWrap.classList.toggle('hidden', isPrivate);
+  if (passWrap) {
+    passWrap.classList.remove('hidden');
+    passWrap.classList.toggle('sm:col-span-2', isLogin);
+  }
   if (passInput) {
-    passInput.required = isDb;
+    passInput.required = true;
     passInput.minLength = isSignup ? 6 : 1;
     passInput.autocomplete = isSignup ? 'new-password' : 'current-password';
     passInput.placeholder = isSignup ? 'Create password (min 6 chars)' : 'Enter your vault password';
   }
 
   if (cityWrap) cityWrap.classList.toggle('hidden', isLogin);
-  if (emailWrap) emailWrap.classList.toggle('hidden', !isSignup);
-  if (consentWrap) consentWrap.classList.toggle('hidden', !isSignup);
+  if (emailWrap) emailWrap.classList.toggle('hidden', isLogin);
+  if (consentWrap) consentWrap.classList.toggle('hidden', isLogin);
   if (consentChk) consentChk.required = isSignup;
-  if (privNote) privNote.classList.toggle('hidden', !isPrivate);
   document.getElementById('welcomeAiOptionalBox')?.classList.toggle('hidden', isLogin);
 
+  if (loginFooter) loginFooter.classList.toggle('hidden', isSignup);
+  if (signupFooter) signupFooter.classList.toggle('hidden', isLogin);
+
   if (titleEl) {
-    titleEl.innerText = isLogin
-      ? 'Log In to Encrypted Vault'
-      : isPrivate
-        ? 'Zero-DB Private Guest'
-        : 'Create Encrypted Profile';
+    titleEl.innerText = isSignup ? 'Sign Up Page' : 'Log In';
   }
   if (subEl) {
-    subEl.innerText = isLogin
-      ? 'Verify your mobile number and password to unlock your saved trips.'
-      : isPrivate
-        ? 'Browse instantaneously without writing any personal data to MongoDB.'
-        : 'Sign up with a password, log in to your saved vault, or enter Zero-DB Private Mode.';
+    subEl.innerText = isSignup
+      ? 'Create your AES-256 encrypted profile & salted password vault in MongoDB.'
+      : 'Sign in with your mobile & password, continue as Guest, or Sign Up.';
   }
   if (submitText) {
-    submitText.innerText = isLogin
-      ? 'Log In Securely'
-      : isPrivate
-        ? 'Enter Private Mode'
-        : 'Create Encrypted Vault';
+    submitText.innerText = isSignup ? 'Create Account & Sign Up' : 'Log In';
   }
 }
 
-function setWelcomeStorageMode(mode) {
-  setWelcomeAuthMode(mode === 'ephemeral' ? 'ephemeral' : 'signup');
+function openWelcomeGateDirectly(mode = 'login') {
+  setWelcomeAuthMode(mode);
+  const gate = document.getElementById('welcomeGate');
+  if (gate) gate.classList.remove('hidden');
+  showWelcomeFormCard();
+  const vid = document.getElementById('welcomeIntroVideo');
+  if (vid) {
+    try {
+      vid.pause();
+    } catch {
+      // Ignore
+    }
+  }
+}
+
+async function enterGuestModeDirectly() {
+  const guestBtn = document.getElementById('welcomeGuestBtn');
+  const errBox = document.getElementById('welcomeErrorBox');
+  if (errBox) errBox.classList.add('hidden');
+  if (guestBtn) guestBtn.disabled = true;
+
+  try {
+    const resp = await fetch('/api/welcome', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'ephemeral', authAction: 'guest', name: 'Guest Traveler' }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data?.user) {
+      if (errBox) {
+        errBox.innerText = data?.error || 'Could not enter Guest mode.';
+        errBox.classList.remove('hidden');
+      }
+      return;
+    }
+    userAiState = { apiKey: '', provider: 'auto', model: '', baseUrl: '', apiKeyMasked: '', hasKey: false };
+    window.TripPlannerAI?.clearEphemeralAiConfig();
+    hideWelcomeGate();
+    applyUserSessionToUI(data.user, { hydrateTrips: true });
+    showToast('Entered Private Guest Mode (Zero-DB session — nothing stored in MongoDB).');
+  } catch {
+    if (errBox) {
+      errBox.innerText = 'Network error connecting to TripPlanner server.';
+      errBox.classList.remove('hidden');
+    }
+  } finally {
+    if (guestBtn) guestBtn.disabled = false;
+  }
 }
 
 function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
@@ -4736,6 +5393,7 @@ function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
   if (!user) return;
 
   applyProfileToHeader(user.displayName);
+  updateFloatingAiWelcomeGreeting();
 
   const badgeEl = document.getElementById('privacyStatusLabel');
   const vaultBadgeEl = document.getElementById('privacyVaultBadge');
@@ -4763,8 +5421,23 @@ function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
   const saveTripsEl = document.getElementById('settingSaveTripsToggle');
 
   if (nameEl) nameEl.value = user.displayName || '';
-  if (emailEl) emailEl.value = user.email || '';
-  if (phoneEl) phoneEl.value = user.mobileNumber || '';
+  [emailEl, phoneEl].forEach((el) => {
+    if (!el) return;
+    el.disabled = isZeroDb;
+    el.classList.toggle('opacity-50', isZeroDb);
+    el.classList.toggle('cursor-not-allowed', isZeroDb);
+    el.title = isZeroDb ? 'Email & Mobile are never stored in Zero-DB Private Guest mode' : '';
+    if (isZeroDb) {
+      el.value = '';
+      el.placeholder = 'Disabled in Zero-DB Private mode';
+    } else {
+      el.placeholder = el.id === 'settingEmail' ? 'name@example.com' : '+91 98765 43210';
+    }
+  });
+  if (!isZeroDb) {
+    if (emailEl) emailEl.value = user.email || '';
+    if (phoneEl) phoneEl.value = user.mobileNumber || '';
+  }
   if (cityEl) cityEl.value = user.homeCity || '';
   if (styleEl && user.preferences?.travelStyle) styleEl.value = user.preferences.travelStyle;
   if (saveTripsEl) {
@@ -4847,6 +5520,14 @@ function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
     });
     refreshTripCounts();
     applyTripFilters();
+  }
+
+  if (hydrateTrips) {
+    if (isZeroDb) {
+      hydrateSavedPlansList(loadEphemeralSavedPlansFromSession());
+    } else {
+      hydrateSavedPlansList(Array.isArray(user.savedPlans) ? user.savedPlans : []);
+    }
   }
 
   if (Array.isArray(user.supportTickets) && user.supportTickets.length) {
@@ -5079,8 +5760,8 @@ async function hydrateUserSession() {
     const statusChip = document.getElementById('welcomeDbStatusChip');
     if (statusChip) {
       statusChip.innerHTML = data.dbConnected
-        ? '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Local MongoDB &amp; AES-256 Encryption Ready'
-        : '<span class="w-2 h-2 rounded-full bg-amber-400"></span> MongoDB offline — Private Session Mode Ready';
+        ? '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Secure Account Sync Ready'
+        : '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Offline — Guest Mode Ready';
     }
 
     if (data.authenticated && data.user) {
@@ -5108,8 +5789,42 @@ async function hydrateUserSession() {
 }
 
 function exportMyPrivacyData() {
+  if (isZeroDbSession()) {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      mode: 'ephemeral-zero-db',
+      user: currentUserSession,
+      savedTrips: Object.values(customTripDetails),
+      savedPlans: Object.values(savedPlanCatalog),
+      supportTickets: supportTicketsList,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'TripPlanner-Guest-Session-Export.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('Exported your Private Guest session trips, plans & tickets JSON!');
+    return;
+  }
   window.location.href = '/api/user/export';
   showToast('Exporting your decrypted profile & saved trips JSON...');
+}
+
+function clearBrowserUserCaches() {
+  try {
+    localStorage.removeItem('tripplanner_settings_v1');
+    localStorage.removeItem('tripplanner_tickets_v1');
+  } catch {
+    // Ignore
+  }
+  try {
+    sessionStorage.removeItem('tripplanner_ephem_settings_v1');
+    sessionStorage.removeItem('tripplanner_ephem_tickets_v1');
+    sessionStorage.removeItem('tripplanner_ephem_saved_plans_v1');
+  } catch {
+    // Ignore
+  }
 }
 
 async function logoutTripSession() {
@@ -5119,6 +5834,7 @@ async function logoutTripSession() {
     // Ignore
   }
   currentUserSession = null;
+  clearBrowserUserCaches();
   userAiState = { apiKey: '', provider: 'auto', model: '', baseUrl: '', apiKeyMasked: '', hasKey: false };
   window.TripPlannerAI?.clearEphemeralAiConfig();
   document.querySelectorAll('.db-synced-trip').forEach((el) => el.remove());
@@ -5136,9 +5852,8 @@ async function logoutTripSession() {
   applyProfileToHeader('Guest Traveler');
   document.getElementById('welcomeForm')?.reset();
   toggleWelcomeAiOptional(false);
-  setWelcomeAuthMode('login');
-  startWelcomeCinematicIntro();
-  showToast('Signed out cleanly. Log in with your password or enter Zero-DB Private Mode.');
+  openWelcomeGateDirectly('login');
+  showToast('Signed out cleanly. Log in with your password or continue as Guest.');
 }
 
 async function deleteMyMongoAccount() {
@@ -5147,12 +5862,8 @@ async function deleteMyMongoAccount() {
   } catch {
     // Ignore
   }
-  try {
-    localStorage.removeItem('tripplanner_settings_v1');
-  } catch {
-    // Ignore
-  }
   currentUserSession = null;
+  clearBrowserUserCaches();
   userAiState = { apiKey: '', provider: 'auto', model: '', baseUrl: '', apiKeyMasked: '', hasKey: false };
   window.TripPlannerAI?.clearEphemeralAiConfig();
   document.querySelectorAll('.db-synced-trip').forEach((el) => el.remove());
@@ -5160,11 +5871,6 @@ async function deleteMyMongoAccount() {
   Object.keys(savedPlanCatalog).forEach((k) => delete savedPlanCatalog[k]);
   supportTicketsList = [];
   renderSupportTickets();
-  try {
-    localStorage.removeItem('tripplanner_tickets_v1');
-  } catch {
-    // Ignore
-  }
   refreshTripCounts();
   refreshSavedCounts();
   applyTripFilters();
@@ -5175,8 +5881,7 @@ async function deleteMyMongoAccount() {
   applyProfileToHeader('Guest Traveler');
   document.getElementById('welcomeForm')?.reset();
   toggleWelcomeAiOptional(false);
-  setWelcomeAuthMode('signup');
-  startWelcomeCinematicIntro();
+  openWelcomeGateDirectly('login');
   showToast('Your MongoDB profile and saved trips have been permanently erased.');
 }
 
@@ -5226,7 +5931,12 @@ async function saveAllSettings() {
 
   applyProfileToHeader(displayName);
   try {
-    localStorage.setItem('tripplanner_settings_v1', JSON.stringify({ name: displayName, homeCity, travelStyle, agentPreferences }));
+    const payloadStr = JSON.stringify({ name: displayName, homeCity, travelStyle, agentPreferences });
+    if (isZeroDbSession()) {
+      sessionStorage.setItem('tripplanner_ephem_settings_v1', payloadStr);
+    } else {
+      localStorage.setItem('tripplanner_settings_v1', payloadStr);
+    }
   } catch {
     // Ignore quota limits
   }
@@ -5293,7 +6003,9 @@ async function saveAllSettings() {
 
 function loadSavedSettings() {
   try {
-    const raw = localStorage.getItem('tripplanner_settings_v1');
+    const raw = isZeroDbSession()
+      ? sessionStorage.getItem('tripplanner_ephem_settings_v1')
+      : localStorage.getItem('tripplanner_settings_v1');
     if (raw) {
       const data = JSON.parse(raw);
       if (data.name && !currentUserSession) applyProfileToHeader(data.name);
@@ -5308,7 +6020,9 @@ function loadSavedSettings() {
 
 function loadSavedTicketsFromLocal() {
   try {
-    const raw = localStorage.getItem('tripplanner_tickets_v1');
+    const raw = isZeroDbSession()
+      ? sessionStorage.getItem('tripplanner_ephem_tickets_v1')
+      : localStorage.getItem('tripplanner_tickets_v1');
     const parsed = raw ? JSON.parse(raw) : [];
     if (Array.isArray(parsed) && !supportTicketsList.length) {
       supportTicketsList = parsed;
@@ -5469,7 +6183,11 @@ async function submitTicket(e) {
   if (supportTicketsList.length > 30) supportTicketsList.length = 30;
   renderSupportTickets();
   try {
-    localStorage.setItem('tripplanner_tickets_v1', JSON.stringify(supportTicketsList));
+    if (isZeroDbSession()) {
+      sessionStorage.setItem('tripplanner_ephem_tickets_v1', JSON.stringify(supportTicketsList));
+    } else {
+      localStorage.setItem('tripplanner_tickets_v1', JSON.stringify(supportTicketsList));
+    }
   } catch {
     // Ignore storage issues
   }
@@ -5529,8 +6247,20 @@ function updateSubscriptionStatusUI() {
   }
 
   const purchaseWrap = document.getElementById('premiumPlanPurchaseWrap');
+  const guestLockBanner = document.getElementById('premiumGuestLockBanner');
+  const payBtn = document.getElementById('proceedToPayBtn');
+  const isGuest = isZeroDbSession();
   if (purchaseWrap) {
     purchaseWrap.classList.toggle('hidden', isPro);
+  }
+  if (guestLockBanner) {
+    guestLockBanner.classList.toggle('hidden', isPro || !isGuest);
+  }
+  if (payBtn) {
+    payBtn.disabled = isGuest && !isPro;
+    payBtn.classList.toggle('opacity-50', isGuest && !isPro);
+    payBtn.classList.toggle('cursor-not-allowed', isGuest && !isPro);
+    payBtn.title = isGuest ? 'Log In or Sign Up to purchase Pro' : '';
   }
 
   const banner = document.getElementById('premiumActiveBanner');
@@ -5634,6 +6364,15 @@ function loadRazorpayCheckoutScript() {
 }
 
 async function startUpgradePayment() {
+  if (isZeroDbSession()) {
+    const errEl = document.getElementById('premiumPlanError');
+    if (errEl) {
+      errEl.innerText = 'Private Guest sessions cannot retain paid Pro upgrades. Please Sign Up or Log In first.';
+      errEl.classList.remove('hidden');
+    }
+    showToast('Log in or sign up to upgrade to Pro.');
+    return;
+  }
   if (isActiveProSubscription()) {
     showLatestPaymentReceipt();
     showToast('Your Pro 3D Voyager plan is already active!');
@@ -5910,6 +6649,7 @@ function downloadLatestPaymentReceipt() {
 
 /* ==================== BOOTSTRAP ==================== */
 document.addEventListener('DOMContentLoaded', () => {
+  setWelcomeAuthMode('login');
   initDefaultUpcomingDates();
   populateCityDatalist();
   syncCityInputValues();
@@ -5935,6 +6675,7 @@ document.addEventListener('keydown', (event) => {
     close3DTerrainModal();
     closeItineraryDrawer();
     closeCompareModal();
+    closePlanModeChoiceModal();
     closeManageBookingModal();
     closePremiumModal();
     toggleMobileSidebar(false);

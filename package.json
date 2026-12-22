@@ -1,0 +1,26 @@
+{
+  "name": "tripplanner-3d",
+  "version": "2.0.0",
+  "description": "3D AI Trip Planner featuring an interactive Three.js Earth globe, 1-30 day 3D destination scene viewer, 7-category budget manager, browser-side BYOK multi-AI engine, and privacy-first AES-256-GCM MongoDB vault.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "trip-planner",
+    "threejs",
+    "3d-globe",
+    "ai-travel",
+    "mongodb",
+    "byok",
+    "privacy-first"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "mongoose": "^8.24.15"
+  }
+}

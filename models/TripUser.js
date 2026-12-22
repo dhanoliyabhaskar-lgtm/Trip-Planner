@@ -54,6 +54,28 @@ const supportTicketSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const savedPlanSchema = new mongoose.Schema(
+  {
+    planKey: { type: String, required: true },
+    name: { type: String, default: '' },
+    fromKey: { type: String, default: '' },
+    destKey: { type: String, default: '' },
+    days: { type: Number, default: 4 },
+    travelers: { type: Number, default: 2 },
+    duration: { type: String, default: '' },
+    transport: { type: String, default: '' },
+    stay: { type: String, default: '' },
+    places: { type: String, default: '' },
+    budgetValue: { type: Number, default: 15000 },
+    budgetCap: { type: Number, default: 15000 },
+    img: { type: String, default: '' },
+    tags: { type: [String], default: [] },
+    fullDetails: { type: mongoose.Schema.Types.Mixed, default: null },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const tripUserSchema = new mongoose.Schema(
   {
     displayName: { type: String, required: true, trim: true, maxlength: 80 },
@@ -105,6 +127,7 @@ const tripUserSchema = new mongoose.Schema(
       paymentHistory: { type: [paymentHistorySchema], default: [] },
     },
     savedTrips: { type: [savedTripSchema], default: [] },
+    savedPlans: { type: [savedPlanSchema], default: [] },
     supportTickets: { type: [supportTicketSchema], default: [] },
     lastActiveAt: { type: Date, default: Date.now },
   },

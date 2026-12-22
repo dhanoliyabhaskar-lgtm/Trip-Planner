@@ -2,6 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 const mongoose = require('mongoose');
 const TripUser = require('./models/TripUser');
 const privacy = require('./lib/privacy');
@@ -43,7 +44,8 @@ async function initMongoConnection() {
   try {
     await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 4000 });
     dbConnected = mongoose.connection.readyState === 1;
-    console.log(`MongoDB connected cleanly (collection: tripusers) -> ${MONGO_URI}`);
+    const safeMongoUri = MONGO_URI.replace(/\/\/([^:/@]+):([^@]+)@/, '//$1:****@');
+    console.log(`MongoDB connected cleanly (collection: tripusers) -> ${safeMongoUri}`);
   } catch (err) {
     dbConnected = false;
     console.warn('MongoDB unavailable (private session fallback active):', err.message);
@@ -301,19 +303,17 @@ async function geocodeCityOnline(cityName) {
     }
   }
 
-  // Deterministic pseudo-coordinate inside central/regional India so offline custom cities never match origin
-  let hash = 0;
-  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) | 0;
-  const lat = 14 + (Math.abs(hash) % 1800) / 100;
-  const lon = 72 + (Math.abs(hash >> 5) % 1600) / 100;
-  return {
-    key: slugCity(query),
-    name: titleCase(query),
-    lat: Number(lat.toFixed(4)),
-    lon: Number(lon.toFixed(4)),
-    tag: 'Custom Destination',
-    terrainPreset: 'canyon',
-  };
+  return null;
+}
+
+function setBoundedCache(cacheMap, key, value, maxSize = 200) {
+  if (cacheMap.has(key)) cacheMap.delete(key);
+  while (cacheMap.size >= maxSize) {
+    const oldestKey = cacheMap.keys().next().value;
+    if (oldestKey === undefined) break;
+    cacheMap.delete(oldestKey);
+  }
+  cacheMap.set(key, value);
 }
 
 const WEATHER_CACHE = new Map();
@@ -372,7 +372,7 @@ async function fetchLiveWeather(lat, lon, cityName = '') {
           tip: meta.tip,
           daily,
         };
-        WEATHER_CACHE.set(cacheKey, { ts: Date.now(), data: weatherObj });
+        setBoundedCache(WEATHER_CACHE, cacheKey, { ts: Date.now(), data: weatherObj }, 200);
         return weatherObj;
       }
     }
@@ -474,7 +474,7 @@ async function fetchRouteGeometry(fromLat, fromLon, toLat, toLon) {
             durationMin,
             points,
           };
-          ROUTE_GEO_CACHE.set(cacheKey, { ts: Date.now(), data: out });
+          setBoundedCache(ROUTE_GEO_CACHE, cacheKey, { ts: Date.now(), data: out }, 200);
           return out;
         }
       }
@@ -492,7 +492,7 @@ async function fetchRouteGeometry(fromLat, fromLon, toLat, toLon) {
     durationMin,
     points: buildFallbackRoutePoints(fromLat, fromLon, toLat, toLon),
   };
-  ROUTE_GEO_CACHE.set(cacheKey, { ts: Date.now(), data: out });
+  setBoundedCache(ROUTE_GEO_CACHE, cacheKey, { ts: Date.now(), data: out }, 200);
   return out;
 }
 
@@ -551,6 +551,7 @@ function sanitizeTripUserForClient(doc, includeDecryptedForOwner = false) {
       zeroDbMode: false,
     },
     savedTrips: Array.isArray(obj.savedTrips) ? obj.savedTrips : [],
+    savedPlans: Array.isArray(obj.savedPlans) ? obj.savedPlans : [],
     supportTickets: Array.isArray(obj.supportTickets) ? obj.supportTickets : [],
     lastActiveAt: obj.lastActiveAt || obj.updatedAt || null,
   };
@@ -634,16 +635,70 @@ function buildEphemeralUserObj(name, homeCity = '', theme = 'daylight', subscrip
       zeroDbMode: true,
     },
     savedTrips: [],
+    savedPlans: [],
     supportTickets: [],
   };
+}
+
+const RATE_LIMIT_BUCKETS = new Map();
+
+function getClientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || req.socket?.remoteAddress || 'local';
+}
+
+function checkRateLimit(scope, req, maxHits, windowMs) {
+  const now = Date.now();
+  if (RATE_LIMIT_BUCKETS.size > 2000) {
+    for (const [k, v] of RATE_LIMIT_BUCKETS.entries()) {
+      if (!v || now > v.resetAt) RATE_LIMIT_BUCKETS.delete(k);
+    }
+  }
+  const key = `${scope}:${getClientIp(req)}`;
+  let entry = RATE_LIMIT_BUCKETS.get(key);
+  if (!entry || now > entry.resetAt) {
+    entry = { count: 0, resetAt: now + windowMs };
+    RATE_LIMIT_BUCKETS.set(key, entry);
+  }
+  entry.count += 1;
+  return entry.count <= maxHits;
+}
+
+function applyCorsAndSecurityHeaders(req, res) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  const origin = String(req.headers.origin || '').trim();
+  if (!origin) return;
+  const host = String(req.headers.host || '').trim().toLowerCase();
+  let allowed = false;
+  try {
+    const parsed = new URL(origin);
+    const originHost = parsed.host.toLowerCase();
+    const hostname = parsed.hostname.toLowerCase();
+    if (
+      (host && originHost === host) ||
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '[::1]'
+    ) {
+      allowed = true;
+    }
+  } catch {
+    allowed = false;
+  }
+  if (allowed) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Vary', 'Origin');
+  }
 }
 
 function sendJson(res, statusCode, payload, extraHeaders = {}) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Cache-Control': 'no-store',
     ...extraHeaders,
   });
   res.end(JSON.stringify(payload));
@@ -669,6 +724,10 @@ const PAYMENT_PLANS = {
 };
 
 const PENDING_PAYMENT_ORDERS = new Map();
+
+function isSandboxPaymentAllowed() {
+  return process.env.NODE_ENV !== 'production' || String(process.env.ALLOW_SANDBOX_PAYMENTS || '').toLowerCase() === 'true';
+}
 
 function getRazorpayConfig() {
   const keyId = String(process.env.RAZORPAY_KEY_ID || '').trim();
@@ -760,9 +819,8 @@ function resolveSafeFilePath(urlPathname) {
 }
 
 const server = http.createServer(async (req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  applyCorsAndSecurityHeaders(req, res);
+  const secureReq = privacy.isSecureRequest(req);
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -813,7 +871,7 @@ const server = http.createServer(async (req, res) => {
             res,
             200,
             { authenticated: false, dbConnected: isMongoReady, user: null },
-            { 'Set-Cookie': privacy.buildClearSessionCookieHeader() }
+            { 'Set-Cookie': privacy.buildClearSessionCookieHeader(secureReq) }
           );
           return;
         }
@@ -829,15 +887,20 @@ const server = http.createServer(async (req, res) => {
       }
       sendJson(res, 200, { authenticated: false, dbConnected: isMongoReady, user: null });
     } catch (err) {
-      sendJson(res, 500, { error: 'Failed to inspect session', detail: err.message });
+      console.error('[SessionInspectError]', err.message);
+      sendJson(res, 500, { error: 'Failed to inspect session' });
     }
     return;
   }
 
   if (requestPath === '/api/welcome' && req.method === 'POST') {
+    if (!checkRateLimit('welcome', req, 20, 10 * 60 * 1000)) {
+      sendJson(res, 429, { error: 'Too many authentication attempts. Please wait a few minutes and try again.' });
+      return;
+    }
     try {
       const body = await readJsonBody(req);
-      const displayName = String(body.name || '').trim().slice(0, 80);
+      const displayNameRaw = String(body.name || '').trim().slice(0, 80);
       const mobileRaw = String(body.mobile || '').trim();
       const passwordRaw = String(body.password || '');
       const emailRaw = String(body.email || '').trim().slice(0, 120);
@@ -849,16 +912,20 @@ const server = http.createServer(async (req, res) => {
       const travelStyle = String(body.travelStyle || 'Balanced Explorer').trim().slice(0, 60);
 
       if (mode === 'ephemeral') {
-        if (displayName.length < 2) {
-          sendJson(res, 400, { error: 'Please enter a display name (at least 2 characters).' });
+        if (displayNameRaw && displayNameRaw.length < 2) {
+          sendJson(res, 400, { error: 'Display name must be at least 2 characters.' });
           return;
         }
-        const token = privacy.signSessionToken({
-          mode: 'ephemeral',
-          displayName,
-          homeCity,
-          theme: 'daylight',
-        });
+        const safeGuestName = displayNameRaw || 'Guest Traveler';
+        const token = privacy.signSessionToken(
+          {
+            mode: 'ephemeral',
+            displayName: safeGuestName,
+            homeCity,
+            theme: 'daylight',
+          },
+          60 * 60 * 12
+        );
         sendJson(
           res,
           200,
@@ -866,12 +933,14 @@ const server = http.createServer(async (req, res) => {
             ok: true,
             mode: 'ephemeral',
             returningUser: false,
-            user: buildEphemeralUserObj(displayName, homeCity, 'daylight'),
+            user: buildEphemeralUserObj(safeGuestName, homeCity, 'daylight'),
           },
-          { 'Set-Cookie': privacy.buildSessionCookieHeader(token) }
+          { 'Set-Cookie': privacy.buildSessionCookieHeader(token, null, secureReq) }
         );
         return;
       }
+
+      const displayName = displayNameRaw;
 
       const normalizedMob = privacy.normalizeMobile(mobileRaw);
       if (!normalizedMob) {
@@ -915,7 +984,7 @@ const server = http.createServer(async (req, res) => {
             returningUser: true,
             user: sanitizeTripUserForClient(userDoc, true),
           },
-          { 'Set-Cookie': privacy.buildSessionCookieHeader(token) }
+          { 'Set-Cookie': privacy.buildSessionCookieHeader(token, 60 * 60 * 24 * 7, secureReq) }
         );
         return;
       }
@@ -969,8 +1038,6 @@ const server = http.createServer(async (req, res) => {
         preferences: {
           theme: 'daylight',
           saveTripsToDb,
-          strictBudgetCap: true,
-          twoFactorEnabled: true,
           travelStyle,
         },
         aiConfig: {
@@ -1003,10 +1070,11 @@ const server = http.createServer(async (req, res) => {
           returningUser: false,
           user: sanitizeTripUserForClient(userDoc, true),
         },
-        { 'Set-Cookie': privacy.buildSessionCookieHeader(token) }
+        { 'Set-Cookie': privacy.buildSessionCookieHeader(token, 60 * 60 * 24 * 7, secureReq) }
       );
     } catch (err) {
-      sendJson(res, 500, { error: 'Authentication failed', detail: err.message });
+      console.error('[WelcomeAuthError]', err.message);
+      sendJson(res, 500, { error: 'Authentication failed' });
     }
     return;
   }
@@ -1024,14 +1092,21 @@ const server = http.createServer(async (req, res) => {
 
       if (session.mode === 'ephemeral') {
         const nextName = displayName || session.displayName;
-        const nextTheme = body.preferences?.theme === 'cosmic' ? 'cosmic' : session.theme || 'daylight';
-        const token = privacy.signSessionToken({
-          mode: 'ephemeral',
-          displayName: nextName,
-          homeCity,
-          theme: nextTheme,
-          subscription: session.subscription || null,
-        });
+        const reqTheme = body.preferences?.theme;
+        const nextTheme =
+          reqTheme === 'cosmic' || reqTheme === 'daylight'
+            ? reqTheme
+            : session.theme || 'daylight';
+        const token = privacy.signSessionToken(
+          {
+            mode: 'ephemeral',
+            displayName: nextName,
+            homeCity,
+            theme: nextTheme,
+            subscription: session.subscription || null,
+          },
+          60 * 60 * 12
+        );
         const ephemUser = buildEphemeralUserObj(nextName, homeCity, nextTheme, session.subscription);
         if (body.preferences?.agentPreferences) {
           ephemUser.preferences.agentPreferences = normalizeAgentPreferences(body.preferences.agentPreferences);
@@ -1040,7 +1115,7 @@ const server = http.createServer(async (req, res) => {
           res,
           200,
           { ok: true, mode: 'ephemeral', user: ephemUser },
-          { 'Set-Cookie': privacy.buildSessionCookieHeader(token) }
+          { 'Set-Cookie': privacy.buildSessionCookieHeader(token, null, secureReq) }
         );
         return;
       }
@@ -1055,17 +1130,19 @@ const server = http.createServer(async (req, res) => {
 
       if (typeof body.mobile === 'string' && body.mobile.trim()) {
         const norm = privacy.normalizeMobile(body.mobile);
-        if (norm) {
-          const nextHash = privacy.blindHash(norm);
-          const collision = await TripUser.findOne({ mobileHash: nextHash, _id: { $ne: userDoc._id } });
-          if (collision) {
-            sendJson(res, 409, { error: 'Another encrypted profile already uses that mobile number.' });
-            return;
-          }
-          userDoc.mobileHash = nextHash;
-          userDoc.mobileEncrypted = privacy.encryptField(body.mobile.trim());
-          userDoc.mobileMasked = privacy.maskMobile(body.mobile.trim());
+        if (!norm) {
+          sendJson(res, 400, { error: 'Please enter a valid 10–15 digit mobile number.' });
+          return;
         }
+        const nextHash = privacy.blindHash(norm);
+        const collision = await TripUser.findOne({ mobileHash: nextHash, _id: { $ne: userDoc._id } });
+        if (collision) {
+          sendJson(res, 409, { error: 'Another encrypted profile already uses that mobile number.' });
+          return;
+        }
+        userDoc.mobileHash = nextHash;
+        userDoc.mobileEncrypted = privacy.encryptField(body.mobile.trim());
+        userDoc.mobileMasked = privacy.maskMobile(body.mobile.trim());
       }
 
       if (typeof body.email === 'string') {
@@ -1131,7 +1208,8 @@ const server = http.createServer(async (req, res) => {
       await userDoc.save();
       sendJson(res, 200, { ok: true, mode: 'db', user: sanitizeTripUserForClient(userDoc, true) });
     } catch (err) {
-      sendJson(res, 500, { error: 'Profile update failed', detail: err.message });
+      console.error('[ProfileUpdateError]', err.message);
+      sendJson(res, 500, { error: 'Profile update failed' });
     }
     return;
   }
@@ -1189,7 +1267,8 @@ const server = http.createServer(async (req, res) => {
       await userDoc.save();
       sendJson(res, 200, { ok: true, savedToDb: true, trip: entry });
     } catch (err) {
-      sendJson(res, 500, { error: 'Could not save trip', detail: err.message });
+      console.error('[TripSaveError]', err.message);
+      sendJson(res, 500, { error: 'Could not save trip' });
     }
     return;
   }
@@ -1227,7 +1306,83 @@ const server = http.createServer(async (req, res) => {
       await userDoc.save();
       sendJson(res, 200, { ok: true, trip: target });
     } catch (err) {
-      sendJson(res, 500, { error: 'Could not update trip', detail: err.message });
+      console.error('[TripUpdateError]', err.message);
+      sendJson(res, 500, { error: 'Could not update trip' });
+    }
+    return;
+  }
+
+  if (requestPath === '/api/user/saved-plans' && req.method === 'POST') {
+    try {
+      const session = privacy.verifySessionCookie(req);
+      if (!session) {
+        sendJson(res, 401, { error: 'Not authenticated' });
+        return;
+      }
+      if (session.mode !== 'db') {
+        sendJson(res, 200, { ok: true, savedToDb: false, reason: 'Zero-DB Private Mode keeps saved drafts only in this browser session.' });
+        return;
+      }
+      const userDoc = await TripUser.findById(session.userId);
+      if (!userDoc) {
+        sendJson(res, 404, { error: 'Profile not found' });
+        return;
+      }
+      const body = await readJsonBody(req);
+      const planKey = String(body.planKey || `plan_${Date.now()}`).slice(0, 64);
+      const entry = {
+        planKey,
+        name: String(body.name || 'Saved Trip Draft').slice(0, 120),
+        fromKey: String(body.fromKey || '').slice(0, 64),
+        destKey: String(body.destKey || '').slice(0, 64),
+        days: Number(body.days) || 4,
+        travelers: Number(body.travelers) || 2,
+        duration: String(body.duration || '').slice(0, 60),
+        transport: String(body.transport || '').slice(0, 80),
+        stay: String(body.stay || '').slice(0, 80),
+        places: String(body.places || '').slice(0, 180),
+        budgetValue: Number(body.budgetValue) || 15000,
+        budgetCap: Number(body.budgetCap) || 15000,
+        img: String(body.img || '').slice(0, 400),
+        tags: Array.isArray(body.tags) ? body.tags.map((t) => String(t).slice(0, 32)).slice(0, 8) : [],
+        fullDetails: body.fullDetails && typeof body.fullDetails === 'object' ? body.fullDetails : null,
+      };
+      if (!Array.isArray(userDoc.savedPlans)) userDoc.savedPlans = [];
+      const idx = userDoc.savedPlans.findIndex((p) => p.planKey === planKey);
+      if (idx >= 0) {
+        userDoc.savedPlans[idx] = entry;
+      } else {
+        userDoc.savedPlans.unshift(entry);
+        if (userDoc.savedPlans.length > 30) userDoc.savedPlans.length = 30;
+      }
+      await userDoc.save();
+      sendJson(res, 200, { ok: true, savedToDb: true, plan: entry });
+    } catch (err) {
+      console.error('[SavedPlanError]', err.message);
+      sendJson(res, 500, { error: 'Could not save plan draft' });
+    }
+    return;
+  }
+
+  if (requestPath.startsWith('/api/user/saved-plans/') && req.method === 'DELETE') {
+    try {
+      const session = privacy.verifySessionCookie(req);
+      if (!session || session.mode !== 'db') {
+        sendJson(res, 200, { ok: true, savedToDb: false });
+        return;
+      }
+      const planKey = decodeURIComponent(requestPath.slice('/api/user/saved-plans/'.length));
+      const userDoc = await TripUser.findById(session.userId);
+      if (!userDoc) {
+        sendJson(res, 404, { error: 'Profile not found' });
+        return;
+      }
+      userDoc.savedPlans = (userDoc.savedPlans || []).filter((p) => p.planKey !== planKey);
+      await userDoc.save();
+      sendJson(res, 200, { ok: true, deleted: true });
+    } catch (err) {
+      console.error('[SavedPlanDeleteError]', err.message);
+      sendJson(res, 500, { error: 'Could not remove saved plan' });
     }
     return;
   }
@@ -1271,7 +1426,8 @@ const server = http.createServer(async (req, res) => {
       await userDoc.save();
       sendJson(res, 200, { ok: true, savedToDb: true, ticket });
     } catch (err) {
-      sendJson(res, 500, { error: 'Could not save support ticket', detail: err.message });
+      console.error('[TicketSaveError]', err.message);
+      sendJson(res, 500, { error: 'Could not save support ticket' });
     }
     return;
   }
@@ -1296,7 +1452,8 @@ const server = http.createServer(async (req, res) => {
       });
       res.end(JSON.stringify(payload, null, 2));
     } catch (err) {
-      sendJson(res, 500, { error: 'Data export failed', detail: err.message });
+      console.error('[ExportError]', err.message);
+      sendJson(res, 500, { error: 'Data export failed' });
     }
     return;
   }
@@ -1306,7 +1463,7 @@ const server = http.createServer(async (req, res) => {
       res,
       200,
       { ok: true, loggedOut: true },
-      { 'Set-Cookie': privacy.buildClearSessionCookieHeader() }
+      { 'Set-Cookie': privacy.buildClearSessionCookieHeader(secureReq) }
     );
     return;
   }
@@ -1321,18 +1478,21 @@ const server = http.createServer(async (req, res) => {
         res,
         200,
         { ok: true, deleted: true },
-        { 'Set-Cookie': privacy.buildClearSessionCookieHeader() }
+        { 'Set-Cookie': privacy.buildClearSessionCookieHeader(secureReq) }
       );
     } catch (err) {
-      sendJson(res, 500, { error: 'Could not erase account', detail: err.message });
+      console.error('[AccountDeleteError]', err.message);
+      sendJson(res, 500, { error: 'Could not erase account' });
     }
     return;
   }
 
   if (requestPath === '/api/payments/config' && req.method === 'GET') {
     const rzp = getRazorpayConfig();
+    const sandboxAllowed = isSandboxPaymentAllowed();
     sendJson(res, 200, {
-      activeGateway: rzp.enabled ? 'razorpay' : 'sandbox',
+      activeGateway: rzp.enabled ? 'razorpay' : sandboxAllowed ? 'sandbox' : 'unconfigured',
+      sandboxAllowed,
       razorpayKeyId: rzp.enabled ? rzp.keyId : '',
       currency: 'INR',
       plans: Object.values(PAYMENT_PLANS),
@@ -1341,10 +1501,21 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (requestPath === '/api/payments/create-order' && req.method === 'POST') {
+    if (!checkRateLimit('payment', req, 20, 10 * 60 * 1000)) {
+      sendJson(res, 429, { error: 'Too many payment requests. Please wait briefly and retry.' });
+      return;
+    }
     try {
       const session = privacy.verifySessionCookie(req);
       if (!session) {
         sendJson(res, 401, { error: 'Please sign in first to upgrade your account.' });
+        return;
+      }
+      if (session.mode !== 'db') {
+        sendJson(res, 403, {
+          error: 'Private Guest sessions cannot hold persistent Pro upgrades. Please Sign Up or Log In to an encrypted account to upgrade.',
+          requiresAccount: true,
+        });
         return;
       }
       const body = await readJsonBody(req);
@@ -1424,6 +1595,11 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
+      if (!rzp.enabled && !isSandboxPaymentAllowed()) {
+        sendJson(res, 503, { error: 'Razorpay credentials are required in production (sandbox checkout disabled).' });
+        return;
+      }
+
       const orderId = `order_tp_${crypto.randomBytes(7).toString('hex')}`;
       const expiresAtMs = Date.now() + 15 * 60 * 1000;
       const orderToken = privacy.signPaymentOrderToken({
@@ -1452,16 +1628,25 @@ const server = http.createServer(async (req, res) => {
         plan,
       });
     } catch (err) {
-      sendJson(res, 500, { error: 'Could not initialize payment order', detail: err.message });
+      console.error('[PaymentCreateError]', err.message);
+      sendJson(res, 500, { error: 'Could not initialize payment order' });
     }
     return;
   }
 
   if (requestPath === '/api/payments/verify' && req.method === 'POST') {
+    if (!checkRateLimit('payment', req, 20, 10 * 60 * 1000)) {
+      sendJson(res, 429, { error: 'Too many payment verification attempts. Please wait briefly.' });
+      return;
+    }
     try {
       const session = privacy.verifySessionCookie(req);
       if (!session) {
         sendJson(res, 401, { error: 'Not authenticated' });
+        return;
+      }
+      if (session.mode !== 'db') {
+        sendJson(res, 403, { error: 'Private Guest sessions require a persistent account to activate Pro.' });
         return;
       }
       const body = await readJsonBody(req);
@@ -1598,13 +1783,16 @@ const server = http.createServer(async (req, res) => {
           },
         ],
       };
-      const token = privacy.signSessionToken({
-        mode: 'ephemeral',
-        displayName: session.displayName,
-        homeCity: session.homeCity,
-        theme: session.theme,
-        subscription: subObj,
-      });
+      const token = privacy.signSessionToken(
+        {
+          mode: 'ephemeral',
+          displayName: session.displayName,
+          homeCity: session.homeCity,
+          theme: session.theme,
+          subscription: subObj,
+        },
+        60 * 60 * 12
+      );
       sendJson(
         res,
         200,
@@ -1615,15 +1803,20 @@ const server = http.createServer(async (req, res) => {
           receipt,
           user: buildEphemeralUserObj(session.displayName, session.homeCity, session.theme, subObj),
         },
-        { 'Set-Cookie': privacy.buildSessionCookieHeader(token) }
+        { 'Set-Cookie': privacy.buildSessionCookieHeader(token, null, secureReq) }
       );
     } catch (err) {
-      sendJson(res, 500, { error: 'Payment verification error', detail: err.message });
+      console.error('[PaymentVerifyError]', err.message);
+      sendJson(res, 500, { error: 'Payment verification error' });
     }
     return;
   }
 
   if (requestPath === '/api/route-geo' && req.method === 'GET') {
+    if (!checkRateLimit('geo', req, 60, 60 * 1000)) {
+      sendJson(res, 429, { error: 'Too many route lookups. Please slow down.' });
+      return;
+    }
     try {
       const fullUrl = new URL(req.url, `http://${HOST}:${PORT}`);
       const fromLat = Number(fullUrl.searchParams.get('fromLat'));
@@ -1643,6 +1836,10 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (requestPath === '/api/weather' && req.method === 'GET') {
+    if (!checkRateLimit('geo', req, 60, 60 * 1000)) {
+      sendJson(res, 429, { error: 'Too many weather requests. Please slow down.' });
+      return;
+    }
     try {
       const fullUrl = new URL(req.url, `http://${HOST}:${PORT}`);
       const cityParam = (fullUrl.searchParams.get('city') || '').trim();
@@ -1651,6 +1848,10 @@ const server = http.createServer(async (req, res) => {
       let resolvedName = cityParam;
       if ((Number.isNaN(lat) || Number.isNaN(lon)) && cityParam) {
         const c = await geocodeCityOnline(cityParam);
+        if (!c) {
+          sendJson(res, 404, { error: `Could not locate "${cityParam}" for weather lookup.` });
+          return;
+        }
         lat = c.lat;
         lon = c.lon;
         resolvedName = c.name;
@@ -1668,18 +1869,33 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (requestPath === '/api/resolve-city' && req.method === 'POST') {
+    if (!checkRateLimit('geo', req, 60, 60 * 1000)) {
+      sendJson(res, 429, { error: 'Too many city lookups. Please slow down.' });
+      return;
+    }
+    let body;
     try {
-      const body = await readJsonBody(req);
+      body = await readJsonBody(req);
+    } catch {
+      sendJson(res, 400, { error: 'Invalid JSON request' });
+      return;
+    }
+    try {
       const cityName = String(body.cityName || '').trim();
       if (!cityName) {
         sendJson(res, 400, { error: 'cityName is required' });
         return;
       }
       const baseCity = await geocodeCityOnline(cityName);
+      if (!baseCity) {
+        sendJson(res, 404, { error: `Could not locate "${cityName}" — choose a suggestion or check spelling.` });
+        return;
+      }
       const city = await enrichCityGeoOnly(baseCity);
       sendJson(res, 200, { city });
-    } catch {
-      sendJson(res, 400, { error: 'Invalid JSON request' });
+    } catch (err) {
+      console.error('[ResolveCityError]', err.message);
+      sendJson(res, 500, { error: 'City lookup failed' });
     }
     return;
   }
@@ -1713,6 +1929,13 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     const rangeHeader = req.headers.range;
+    const isMediaAsset = ['.mp4', '.webm', '.png', '.jpg', '.jpeg', '.webp', '.ico', '.woff2'].includes(ext);
+    const cacheHeader = ext === '.html'
+      ? 'no-store'
+      : isMediaAsset
+        ? 'public, max-age=86400'
+        : 'public, max-age=0, must-revalidate';
+    const etag = `W/"${stats.size.toString(16)}-${Math.floor(stats.mtimeMs).toString(16)}"`;
 
     if (rangeHeader && (ext === '.mp4' || ext === '.webm')) {
       const match = String(rangeHeader).match(/bytes=(\d*)-(\d*)/);
@@ -1725,7 +1948,7 @@ const server = http.createServer(async (req, res) => {
             'Accept-Ranges': 'bytes',
             'Content-Length': end - start + 1,
             'Content-Type': contentType,
-            'Cache-Control': 'no-cache',
+            'Cache-Control': cacheHeader,
           });
           fs.createReadStream(filePath, { start, end }).pipe(res);
           return;
@@ -1733,11 +1956,54 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (req.headers['if-none-match'] === etag && ext !== '.html') {
+      res.writeHead(304, { ETag: etag, 'Cache-Control': cacheHeader });
+      res.end();
+      return;
+    }
+
+    const canGzip =
+      ['.html', '.css', '.js', '.mjs', '.json', '.svg'].includes(ext) &&
+      /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+
+    if (canGzip) {
+      fs.readFile(filePath, (readErr, rawBuf) => {
+        if (readErr) {
+          sendJson(res, 500, { error: 'Failed to read file' });
+          return;
+        }
+        zlib.gzip(rawBuf, (gzErr, gzBuf) => {
+          if (gzErr) {
+            res.writeHead(200, {
+              'Content-Type': contentType,
+              'Content-Length': rawBuf.length,
+              'Accept-Ranges': 'bytes',
+              'Cache-Control': cacheHeader,
+              ETag: etag,
+            });
+            res.end(rawBuf);
+            return;
+          }
+          res.writeHead(200, {
+            'Content-Type': contentType,
+            'Content-Encoding': 'gzip',
+            'Content-Length': gzBuf.length,
+            Vary: 'Accept-Encoding',
+            'Cache-Control': cacheHeader,
+            ETag: etag,
+          });
+          res.end(gzBuf);
+        });
+      });
+      return;
+    }
+
     res.writeHead(200, {
       'Content-Type': contentType,
       'Content-Length': stats.size,
       'Accept-Ranges': 'bytes',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': cacheHeader,
+      ETag: etag,
     });
 
     const stream = fs.createReadStream(filePath);

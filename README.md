@@ -1,112 +1,81 @@
-# TripPlanner 3D — Agentic Trip Planner
+# TripPlanner 3D — Multi-Agent AI Trip Planning Platform
 
-An interactive, **3D WebGL-powered Multi-Agent Trip Planner** built for **The Open Agentic Web Challenge** by Cognizant AI Labs. **TripPlanner 3D** combines a Three.js interactive 3D Earth globe, procedural 3D destination landmarks, live weather telemetry, multi-modal transport & budget estimation, and a Groq-powered AI trip planning engine—designed to integrate seamlessly with an independent partner **Hotel Agent** website under the **Open Agentic Web (WWAW)** specification.
-
----
-
-## Live Demo
-
-* **Trip Planner Agent (`trip-planner/`):** `Work in progress — runs locally via node server.js`
-* **Partner Hotel Agent (`hotel-agent/`):** `Work in progress — under active development`
+Interactive **3D Trip Planning Platform** featuring a zoomable Three.js Earth globe, 1–30 day procedural 3D destination scene viewer, 7-category Budget Manager, browser-side Bring-Your-Own-Key (BYOK) multi-AI engine, live Open-Meteo weather forecasts, and a privacy-first MongoDB vault.
 
 ---
 
-## Key Features (Implemented)
+## Key Features
 
-* **Interactive 3D Globe & Space Engine (`scenes-3d.js`):** Built with **Three.js (`0.187.0`)** and `OrbitControls`, featuring an ambient starfield, interactive 3D Earth globe with clickable city pins (`From` / `To` modes), geodesic flight arcs, and an animated 3D airplane.
-* **15 Procedural 3D Destination Landmarks:** Explore destinations in an interactive 3D terrain & landmark modal (`temple`, `eiffel`, `london`, `skyline`, `palace`, `coastal`, `alpine`, `waterfall`, `desert`, `jungle`, `monument`, `lake`, `hilltown`, `riverfront`, `plain`).
-* **AI Multi-Agent Trip Planning (`POST /api/ai-plan`):** Uses the **Groq Chat Completions API** (`openai/gpt-oss-120b` default via `AI_MODEL`) to parse natural-language prompts (e.g., *"Indore to Ujjain"*), generate day-by-day itineraries, compare Train/Flight/Bus options in INR (`₹`), recommend hotels and must-visit places, and update the 3D globe automatically.
-* **Resilient Fallback Engine:** Built-in deterministic route, transport, hotel, and itinerary generator when `GROQ_API_KEY` is missing or rate-limited.
-* **Live Weather Forecasts (`GET /api/weather`):** Real-time weather, elevation, 5-day forecast, and travel tips via the **Open-Meteo API** with in-memory caching.
-* **Global City Geocoding (`POST /api/resolve-city`):** Built-in city catalog backed by online **OpenStreetMap Nominatim** geocoding and AI landmark classification.
-* **Full Multi-View Dashboard (`index.html`, `app.js`, `style.css`):** Includes **Home**, **My Trips** (with a 3D Multi-Agent Orbital Core), **Saved**, **Settings & Agents**, **Help & Support**, a draggable **Floating AI Chat**, an **Itinerary & Pricing Inspector Drawer**, budget optimizer, and downloadable itinerary export.
-* **Zero-Dependency Node.js Server (`server.js`):** Runs using built-in `node:http`, `node:fs`, `node:path`, and native `fetch`, automatically loading environment variables from `.env`.
+1. **Interactive 3D Globe & 1–30 Day Scene Viewer (`trip-planner/scenes-3d.js`):**
+   - Google-Earth-style zoomable globe (`Full Earth` down to `State View`) with ambient global flight arcs, Origin/Destination pin picking, and Day/Cosmic 3D theme modes.
+   - Procedural 3D destination landmarks & terrain presets (Eiffel Tower, London Skyline, Dubai Skyline, Ujjain Temples, Manali Alpine Glaciers, Tropical Coastlines, Waterfalls, Lakes, Wildlife Safaris, Deserts, Palaces, and Riverfronts) paired with an interactive 1–30 day waypoint inspector and dynamic transport animations (Train, Flight, Bus, Hybrid Multi-Leg).
 
----
+2. **Browser-Side BYOK Multi-AI Engine (`trip-planner/ai-client.js`):**
+   - AI requests run **directly from the user's browser** to their chosen provider (Groq, Google Gemini, OpenAI, OpenRouter, Anthropic, DeepSeek, Mistral, xAI Grok, Cerebras, Together, Fireworks, Hugging Face, NVIDIA NIM, or custom OpenAI-compatible URL).
+   - Server-side AI calls are disabled (`POST /api/ai-plan` returns `410 Gone`).
 
-## Architecture & How It Works
+3. **Privacy-First Auth & Zero-DB Mode (`server.js`, `lib/privacy.js`, `models/TripUser.js`):**
+   - **Encrypted MongoDB Account (`tripusers` collection):** Mobile numbers, emails, and optional AI keys are encrypted at rest with **AES-256-GCM**; passwords use salted **`scrypt`** hashes; duplicate detection uses keyed HMAC-SHA256 blind indexes.
+   - **1-Click Private Guest Mode (Zero-DB):** Browse immediately with zero MongoDB writes, session-only HTTP-only cookies, and strict browser `sessionStorage` isolation (no cross-session leakage into `localStorage`).
+   - **User Privacy Controls:** Full JSON export (`/api/user/export`) and 1-click permanent MongoDB account erasure (`DELETE /api/user/account`).
 
-1. **Frontend (`trip-planner/`):** Renders the Tailwind CSS + Three.js 3D workspace, collects origin/destination, trip duration, travelers, and budget—either from quick route pills, 3D globe pin selection, or the floating AI chat assistant.
-2. **Backend API (`server.js`):** Exposes `/api/health`, `/api/weather`, `/api/resolve-city`, and `/api/ai-plan` with CORS enabled. Fetches live weather from Open-Meteo, geocodes locations via Nominatim, and orchestrates Groq AI responses into structured trip JSON.
-3. **Cross-Site Hotel Agent (`hotel-agent/` — Integration in Progress):** Independent companion hotel website exposing room availability and demo booking actions (`agent-manifest.json` + `site-actions.js`) so the Trip Planner can discover and collaborate with it over the Open Agentic Web.
+4. **7-Category Budget Manager, Saved Plans & Lifecycle Tracking:**
+   - Instant tier comparison (`Budget`, `Balanced`, `Luxury` approx. previews), interactive 7-category spend allocation (`Budget` tab & Drawer), DB-synced **Saved Plans** drafts, manual/auto trip lifecycle tracking (`Upcoming`, `Ongoing`, `Completed`, `Cancelled`), and persistent support tickets.
 
----
-
-## Backend API Endpoints (`server.js`)
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/health` | Returns server status, `aiConfigured` flag, active `aiModel`, and agent status. |
-| `GET` | `/api/weather?city=...` or `?lat=...&lon=...` | Fetches cached/live current conditions and 5-day forecast from Open-Meteo. |
-| `POST` | `/api/resolve-city` | Geocodes a city name via Nominatim and enriches `landmarkType` & `terrainPreset`. |
-| `POST` | `/api/ai-plan` | Runs Groq AI trip planning (or deterministic fallback) and returns structured route, transport, hotels, places, and itinerary data. |
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| **Frontend UI** | HTML5, CSS3, Vanilla JavaScript, Tailwind CSS (CDN), Font Awesome 6 |
-| **3D Graphics** | Three.js `0.187.0` (`OrbitControls`, procedural WebGL globe, 3D terrain & landmarks) |
-| **Backend Server** | Node.js (`node:http`, `node:fs`, `node:path`, zero external npm dependencies) |
-| **AI Inference** | Groq API (`https://api.groq.com/openai/v1/chat/completions`, configurable via `.env`) |
-| **Weather & Geocoding** | Open-Meteo API, OpenStreetMap Nominatim |
-| **Agent Protocol** | Open Agentic Web Spec (`agent-manifest.json`, `site-actions.js`, CORS-enabled) |
+5. **Dual-Mode Subscription Checkout (`/api/payments/*`):**
+   - Supports **Razorpay Checkout** (`RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` with HMAC signature verification) or a verified local sandbox flow (`Monthly ₹99` / `Yearly ₹999`), automatically locking sandbox mode in production unless `ALLOW_SANDBOX_PAYMENTS=true`.
 
 ---
 
 ## Project Structure
 
 ```text
-.
-├── server.js                  # Node.js backend, Groq AI planner, Open-Meteo & Nominatim APIs
-├── .env                       # Local environment config (ignored by git)
-├── .gitignore                 # Excludes .env from version control
-│
-├── trip-planner/              # Primary 3D Agentic Trip Planner website
-│   ├── index.html             # Multi-page dashboard UI, 3D canvas & floating AI chat
-│   ├── style.css              # Custom styling & glassmorphism theme
-│   ├── app.js                 # UI state, API integration, itinerary & budget calculator
-│   ├── scenes-3d.js           # Three.js 3D globe, agent orbital core & 15 3D landmarks
-│   ├── site-actions.js        # Exposed Open Agentic Web tools (placeholder - in progress)
-│   └── agent-manifest.json    # Public agent manifest (placeholder - in progress)
-│
-├── hotel-agent/               # Companion Agentic Hotel Booking website (in progress)
-│   ├── index.html             # Hotel listings & availability UI
-│   ├── app.js                 # Room lookup & demo booking logic
-│   ├── site-actions.js        # Exposed hotel tools (check_rooms, book_room)
-│   └── agent-manifest.json    # Public manifest for cross-site discovery
-│
-└── README.md
+Trip-Planner/
+├── server.js                # Node HTTP API, MongoDB integration, gzip + ETag static server
+├── lib/privacy.js           # AES-256-GCM field cipher, HMAC blind hash, scrypt & session cookies
+├── models/TripUser.js       # Mongoose schema for tripusers collection
+├── package.json             # Project manifest & scripts (node >= 18, mongoose ^8.24.15)
+├── LICENSE                  # MIT License
+├── .env                     # Local environment config (excluded from Git)
+├── trip-planner/            # Primary frontend web application
+│   ├── index.html           # Multi-view SPA shell, auth gate, modals & floating AI chat
+│   ├── style.css            # Glassmorphism & Cosmic 3D styling
+│   ├── app.js               # State, planning engine, Budget Manager, auth & Saved Plans UI
+│   ├── ai-client.js         # Browser-side multi-provider AI client & Web Crypto ephemeral vault
+│   ├── scenes-3d.js         # Three.js Earth globe, 3D landmark scenes & waypoint controls
+│   └── assets/              # Welcome video & media assets
+└── hotel-agent/             # Companion partner hotel agent module (under team development)
 ```
 
 ---
 
-## Running Locally
+## Local Setup & Run
 
-1. **Clone the repository:**
+1. **Prerequisites:** Node.js `>= 18.0.0` and MongoDB running locally on `127.0.0.1:27017` (optional — Private Guest mode still works if MongoDB is offline).
+
+2. **Install dependencies:**
    ```bash
-   git clone https://github.com/dhanoliyabhaskar-lgtm/Trip-Planner
-   cd Trip-Planner
+   npm install
    ```
 
-2. **Configure environment variables (`.env` in root):**
+3. **Configure `.env` (optional for local development):**
    ```env
    PORT=3000
    HOST=127.0.0.1
-   GROQ_API_KEY=your_groq_api_key_here
-   AI_MODEL=openai/gpt-oss-120b
+   MONGO_URI=mongodb://127.0.0.1:27017/tripplanner
+   DATA_ENCRYPTION_KEY=<64-hex-chars>
+   SESSION_SECRET=<64-hex-chars>
+   # Optional live payments:
+   # RAZORPAY_KEY_ID=rzp_test_...
+   # RAZORPAY_KEY_SECRET=...
    ```
-   *(If `GROQ_API_KEY` is omitted, the server still runs using the built-in fallback trip planning engine.)*
+   *(If `DATA_ENCRYPTION_KEY` / `SESSION_SECRET` are omitted locally, ephemeral 256-bit keys are generated for the process lifetime; set fixed secrets in `.env` for persistent encryption across restarts.)*
 
-3. **Start the Trip Planner server:**
+4. **Start the server:**
    ```bash
-   node server.js
+   npm start
    ```
-
-4. **Open in your browser:**
-   * Visit `http://localhost:3000` (health check available at `http://localhost:3000/api/health`).
+   Visit `http://localhost:3000` (health check at `http://localhost:3000/api/health`).
 
 ---
 
@@ -114,27 +83,14 @@ An interactive, **3D WebGL-powered Multi-Agent Trip Planner** built for **The Op
 
 | Member | Role | Responsibilities |
 |---|---|---|
-| **Bhaskar** | Trip Planner Backend Lead | Architected and built `server.js`, Groq AI multi-agent trip planning API, Open-Meteo live weather & Nominatim geocoding integration, fallback planning engine, and `.env` configuration. |
-| **Ajeet** | Trip Planner Frontend Lead | Built the `trip-planner/` experience including the interactive Three.js 3D globe, 15 procedural 3D landmark terrains (`scenes-3d.js`), multi-page Tailwind UI, budget optimizer, and floating AI chat interface. |
-| **Swastik** | Hotel Agent Backend Lead | Developing the `hotel-agent/` backend logic, room inventory state, availability lookup, and demo reservation handlers (`check_rooms`, `book_room`). |
+| **Bhaskar** | Trip Planner Backend Lead | Architected `server.js`, privacy cryptography (`lib/privacy.js`), MongoDB `TripUser` persistence, Open-Meteo weather & Nominatim geocoding, and dual-mode payment verification. |
+| **Ajeet** | Trip Planner Frontend Lead | Built the `trip-planner/` experience including the interactive Three.js 3D Earth globe, procedural 3D destination scenes (`scenes-3d.js`), unified planner dashboard, Budget Manager, and floating AI chat UI. |
+| **Swastik** | Hotel Agent Backend Lead | Developing the `hotel-agent/` backend logic, room inventory state, availability lookup, and demo reservation handlers. |
 | **Krishna** | Hotel Agent Frontend Lead | Designing and building the companion `hotel-agent/` web UI for hotel listings, room availability cards, and demo booking confirmations. |
-| **Akhilesh** | Cross-Site Integration & Merge Lead | Bridging and merging the **Trip Planner** and **Partner Hotel Agent** websites into a unified cross-origin **Open Agentic Web** flow (`agent-manifest.json`, `site-actions.js`, CORS, and end-to-end A2A testing). |
-
----
-
-## Development Roadmap
-
-- [x] Project concept & Open Agentic Web architecture design
-- [x] Zero-dependency Node.js backend (`server.js`) with Groq AI & fallback engine
-- [x] Interactive Three.js 3D globe, orbital core & 15 procedural 3D destination landmarks
-- [x] Open-Meteo live weather & Nominatim geocoding integration
-- [x] Multi-page Trip Planner dashboard, floating AI chat & budget optimizer
-- [ ] Companion Hotel Agent website (`hotel-agent/`) frontend & backend completion
-- [ ] Cross-site agent-to-agent integration & merge (`agent-manifest.json` + `site-actions.js` + CORS)
-- [ ] Production deployment on Render
+| **Akhilesh** | Cross-Site Integration & Merge Lead | Bridging and merging the **Trip Planner** and **Partner Hotel Agent** websites into a unified cross-origin flow. |
 
 ---
 
 ## License
 
-This project is open source under the [Apache-2.0 License](LICENSE).
+This project is open source under the [MIT License](LICENSE).

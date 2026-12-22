@@ -803,10 +803,10 @@ function createHeroGlobe() {
 
   // Start looking cleanly at India with full round Earth visible
   const R = 2.05;
-  const DEFAULT_FULL_DIST = 6.2;
-  const ROUTE_VIEW_DIST = 4.65;
   const MIN_STATE_DIST = 3.15; // Strict state-level zoom cap (prevents single-city street zoom)
   const MAX_EARTH_DIST = 8.6;  // Full globe visible in space
+  const DEFAULT_FULL_DIST = MAX_EARTH_DIST; // Start 100% zoomed out by default
+  const ROUTE_VIEW_DIST = 4.65;
 
   const indiaDir = latLonToVector3(23.5, 80.5, 1).normalize();
   camera.position.copy(indiaDir.clone().multiplyScalar(DEFAULT_FULL_DIST));
@@ -1011,16 +1011,17 @@ function createHeroGlobe() {
       ch.material?.dispose();
     }
     const orig = activeOriginKey ? DESTINATIONS[activeOriginKey] : null;
-    if (!orig) return;
+    if (!orig || (activeOriginKey && activeRouteKey)) return;
     const origVec = latLonToVector3(orig.lat, orig.lon, R);
 
-    Object.entries(DESTINATIONS).forEach(([key, d]) => {
-      if (key === activeOriginKey) return;
+    const previewHubs = ['manali', 'goa', 'dubai', 'london'].filter((k) => k !== activeOriginKey && DESTINATIONS[k]);
+    previewHubs.forEach((key) => {
+      const d = DESTINATIONS[key];
       const pos = latLonToVector3(d.lat, d.lon, R + 0.018);
       const curve = buildRouteCurve(origVec, pos, 0.16);
       const tube = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 28, 0.0045, 6, false),
-        new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.24 })
+        new THREE.TubeGeometry(curve, 28, 0.004, 6, false),
+        new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.14 })
       );
       ambientArcsGroup.add(tube);
     });
@@ -1275,7 +1276,7 @@ function createHeroGlobe() {
 
   function setFullEarthView() {
     userInteracted = false;
-    targetCamPos = camera.position.clone().normalize().multiplyScalar(6.5);
+    targetCamPos = camera.position.clone().normalize().multiplyScalar(MAX_EARTH_DIST);
   }
 
   setRoute(null, null, true);
@@ -1382,9 +1383,23 @@ function createHeroGlobe() {
 
     const showDetailLabels = camDist <= 4.35;
     const showGlobalLabels = camDist >= 5.0;
+    const hasRouteSelected = Boolean(activeOriginKey && activeRouteKey);
+    const isFullEarthIdle = !hasRouteSelected && camDist >= 4.9;
+    const FEATURED_GLOBAL_LABELS = new Set(['manali', 'dubai', 'london', 'tokyo', 'newyork']);
 
     const visibleExpandedPins = [];
     pinItems.forEach((item) => {
+      const isRoutePin = item.key === activeRouteKey || item.key === activeOriginKey;
+      const tier = item.data.tier || 'detail';
+      const showPinOnIdle = FEATURED_GLOBAL_LABELS.has(item.key) || tier === 'global' || item.key === 'delhi' || item.key === 'goa';
+      if (isFullEarthIdle && !isRoutePin && !showPinOnIdle) {
+        item.mesh.visible = false;
+        item.el.style.opacity = '0';
+        item.el.style.pointerEvents = 'none';
+        return;
+      }
+      item.mesh.visible = true;
+
       item.mesh.getWorldPosition(tempV);
       normalVec.copy(tempV).normalize();
       const dot = normalVec.dot(camDir);
@@ -1402,17 +1417,17 @@ function createHeroGlobe() {
         return;
       }
 
-      const tier = item.data.tier || 'detail';
-      const expandByZoom =
-        item.key === activeRouteKey ||
-        item.key === activeOriginKey ||
-        (showDetailLabels && (tier === 'core' || tier === 'detail')) ||
-        (showGlobalLabels && (tier === 'global' || item.key === 'delhi' || item.key === 'mumbai'));
+      const expandByZoom = hasRouteSelected
+        ? isRoutePin
+        : isRoutePin ||
+          (showDetailLabels && tier === 'core') ||
+          (showGlobalLabels && FEATURED_GLOBAL_LABELS.has(item.key));
       item.el.classList.toggle('globe-pin-expanded', expandByZoom);
 
       const x = (tempV.x * 0.5 + 0.5) * width;
       const y = (tempV.y * -0.5 + 0.5) * height;
-      item.el.style.opacity = String(Math.min(1, (dot - 0.18) * 3));
+      const baseAlpha = Math.min(1, (dot - 0.18) * 3);
+      item.el.style.opacity = String(hasRouteSelected && !isRoutePin ? baseAlpha * 0.28 : baseAlpha);
       item.el.style.pointerEvents = 'auto';
       item.el.style.transform = `translate(-50%, -120%) translate(${x}px, ${y}px)`;
       if (expandByZoom) {
@@ -1461,130 +1476,6 @@ function createHeroGlobe() {
     getActiveRoute: () => activeRouteKey,
     getActiveOrigin: () => activeOriginKey,
   };
-}
-
-/* ==========================================================================
-   3. MY TRIPS — 3D MULTI-AGENT ORBITAL CORE
-   ========================================================================== */
-function createAgentsOrbit() {
-  const canvas = document.getElementById('agents3dCanvas');
-  if (!canvas) return null;
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
-  camera.position.set(0, 1.3, 4.4);
-  camera.lookAt(0, 0, 0);
-
-  const controls = new OrbitControls(camera, canvas);
-  controls.enableZoom = false;
-  controls.enablePan = false;
-  controls.enableDamping = true;
-  controls.autoRotate = !isReducedMotion();
-  controls.autoRotateSpeed = 1.1;
-
-  scene.add(new THREE.AmbientLight(0xe0e7ff, 1.4));
-  const pLight = new THREE.PointLight(0x38bdf8, 6, 20);
-  pLight.position.set(2, 3, 3);
-  scene.add(pLight);
-
-  // Central AI Core
-  const coreMesh = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.68, 1),
-    new THREE.MeshStandardMaterial({
-      color: 0x4f46e5,
-      emissive: 0x3b82f6,
-      emissiveIntensity: 0.55,
-      metalness: 0.6,
-      roughness: 0.2,
-    })
-  );
-  scene.add(coreMesh);
-
-  const cageMesh = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.92, 1),
-    new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.35,
-    })
-  );
-  scene.add(cageMesh);
-
-  // Orbital Rings + 4 Agent Nodes
-  const agentSpecs = [
-    { name: 'Transport', color: 0x3b82f6, radius: 1.55, tiltX: 0.45, tiltZ: 0.2, speed: 0.85, offset: 0 },
-    { name: 'Hotel', color: 0x6366f1, radius: 1.55, tiltX: -0.45, tiltZ: 0.35, speed: 0.72, offset: Math.PI * 0.5 },
-    { name: 'Tourism', color: 0xec4899, radius: 1.75, tiltX: 0.22, tiltZ: -0.5, speed: 0.65, offset: Math.PI },
-    { name: 'Budget', color: 0x10b981, radius: 1.75, tiltX: -0.25, tiltZ: -0.35, speed: 0.95, offset: Math.PI * 1.5 },
-  ];
-
-  const agentNodes = agentSpecs.map((spec) => {
-    const pivot = new THREE.Group();
-    pivot.rotation.x = spec.tiltX;
-    pivot.rotation.z = spec.tiltZ;
-    scene.add(pivot);
-
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(spec.radius, 0.012, 8, 64),
-      new THREE.MeshBasicMaterial({ color: spec.color, transparent: true, opacity: 0.35 })
-    );
-    ring.rotation.x = Math.PI / 2;
-    pivot.add(ring);
-
-    const orb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.17, 20, 20),
-      new THREE.MeshStandardMaterial({
-        color: spec.color,
-        emissive: spec.color,
-        emissiveIntensity: 0.7,
-        roughness: 0.2,
-      })
-    );
-    pivot.add(orb);
-
-    return { spec, orb };
-  });
-
-  function resizeIfNeeded() {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (w === 0 || h === 0) return false;
-    if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-    return true;
-  }
-
-  const reduced = isReducedMotion();
-  function render(time) {
-    const pageTrips = document.getElementById('page-trips');
-    if (!pageTrips || !pageTrips.classList.contains('active')) return;
-    if (!resizeIfNeeded()) return;
-
-    const t = time * 0.001;
-    if (!reduced) {
-      coreMesh.rotation.y = t * 0.45;
-      coreMesh.rotation.x = Math.sin(t * 0.5) * 0.2;
-      cageMesh.rotation.y = -t * 0.3;
-    }
-
-    agentNodes.forEach(({ spec, orb }) => {
-      const angle = (reduced ? 0 : t * spec.speed) + spec.offset;
-      orb.position.set(Math.cos(angle) * spec.radius, 0, Math.sin(angle) * spec.radius);
-    });
-
-    controls.update();
-    renderer.render(scene, camera);
-  }
-
-  renderer.setAnimationLoop(render);
-  return { controls };
 }
 
 /* ==========================================================================
@@ -3394,10 +3285,15 @@ function createTerrainExplorer() {
       terrainGroup.add(crystal);
       beacons.push(crystal);
 
+      const isCompactMode = activeTripData.days.length > 5;
       const pinEl = document.createElement('button');
       pinEl.type = 'button';
-      pinEl.className = 'terrain-pin';
-      pinEl.innerHTML = `<span class="terrain-pin-num">${idx + 1}</span><span>${d.day}: ${d.title}</span>`;
+      pinEl.dataset.dayIdx = String(idx);
+      pinEl.className = isCompactMode ? 'terrain-pin terrain-pin-compact' : 'terrain-pin';
+      pinEl.title = `${d.day}: ${d.fullTitle || d.title}`;
+      pinEl.innerHTML = isCompactMode
+        ? `<span class="terrain-pin-num">D${idx + 1}</span>`
+        : `<span class="terrain-pin-num">${idx + 1}</span><span>${d.day}: ${d.title}</span>`;
       pinEl.addEventListener('click', () => focusDay(idx));
       pinOverlay.appendChild(pinEl);
       pinItems.push({ crystal, el: pinEl, idx });
@@ -3661,458 +3557,13 @@ function createTerrainExplorer() {
 }
 
 /* ==========================================================================
-   5. WELCOME PAGE — 5-SECOND 3D TRAVEL FLYTHROUGH (MOUNTAINS, ICE, RIVER, HOTEL)
-   ========================================================================== */
-function createWelcomeIntro3D() {
-  const canvas = document.getElementById('welcome3dCanvas');
-  if (!canvas) return null;
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x09142e);
-  scene.fog = new THREE.FogExp2(0x0b1838, 0.022);
-
-  const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.1, 180);
-
-  // Alpine Dusk / Sunrise Lighting
-  scene.add(new THREE.HemisphereLight(0xbae6fd, 0x0f172a, 1.05));
-  const sunLight = new THREE.DirectionalLight(0xffe7c2, 1.75);
-  sunLight.position.set(16, 20, 12);
-  scene.add(sunLight);
-
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.95);
-  rimLight.position.set(-18, 10, -14);
-  scene.add(rimLight);
-
-  function riverCenterX(z) {
-    return Math.sin(z * 0.22) * 2.1;
-  }
-
-  function sampleValleyHeight(x, z) {
-    const rx = riverCenterX(z);
-    const distFromRiver = Math.abs(x - rx);
-
-    // Flat scenic hotel terrace near (-4.6, 2.2)
-    const terraceDist = Math.hypot(x + 4.6, z - 2.2);
-    if (terraceDist < 3.0) {
-      return 1.38;
-    }
-
-    // Carved wide river gorge down the center
-    if (distFromRiver < 2.65) {
-      const bankT = distFromRiver / 2.65;
-      return bankT < 0.6 ? 0.1 : 0.1 + ((bankT - 0.6) / 0.4) * 1.15;
-    }
-
-    // Rising mountain walls flanking the river valley + dramatic snow-capped back ridge
-    const flank = Math.max(0, distFromRiver - 2.65);
-    const ridge1 = Math.sin(x * 0.34 + 0.5) * Math.cos(z * 0.28) * 1.85;
-    const ridge2 = Math.abs(Math.sin(x * 0.62 - z * 0.41)) * 1.45;
-    const backPeakBoost = z < -3 ? Math.min(6.4, (-3 - z) * 0.52) : 0;
-    const frontOpenScale = z > 3.5 ? Math.max(0.24, 1 - (z - 3.5) * 0.065) : 1;
-    const height = (1.15 + Math.pow(flank * 0.25, 1.32) * 3.0 + Math.max(0, ridge1) + ridge2 + backPeakBoost) * frontOpenScale;
-    return Math.min(10.8, height);
-  }
-
-  // 1. Mountains + Ice Caps Terrain Mesh
-  const size = 40;
-  const seg = 84;
-  const terrainGeo = new THREE.PlaneGeometry(size, size, seg, seg);
-  terrainGeo.rotateX(-Math.PI / 2);
-  const pos = terrainGeo.attributes.position;
-  const colors = new Float32Array(pos.count * 3);
-
-  const cBank = new THREE.Color(0x047857);
-  const cForest = new THREE.Color(0x1e293b);
-  const cRock = new THREE.Color(0x475569);
-  const cIce = new THREE.Color(0x7dd3fc);
-  const cSnow = new THREE.Color(0xf8fafc);
-  const tmpColor = new THREE.Color();
-
-  for (let i = 0; i < pos.count; i++) {
-    const vx = pos.getX(i);
-    const vz = pos.getZ(i);
-    const y = sampleValleyHeight(vx, vz);
-    pos.setY(i, y);
-
-    if (y < 1.3) {
-      tmpColor.copy(cBank);
-    } else if (y < 2.3) {
-      tmpColor.copy(cBank).lerp(cForest, (y - 1.3) / 1.0);
-    } else if (y < 3.4) {
-      tmpColor.copy(cForest).lerp(cRock, (y - 2.3) / 1.1);
-    } else if (y < 4.7) {
-      tmpColor.copy(cRock).lerp(cIce, (y - 3.4) / 1.3);
-    } else {
-      tmpColor.copy(cIce).lerp(cSnow, Math.min(1, (y - 4.7) / 1.6));
-    }
-    colors[i * 3] = tmpColor.r;
-    colors[i * 3 + 1] = tmpColor.g;
-    colors[i * 3 + 2] = tmpColor.b;
-  }
-  terrainGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  terrainGeo.computeVertexNormals();
-
-  const terrainMesh = new THREE.Mesh(
-    terrainGeo,
-    new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.78,
-      metalness: 0.14,
-      flatShading: true,
-    })
-  );
-  scene.add(terrainMesh);
-
-  // 2. Shimmering Alpine River Plane
-  const riverMat = new THREE.MeshStandardMaterial({
-    color: 0x06b6d4,
-    emissive: 0x0284c7,
-    emissiveIntensity: 0.55,
-    roughness: 0.12,
-    metalness: 0.65,
-    transparent: true,
-    opacity: 0.86,
-  });
-  const riverMesh = new THREE.Mesh(new THREE.PlaneGeometry(39.6, 39.6, 28, 28), riverMat);
-  riverMesh.rotation.x = -Math.PI / 2;
-  riverMesh.position.y = 0.72;
-  scene.add(riverMesh);
-
-  // 3. Glacial Ice Crystals / Ice Floes along upper river & shore
-  const iceMat = new THREE.MeshStandardMaterial({
-    color: 0xe0f2fe,
-    emissive: 0x38bdf8,
-    emissiveIntensity: 0.35,
-    roughness: 0.15,
-    metalness: 0.4,
-    transparent: true,
-    opacity: 0.88,
-    flatShading: true,
-  });
-  const iceSpecs = [
-    { x: riverCenterX(-8.5) + 0.5, z: -8.5, s: 0.85 },
-    { x: riverCenterX(-6.0) - 1.1, z: -6.0, s: 0.7 },
-    { x: riverCenterX(-3.8) + 1.3, z: -3.8, s: 0.62 },
-    { x: 6.2, z: -7.2, s: 1.35 },
-    { x: -7.4, z: -9.0, s: 1.45 },
-  ];
-  iceSpecs.forEach((sp, idx) => {
-    const shard = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55 * sp.s, 0), iceMat);
-    const baseH = idx < 3 ? 0.75 : sampleValleyHeight(sp.x, sp.z) - 0.1;
-    shard.position.set(sp.x, baseH, sp.z);
-    shard.scale.set(1.25, 0.55, 0.95);
-    shard.rotation.y = idx * 0.9;
-    scene.add(shard);
-  });
-
-  // 4. Scenic Wooden Footbridge across the River
-  const bridgeZ = -1.6;
-  const bridgeX = riverCenterX(bridgeZ);
-  const bridgeGroup = new THREE.Group();
-  const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.78 });
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 1.05), woodMat);
-  bridgeGroup.add(deck);
-  for (const rz of [-0.45, 0.45]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.08, 0.08), woodMat);
-    rail.position.set(0, 0.36, rz);
-    bridgeGroup.add(rail);
-  }
-  const bridgeGlow = new THREE.Mesh(
-    new THREE.SphereGeometry(0.11, 8, 8),
-    new THREE.MeshBasicMaterial({ color: 0xfde68a })
-  );
-  bridgeGlow.position.set(-1.9, 0.52, 0.45);
-  bridgeGroup.add(bridgeGlow);
-  bridgeGroup.position.set(bridgeX, 1.12, bridgeZ);
-  scene.add(bridgeGroup);
-
-  // 5. Stylized 3D Boutique Riverside Hotel Resort
-  const hotelGroup = new THREE.Group();
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
-  const winMat = new THREE.MeshStandardMaterial({
-    color: 0xfde68a,
-    emissive: 0xf59e0b,
-    emissiveIntensity: 1.35,
-  });
-  const snowRoofMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
-
-  // Main hotel lodge + side wing
-  const mainBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.55, 1.7), wallMat);
-  mainBody.position.set(0, 0.78, 0);
-  hotelGroup.add(mainBody);
-
-  const sideWing = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.15, 1.55), wallMat);
-  sideWing.position.set(-1.9, 0.58, 0.12);
-  hotelGroup.add(sideWing);
-
-  // Pitched chalet roofs with fresh snow
-  const mainRoof = new THREE.Mesh(new THREE.ConeGeometry(2.15, 1.05, 4), trimMat);
-  mainRoof.rotation.y = Math.PI / 4;
-  mainRoof.position.set(0, 2.05, 0);
-  hotelGroup.add(mainRoof);
-
-  const mainRoofSnow = new THREE.Mesh(new THREE.ConeGeometry(2.05, 0.96, 4), snowRoofMat);
-  mainRoofSnow.rotation.y = Math.PI / 4;
-  mainRoofSnow.position.set(0, 2.13, 0);
-  hotelGroup.add(mainRoofSnow);
-
-  const wingRoof = new THREE.Mesh(new THREE.ConeGeometry(1.25, 0.75, 4), snowRoofMat);
-  wingRoof.rotation.y = Math.PI / 4;
-  wingRoof.position.set(-1.9, 1.5, 0.12);
-  hotelGroup.add(wingRoof);
-
-  // Glowing hotel windows facing the river & camera
-  for (let row = 0; row < 2; row++) {
-    for (let col = -1; col <= 1; col++) {
-      const win = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.08), winMat);
-      win.position.set(col * 0.72, 0.52 + row * 0.56, 0.87);
-      hotelGroup.add(win);
-    }
-  }
-  const wingWin = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35, 0.08), winMat);
-  wingWin.position.set(-1.9, 0.65, 0.91);
-  hotelGroup.add(wingWin);
-
-  // Rooftop TripPlanner sign beacon
-  const hotelLight = new THREE.PointLight(0xfbbf24, 3.2, 10);
-  hotelLight.position.set(0.6, 1.2, 1.6);
-  hotelGroup.add(hotelLight);
-
-  hotelGroup.position.set(-4.6, 1.38, 2.2);
-  hotelGroup.rotation.y = 0.42;
-  scene.add(hotelGroup);
-
-  // 6. Instanced Snow-Dusted Pine Trees (Keep foreground camera corridor open & trees scaled cleanly below flight path)
-  const pineCount = 86;
-  const pineGeo = new THREE.ConeGeometry(0.24, 0.95, 6);
-  pineGeo.translate(0, 0.47, 0);
-  const pineMat = new THREE.MeshStandardMaterial({
-    color: 0x059669,
-    roughness: 0.85,
-    flatShading: true,
-  });
-  const pines = new THREE.InstancedMesh(pineGeo, pineMat, pineCount);
-  const dummy = new THREE.Object3D();
-  let placed = 0;
-  function pseudo01(seed) {
-    const v = Math.sin(seed) * 43758.5453;
-    return v - Math.floor(v);
-  }
-  for (let idx = 0; idx < 900 && placed < pineCount; idx++) {
-    const px = pseudo01(idx * 12.9898 + 1.3) * 26 - 13;
-    const pz = pseudo01(idx * 78.233 + 4.7) * 18 - 12.5; // Stay north of z=5.5 so camera foreground never hits trees
-    const rx = riverCenterX(pz);
-    if (Math.abs(px - rx) < 2.9) continue;
-    if (Math.hypot(px + 4.6, pz - 2.2) < 3.4) continue;
-    const py = sampleValleyHeight(px, pz);
-    if (py >= 1.15 && py <= 3.8) {
-      dummy.position.set(px, py - 0.08, pz);
-      const s = 0.55 + ((idx * 17) % 10) * 0.04;
-      dummy.scale.set(s, s * 1.05, s);
-      dummy.rotation.y = idx * 0.7;
-      dummy.updateMatrix();
-      pines.setMatrixAt(placed++, dummy.matrix);
-    }
-  }
-  pines.count = placed;
-  scene.add(pines);
-
-  // 7. Animated 3D Airplane + Glowing Route Arc + Travel Hot-Air Balloon
-  const flightCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-10.5, 5.4, -7.5),
-    new THREE.Vector3(-3.0, 5.2, -3.0),
-    new THREE.Vector3(3.2, 4.7, 0.5),
-    new THREE.Vector3(10.0, 5.5, -2.5),
-  ]);
-  const arcTube = new THREE.Mesh(
-    new THREE.TubeGeometry(flightCurve, 44, 0.035, 8, false),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48 })
-  );
-  scene.add(arcTube);
-
-  const introPlane = create3DAirplaneMesh(0.38);
-  scene.add(introPlane);
-
-  const balloonGroup = new THREE.Group();
-  const envelope = new THREE.Mesh(
-    new THREE.SphereGeometry(0.62, 16, 14),
-    new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x9f1239, emissiveIntensity: 0.45, roughness: 0.35 })
-  );
-  envelope.scale.set(1, 1.22, 1);
-  balloonGroup.add(envelope);
-  const basket = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, 0.24), woodMat);
-  basket.position.set(0, -1.05, 0);
-  balloonGroup.add(basket);
-  balloonGroup.position.set(4.5, 4.6, -4.5);
-  scene.add(balloonGroup);
-
-  // 8. Drifting Snowflakes / Ice Sparkles
-  const snowCount = 320;
-  const snowArr = new Float32Array(snowCount * 3);
-  for (let i = 0; i < snowCount; i++) {
-    snowArr[i * 3] = (Math.random() - 0.5) * 32;
-    snowArr[i * 3 + 1] = 1.5 + Math.random() * 11;
-    snowArr[i * 3 + 2] = (Math.random() - 0.5) * 32;
-  }
-  const snowGeo = new THREE.BufferGeometry();
-  snowGeo.setAttribute('position', new THREE.BufferAttribute(snowArr, 3));
-  const snowPoints = new THREE.Points(
-    snowGeo,
-    new THREE.PointsMaterial({
-      size: 0.22,
-      map: createGlowSpriteTexture('rgba(255,255,255,0.95)', 'rgba(186,230,253,0)'),
-      transparent: true,
-      opacity: 0.85,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    })
-  );
-  scene.add(snowPoints);
-
-  // 9. 5-Second Elevated Panoramic Drone Camera Path (Clear overlook showing Snow Peaks, Ice, River, Bridge, Hotel & Plane)
-  const camPath = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(5.4, 9.6, 15.8),
-    new THREE.Vector3(2.4, 7.6, 12.8),
-    new THREE.Vector3(0.4, 6.2, 10.2),
-    new THREE.Vector3(-1.2, 5.4, 8.6),
-    new THREE.Vector3(0.6, 6.2, 11.2),
-  ]);
-  const lookPath = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.6, 2.8, -5.0),
-    new THREE.Vector3(-1.2, 2.0, -2.0),
-    new THREE.Vector3(-2.2, 1.8, -0.2),
-    new THREE.Vector3(-3.6, 1.9, 1.4),
-    new THREE.Vector3(-1.5, 2.0, -1.2),
-  ]);
-
-  const INTRO_DURATION = 5.0;
-  let isActive = false;
-  let introCompleted = false;
-  let startClockMs = 0;
-  let onCompleteCb = null;
-  const planePos = new THREE.Vector3();
-  const planeNext = new THREE.Vector3();
-  const camLookTarget = new THREE.Vector3();
-
-  function resizeIfNeeded() {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (!w || !h) return false;
-    if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-    return true;
-  }
-
-  function updateHudCaption(elapsedSec) {
-    const progBar = document.getElementById('welcomeIntroProgress');
-    const titleEl = document.getElementById('welcomeIntroCaption');
-    const subEl = document.getElementById('welcomeIntroSub');
-    const pct = Math.min(100, (elapsedSec / INTRO_DURATION) * 100);
-    if (progBar) progBar.style.width = `${pct.toFixed(1)}%`;
-
-    if (elapsedSec < 1.7) {
-      if (titleEl) titleEl.innerText = 'Snowy Peaks & Glacial Ice';
-      if (subEl) subEl.innerText = 'Flying across 3D mountain passes & flight corridors...';
-    } else if (elapsedSec < 3.4) {
-      if (titleEl) titleEl.innerText = 'Crystal Alpine Rivers & Bridges';
-      if (subEl) subEl.innerText = 'Mapping scenic valleys, bridges & live route weather...';
-    } else {
-      if (titleEl) titleEl.innerText = 'Curated Riverside Hotels';
-      if (subEl) subEl.innerText = 'Unlocking stays, fares & your encrypted travel vault...';
-    }
-  }
-
-  function finishIntro() {
-    if (introCompleted) return;
-    introCompleted = true;
-    const cb = onCompleteCb;
-    onCompleteCb = null;
-    if (typeof cb === 'function') cb();
-  }
-
-  function render(nowMs) {
-    if (!isActive || !resizeIfNeeded()) return;
-
-    const elapsedSec = (nowMs - startClockMs) * 0.001;
-
-    // Gentle snow fall + river wave shimmer
-    const sAttr = snowGeo.attributes.position;
-    for (let i = 0; i < snowCount; i++) {
-      let y = sAttr.getY(i) - 0.024;
-      if (y < 0.8) y = 12.2;
-      sAttr.setY(i, y);
-    }
-    sAttr.needsUpdate = true;
-    riverMat.emissiveIntensity = 0.48 + Math.sin(elapsedSec * 2.4) * 0.14;
-    balloonGroup.position.y = 4.5 + Math.sin(elapsedSec * 1.1) * 0.25;
-
-    // Plane flight overhead
-    const pu = (elapsedSec * 0.18) % 1;
-    const puNext = Math.min(1, pu + 0.02);
-    flightCurve.getPointAt(pu, planePos);
-    flightCurve.getPointAt(puNext, planeNext);
-    introPlane.position.copy(planePos);
-    introPlane.lookAt(planeNext);
-
-    if (!introCompleted) {
-      const progress = Math.min(1, elapsedSec / INTRO_DURATION);
-      const eased = 1 - Math.pow(1 - progress, 2.1);
-      camPath.getPointAt(eased, camera.position);
-      lookPath.getPointAt(eased, camLookTarget);
-      camera.lookAt(camLookTarget);
-      updateHudCaption(elapsedSec);
-
-      if (progress >= 1) {
-        finishIntro();
-      }
-    } else {
-      // Calm post-intro ambient scenic orbit behind the Welcome Card
-      const drift = elapsedSec - INTRO_DURATION;
-      camera.position.set(0.6 + Math.sin(drift * 0.22) * 2.0, 6.2 + Math.sin(drift * 0.15) * 0.35, 11.2 + Math.cos(drift * 0.2) * 1.0);
-      camera.lookAt(-1.5, 2.0, -1.2);
-    }
-
-    renderer.render(scene, camera);
-  }
-
-  renderer.setAnimationLoop(render);
-
-  return {
-    start(onComplete) {
-      introCompleted = false;
-      startClockMs = performance.now();
-      onCompleteCb = onComplete;
-      isActive = true;
-      updateHudCaption(0);
-    },
-    skip() {
-      isActive = true;
-      finishIntro();
-    },
-    stop() {
-      isActive = false;
-      onCompleteCb = null;
-    },
-  };
-}
-
-/* ==========================================================================
    INITIALIZE ALL 3D SCENES & EXPOSE GLOBAL BRIDGE
    ========================================================================== */
 function boot3DEngine() {
   try {
     const ambient = createAmbientSpace();
     const heroGlobe = createHeroGlobe();
-    const agentsOrbit = createAgentsOrbit();
     const terrainExplorer = createTerrainExplorer();
-    const welcomeIntro = createWelcomeIntro3D();
 
     window.TripPlanner3D = {
       destinations: DESTINATIONS,
@@ -4167,8 +3618,6 @@ function boot3DEngine() {
       setCosmic(isCosmic) {
         ambient?.setCosmic(isCosmic);
       },
-      welcomeIntro,
-      agentsOrbit,
     };
     window.dispatchEvent(new Event('tripplanner3d:ready'));
   } catch (err) {

@@ -447,6 +447,167 @@
     }
   }
 
+  function tryParseBalancedPrefix(src) {
+    const start = src.indexOf('{');
+    if (start === -1) return null;
+    const text = src.slice(start);
+    const stack = [];
+    let inString = false;
+    let escaped = false;
+    let lastSafeCommaIdx = -1;
+
+    for (let i = 0; i < text.length; i += 1) {
+      const ch = text[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+        continue;
+      }
+      if (ch === '"') {
+        inString = true;
+      } else if (ch === '{' || ch === '[') {
+        stack.push(ch);
+      } else if (ch === '}' || ch === ']') {
+        stack.pop();
+        if (stack.length === 0) {
+          try {
+            return JSON.parse(text.slice(0, i + 1));
+          } catch {
+            return null;
+          }
+        }
+      } else if (ch === ',' && !inString) {
+        lastSafeCommaIdx = i;
+      }
+    }
+
+    // Attempt recovery when JSON was truncated mid-stream
+    const candidates = [text];
+    if (lastSafeCommaIdx > 0) candidates.unshift(text.slice(0, lastSafeCommaIdx));
+
+    for (const rawCand of candidates) {
+      let cand = rawCand.trim().replace(/,\s*$/, '');
+      let cInStr = false;
+      let cEsc = false;
+      const cStack = [];
+      for (let i = 0; i < cand.length; i += 1) {
+        const ch = cand[i];
+        if (cInStr) {
+          if (cEsc) cEsc = false;
+          else if (ch === '\\') cEsc = true;
+          else if (ch === '"') cInStr = false;
+          continue;
+        }
+        if (ch === '"') cInStr = true;
+        else if (ch === '{' || ch === '[') cStack.push(ch);
+        else if (ch === '}' || ch === ']') cStack.pop();
+      }
+      if (cInStr) {
+        cand = cand.replace(/\\$/, '') + '"';
+      }
+      // Drop dangling partial key without colon+value like `"days"` or `"key":`
+      cand = cand.replace(/,\s*"[^"]*"\s*:\s*$/, '').replace(/,\s*"[^"]*"\s*$/, '');
+      let suffix = '';
+      for (let i = cStack.length - 1; i >= 0; i -= 1) {
+        suffix += cStack[i] === '{' ? '}' : ']';
+      }
+      try {
+        const obj = JSON.parse(cand + suffix);
+        if (obj && typeof obj === 'object') return obj;
+      } catch {
+        // Try next recovery candidate
+      }
+    }
+    return null;
+  }
+
+  function extractPartialFieldsFromRawJson(text) {
+    const clean = String(text || '').trim();
+    if (!clean.startsWith('{') && !/"reply"\s*:/.test(clean)) return null;
+
+    const matchStrField = (key) => {
+      const m = clean.match(new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)(?:"|$)`));
+      if (!m) return '';
+      try {
+        return JSON.parse(`"${m[1].replace(/\\$/, '')}"`);
+      } catch {
+        return m[1].replace(/\\n/g, ' ').replace(/\\"/g, '"');
+      }
+    };
+    const matchNumField = (key) => {
+      const m = clean.match(new RegExp(`"${key}"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)`));
+      return m ? Number(m[1]) : null;
+    };
+    const extractCityBlock = (blockName) => {
+      const blockMatch = clean.match(new RegExp(`"${blockName}"\\s*:\\s*\\{([^}]*)\\}?`));
+      if (!blockMatch) return null;
+      const inner = blockMatch[1];
+      const nameM = inner.match(/"name"\s*:\s*"([^"]+)"/);
+      if (!nameM) return null;
+      const latM = inner.match(/"lat"\s*:\s*(-?\d+(?:\.\d+)?)/);
+      const lonM = inner.match(/"lon"\s*:\s*(-?\d+(?:\.\d+)?)/);
+      return {
+        name: nameM[1],
+        lat: latM ? Number(latM[1]) : undefined,
+        lon: lonM ? Number(lonM[1]) : undefined,
+      };
+    };
+
+    const reply = matchStrField('reply');
+    const fromCity = extractCityBlock('from');
+    const toCity = extractCityBlock('to');
+    if (!reply && !toCity) return null;
+
+    const days = matchNumField('days');
+    const travelers = matchNumField('travelers');
+    const estimatedTotal = matchNumField('estimatedTotal');
+    const budgetCap = matchNumField('budgetCap');
+    const activeMode = matchStrField('activeMode');
+    const tag = matchStrField('tag');
+    const summary = matchStrField('summary');
+    const terrainPreset = matchStrField('terrainPreset');
+    const landmarkType = matchStrField('landmarkType');
+    const landmarkLabel = matchStrField('landmarkLabel');
+
+    const itItems = [];
+    const itStart = clean.indexOf('"itinerary"');
+    if (itStart !== -1) {
+      const itSlice = clean.slice(itStart);
+      const itemRe = /\{\s*"d"\s*:\s*"([^"]*)"\s*,\s*"t"\s*:\s*"([^"]*)"\s*,\s*"desc"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}/g;
+      let im;
+      while ((im = itemRe.exec(itSlice)) !== null) {
+        itItems.push({ d: im[1], t: im[2], desc: im[3].replace(/\\"/g, '"') });
+      }
+    }
+
+    const trip = fromCity && toCity ? {
+      from: fromCity,
+      to: toCity,
+      days: days || undefined,
+      travelers: travelers || undefined,
+      estimatedTotal: estimatedTotal || undefined,
+      budgetCap: budgetCap || undefined,
+      activeMode: activeMode || undefined,
+      tag: tag || undefined,
+      summary: summary || undefined,
+      terrainPreset: terrainPreset || undefined,
+      landmarkType: landmarkType || undefined,
+      landmarkLabel: landmarkLabel || undefined,
+      itinerary: itItems.length ? itItems : undefined,
+    } : null;
+
+    return {
+      reply: reply || (trip ? `Prepared your ${trip.from.name} to ${trip.to.name} plan and updated the Home planner.` : ''),
+      isTripPlan: Boolean(trip),
+      trip,
+    };
+  }
+
   function extractJsonObject(rawText) {
     const cleaned = String(rawText || '')
       .trim()
@@ -455,12 +616,14 @@
       .trim();
     const first = cleaned.indexOf('{');
     const last = cleaned.lastIndexOf('}');
-    if (first === -1 || last === -1 || last <= first) return null;
-    try {
-      return JSON.parse(cleaned.slice(first, last + 1));
-    } catch {
-      return null;
+    if (first !== -1 && last > first) {
+      try {
+        return JSON.parse(cleaned.slice(first, last + 1));
+      } catch {
+        // Fall through to balanced prefix / partial recovery
+      }
     }
+    return tryParseBalancedPrefix(cleaned) || extractPartialFieldsFromRawJson(cleaned);
   }
 
   async function invokeSingleModel({ providerId, apiKey, model, customBaseUrl, systemPrompt, history, userPrompt }) {
@@ -495,7 +658,7 @@
             contents,
             generationConfig: {
               temperature: 0.4,
-              maxOutputTokens: 2600,
+              maxOutputTokens: 6000,
               responseMimeType: 'application/json',
             },
           }),
@@ -533,7 +696,7 @@
           },
           body: JSON.stringify({
             model,
-            max_tokens: 2400,
+            max_tokens: 5000,
             temperature: 0.4,
             system: systemPrompt,
             messages,
@@ -576,7 +739,7 @@
         body: JSON.stringify({
           model,
           temperature: 0.4,
-          max_tokens: 2400,
+          max_tokens: 6000,
           messages,
         }),
         signal: controller.signal,
@@ -686,6 +849,7 @@ Rules:
 - Whenever there is NO direct train/flight OR a multi-modal journey is smarter (e.g. Indore → Nainital via New Delhi / Kathgodam; Indore → Manali via Delhi / Chandigarh; Mumbai → Leh via Delhi; Pune → Kedarnath via Haridwar), set "activeMode": "hybrid", "hybridRoute.recommended": true, and provide 2 realistic connected legs in "hybridRoute.legs".
 - When the user specifies a preferred mode in their prompt (e.g. "by bus", "bus se", "train se", "by flight"), honor that exact mode in "activeMode" ("bus" / "train" / "flight" / "car").
 - If origin and destination are <220 km apart, set flight.available to false and recommend "bus" or "train" instead of "flight".
+- Keep each "reply" concise (2-3 crisp sentences) and each itinerary day description to 1-2 brief sentences so JSON fits comfortably in one response.
 - Match landmarkType accurately to what the destination is known for.${formatAgentPreferencesBlock(agentPreferences)}`;
   }
 
@@ -783,6 +947,11 @@ Rules:
         }
 
         if (rawText && rawText.trim()) {
+          const stripped = rawText.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+          const looksLikeRawJson = stripped.startsWith('{') || /"isTripPlan"\s*:/.test(stripped) || /"trip"\s*:/.test(stripped);
+          const safeReply = looksLikeRawJson
+            ? extractPartialFieldsFromRawJson(stripped)?.reply || 'Prepared your route summary — check your Home planner or click See Full Plan.'
+            : stripped.slice(0, 1200);
           return {
             ok: true,
             source: 'browser-ai',
@@ -790,7 +959,7 @@ Rules:
             providerName,
             model,
             isTripPlan: false,
-            reply: rawText.trim().slice(0, 1200),
+            reply: safeReply,
             trip: null,
           };
         }
