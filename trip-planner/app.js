@@ -23,6 +23,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=900&q=80',
     desc: 'Historic capital hub connecting northern hills, beaches & royal palaces!',
     terrainPreset: 'canyon',
+    landmarkType: 'riverfront',
   },
   indore: {
     name: 'Indore',
@@ -36,6 +37,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=900&q=80',
     desc: 'Vibrant Malwa hub famed for Rajwada heritage and street food markets!',
     terrainPreset: 'desert',
+    landmarkType: 'palace',
   },
   ujjain: {
     name: 'Ujjain',
@@ -49,6 +51,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=900&q=80',
     desc: 'Sacred Shipra city home to Shri Mahakaleshwar Jyotirlinga & Mahakal Lok corridor!',
     terrainPreset: 'desert',
+    landmarkType: 'temple',
   },
   manali: {
     name: 'Manali',
@@ -62,6 +65,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80',
     desc: 'Snow-capped peaks, glacier rivers & thrilling Himalayan passes!',
     terrainPreset: 'alpine',
+    landmarkType: 'alpine',
   },
   rishikesh: {
     name: 'Rishikesh',
@@ -75,6 +79,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?auto=format&fit=crop&w=900&q=80',
     desc: 'White-water Ganga rafting, cliff jumping & serene evening Aarti!',
     terrainPreset: 'canyon',
+    landmarkType: 'temple',
   },
   goa: {
     name: 'Goa',
@@ -88,6 +93,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=900&q=80',
     desc: 'Golden Konkan beaches, water sports, Portuguese forts & sunset cruises!',
     terrainPreset: 'coastal',
+    landmarkType: 'coastal',
   },
   jaipur: {
     name: 'Jaipur',
@@ -101,6 +107,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=900&q=80',
     desc: 'Sandstone palaces, hillside fort sunsets & Rajasthani hospitality!',
     terrainPreset: 'desert',
+    landmarkType: 'palace',
   },
   darjeeling: {
     name: 'Darjeeling',
@@ -114,6 +121,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=80',
     desc: 'Kanchenjunga sunrises, toy-train loops & lush emerald tea slopes!',
     terrainPreset: 'alpine',
+    landmarkType: 'hilltown',
   },
   udaipur: {
     name: 'Udaipur',
@@ -127,6 +135,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?auto=format&fit=crop&w=900&q=80',
     desc: 'Marble lakeside palaces, boat rides & twilight Aravalli vistas!',
     terrainPreset: 'desert',
+    landmarkType: 'palace',
   },
   meghalaya: {
     name: 'Meghalaya',
@@ -140,6 +149,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
     desc: 'Crystal-clear Umngot waters, cloud cliffs & bamboo forest treks!',
     terrainPreset: 'canyon',
+    landmarkType: 'waterfall',
   },
   varanasi: {
     name: 'Varanasi',
@@ -153,6 +163,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=900&q=80',
     desc: 'Dawn Ganga boat rides, ancient temple corridors & evening Aarti!',
     terrainPreset: 'canyon',
+    landmarkType: 'temple',
   },
   bhopal: {
     name: 'Bhopal',
@@ -166,6 +177,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
     desc: 'Emerald lakes, UNESCO Bhimbetka rock shelters & lakeside drives!',
     terrainPreset: 'canyon',
+    landmarkType: 'lake',
   },
   pachmarhi: {
     name: 'Pachmarhi',
@@ -179,6 +191,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80',
     desc: 'Lush Satpura plateau waterfalls, sandstone caves & sunset peaks!',
     terrainPreset: 'alpine',
+    landmarkType: 'waterfall',
   },
   delhi: {
     name: 'Delhi',
@@ -192,6 +205,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=900&q=80',
     desc: 'Mughal architecture, lively markets & seamless metro/rail links!',
     terrainPreset: 'desert',
+    landmarkType: 'monument',
   },
   leh: {
     name: 'Leh Ladakh',
@@ -205,6 +219,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1581793745862-99fde7fa73d2?auto=format&fit=crop&w=900&q=80',
     desc: 'Turquoise alpine lakes, double-hump dunes & towering mountain passes!',
     terrainPreset: 'alpine',
+    landmarkType: 'alpine',
   },
   srinagar: {
     name: 'Kashmir',
@@ -218,6 +233,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=900&q=80',
     desc: 'Floating Shikara mornings, snowmeadow cable cars & saffron valleys!',
     terrainPreset: 'alpine',
+    landmarkType: 'lake',
   },
   mumbai: {
     name: 'Mumbai',
@@ -231,6 +247,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1529253355930-ddbe423a2ac7?auto=format&fit=crop&w=900&q=80',
     desc: 'Art Deco seafronts, ferry islands & vibrant coastal street food!',
     terrainPreset: 'coastal',
+    landmarkType: 'skyline',
   },
   kerala: {
     name: 'Kerala',
@@ -244,6 +261,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=900&q=80',
     desc: 'Emerald backwater cruises, misty Western Ghats & spice trails!',
     terrainPreset: 'coastal',
+    landmarkType: 'coastal',
   },
   andaman: {
     name: 'Andaman',
@@ -257,6 +275,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=900&q=80',
     desc: 'Bioluminescent lagoons, scuba coral reefs & emerald island coves!',
     terrainPreset: 'coastal',
+    landmarkType: 'coastal',
   },
   kutch: {
     name: 'Rann of Kutch',
@@ -270,6 +289,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=900&q=80',
     desc: 'Moonlit white salt flats, Kutchi crafts & desert horizons!',
     terrainPreset: 'desert',
+    landmarkType: 'desert',
   },
   kathmandu: {
     name: 'Kathmandu',
@@ -283,6 +303,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1544735716-247b058fa349?auto=format&fit=crop&w=900&q=80',
     desc: 'Golden stupas, Himalayan viewpoints & centuries-old temple squares!',
     terrainPreset: 'alpine',
+    landmarkType: 'temple',
   },
   dubai: {
     name: 'Dubai',
@@ -296,6 +317,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=900&q=80',
     desc: 'Record-breaking towers, golden dune safaris & waterfront promenades!',
     terrainPreset: 'desert',
+    landmarkType: 'skyline',
   },
   singapore: {
     name: 'Singapore',
@@ -309,6 +331,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=900&q=80',
     desc: 'Supertree skywalks, hawker food heavens & futuristic island parks!',
     terrainPreset: 'coastal',
+    landmarkType: 'skyline',
   },
   bali: {
     name: 'Bali',
@@ -322,6 +345,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80',
     desc: 'Cliffside ocean temples, volcanic peaks & emerald jungle pools!',
     terrainPreset: 'coastal',
+    landmarkType: 'coastal',
   },
   maldives: {
     name: 'Maldives',
@@ -335,6 +359,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=900&q=80',
     desc: 'Glass-clear reef lagoons, white sandbanks & starlit ocean decks!',
     terrainPreset: 'coastal',
+    landmarkType: 'coastal',
   },
   tokyo: {
     name: 'Tokyo',
@@ -348,6 +373,7 @@ const CITY_CATALOG = {
     img: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=900&q=80',
     desc: 'Neon skylines, bullet trains, ancient shrines & serene Mt Fuji views!',
     terrainPreset: 'alpine',
+    landmarkType: 'skyline',
   },
   london: {
     name: 'London',
@@ -377,66 +403,219 @@ const CITY_CATALOG = {
     terrainPreset: 'canyon',
     landmarkType: 'eiffel',
   },
+  istanbul: {
+    name: 'Istanbul',
+    lat: 41.0082,
+    lon: 28.9784,
+    defaultDays: 5,
+    dailyStayPerPerson: 4200,
+    tag: 'Eurasia & Domes',
+    places: 'Hagia Sophia, Blue Mosque, Grand Bazaar, Bosphorus Strait Cruise',
+    hotelName: 'Sultanahmet Ottoman Suites',
+    img: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=900&q=80',
+    desc: 'Two-continent skyline bridging Bosphorus waters, grand domes & spice bazaars!',
+    terrainPreset: 'canyon',
+    landmarkType: 'palace',
+  },
+  cairo: {
+    name: 'Cairo',
+    lat: 30.0444,
+    lon: 31.2357,
+    defaultDays: 5,
+    dailyStayPerPerson: 3800,
+    tag: 'Pyramids & Nile',
+    places: 'Great Pyramids of Giza, Sphinx, Egyptian Museum, Khan el-Khalili',
+    hotelName: 'Nile View Giza Resort',
+    img: 'https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=900&q=80',
+    desc: 'Golden desert plateau overlooking the ancient Pyramids & timeless Nile corniche!',
+    terrainPreset: 'desert',
+    landmarkType: 'desert',
+  },
+  capetown: {
+    name: 'Cape Town',
+    lat: -33.9249,
+    lon: 18.4241,
+    defaultDays: 6,
+    dailyStayPerPerson: 4700,
+    tag: 'Table Mountain Coast',
+    places: 'Table Mountain Cableway, Cape Point, Boulders Beach, V&A Waterfront',
+    hotelName: 'Twelve Apostles Sea View Hotel',
+    img: 'https://images.unsplash.com/photo-1580060839134-75a5edca2e99?auto=format&fit=crop&w=900&q=80',
+    desc: 'Dramatic cliffside ocean drives winding beneath Table Mountain!',
+    terrainPreset: 'coastal',
+    landmarkType: 'coastal',
+  },
+  rome: {
+    name: 'Rome',
+    lat: 41.9028,
+    lon: 12.4964,
+    defaultDays: 5,
+    dailyStayPerPerson: 5200,
+    tag: 'Colosseum & Ruins',
+    places: 'Colosseum Arena, Pantheon, Trevi Fountain, Vatican Museums',
+    hotelName: 'Trastevere Heritage Palazzo',
+    img: 'https://images.unsplash.com/photo-1552832231-c0171afdd46a?auto=format&fit=crop&w=900&q=80',
+    desc: 'Eternal City avenues linking travertine monuments, fountains & cobbled piazzas!',
+    terrainPreset: 'canyon',
+    landmarkType: 'monument',
+  },
+  zurich: {
+    name: 'Zurich',
+    lat: 47.3769,
+    lon: 8.5417,
+    defaultDays: 5,
+    dailyStayPerPerson: 6400,
+    tag: 'Swiss Alps & Lake',
+    places: 'Lake Zurich Promenade, Uetliberg Peak, Old Town Lindenhof, Mount Titlis Day Trip',
+    hotelName: 'Baur au Lac Alpine Stay',
+    img: 'https://images.unsplash.com/photo-1515488764276-beab7607c1e6?auto=format&fit=crop&w=900&q=80',
+    desc: 'Snow-capped Swiss Alpine ridges framing glacial lakes & scenic rail corridors!',
+    terrainPreset: 'alpine',
+    landmarkType: 'lake',
+  },
+  newyork: {
+    name: 'New York',
+    lat: 40.7128,
+    lon: -74.006,
+    defaultDays: 6,
+    dailyStayPerPerson: 6800,
+    tag: 'Manhattan Skyline',
+    places: 'Times Square, Central Park, Statue of Liberty, Brooklyn Bridge',
+    hotelName: 'Midtown Hudson Skyline Hotel',
+    img: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=900&q=80',
+    desc: 'Iconic glass-tower canyons, harbor ferries & illuminated avenues across Manhattan!',
+    terrainPreset: 'canyon',
+    landmarkType: 'skyline',
+  },
+  sanfrancisco: {
+    name: 'San Francisco',
+    lat: 37.7749,
+    lon: -122.4194,
+    defaultDays: 6,
+    dailyStayPerPerson: 6600,
+    tag: 'Golden Gate Bay',
+    places: 'Golden Gate Bridge, Alcatraz Island, Fisherman Wharf, Twin Peaks',
+    hotelName: 'Embarcadero Bayfront Inn',
+    img: 'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=900&q=80',
+    desc: 'Steep coastal hills & suspension bridge spans above the misty Pacific bay!',
+    terrainPreset: 'coastal',
+    landmarkType: 'coastal',
+  },
+  toronto: {
+    name: 'Toronto',
+    lat: 43.6532,
+    lon: -79.3832,
+    defaultDays: 5,
+    dailyStayPerPerson: 5600,
+    tag: 'CN Tower & Lakeshore',
+    places: 'CN Tower EdgeWalk, Toronto Islands, Distillery District, Niagara Day Route',
+    hotelName: 'Harbourfront Yorkville Suites',
+    img: 'https://images.unsplash.com/photo-1517935706615-2717063c2225?auto=format&fit=crop&w=900&q=80',
+    desc: 'Waterfront towers overlooking Lake Ontario islands and vibrant multicultural quarters!',
+    terrainPreset: 'canyon',
+    landmarkType: 'skyline',
+  },
+  rio: {
+    name: 'Rio de Janeiro',
+    lat: -22.9068,
+    lon: -43.1729,
+    defaultDays: 6,
+    dailyStayPerPerson: 4900,
+    tag: 'Sugarloaf & Coast',
+    places: 'Christ the Redeemer, Sugarloaf Mountain, Copacabana Beach, Tijuca Forest',
+    hotelName: 'Copacabana Oceanfront Palace',
+    img: 'https://images.unsplash.com/photo-1483729558449-99ef09a8c325?auto=format&fit=crop&w=900&q=80',
+    desc: 'Granite peaks soaring straight above Atlantic coves & sweeping golden beaches!',
+    terrainPreset: 'coastal',
+    landmarkType: 'coastal',
+  },
+  cusco: {
+    name: 'Cusco',
+    lat: -13.5319,
+    lon: -71.9675,
+    defaultDays: 6,
+    dailyStayPerPerson: 4600,
+    tag: 'Andes & Machu Picchu',
+    places: 'Machu Picchu Citadel, Sacred Valley, Plaza de Armas, Rainbow Mountain',
+    hotelName: 'Sacred Valley Andean Lodge',
+    img: 'https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=900&q=80',
+    desc: 'High-altitude Andean mountain ridges leading to cloud-forest Incan citadels!',
+    terrainPreset: 'alpine',
+    landmarkType: 'hilltown',
+  },
+  bangkok: {
+    name: 'Bangkok',
+    lat: 13.7563,
+    lon: 100.5018,
+    defaultDays: 4,
+    dailyStayPerPerson: 3100,
+    tag: 'Golden Temples & River',
+    places: 'Grand Palace, Wat Arun, Chao Phraya River Cruise, Chatuchak Market',
+    hotelName: 'Riverside Siam Heritage Hotel',
+    img: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=900&q=80',
+    desc: 'Gilded temple spires glowing beside bustling river canals and modern skytrains!',
+    terrainPreset: 'coastal',
+    landmarkType: 'temple',
+  },
+  seoul: {
+    name: 'Seoul',
+    lat: 37.5665,
+    lon: 126.978,
+    defaultDays: 5,
+    dailyStayPerPerson: 5200,
+    tag: 'Namsan & Palaces',
+    places: 'Gyeongbokgung Palace, N Seoul Tower, Bukchon Hanok Village, Myeongdong',
+    hotelName: 'Gangnam Hanok Boutique Stay',
+    img: 'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=900&q=80',
+    desc: 'Mountain-ringed neon metropolis blending royal palaces with high-speed rail corridors!',
+    terrainPreset: 'mountain',
+    landmarkType: 'skyline',
+  },
+  sydney: {
+    name: 'Sydney',
+    lat: -33.8688,
+    lon: 151.2093,
+    defaultDays: 7,
+    dailyStayPerPerson: 6200,
+    tag: 'Harbour & Coast',
+    places: 'Sydney Opera House, Harbour Bridge, Bondi Beach Walk, Darling Harbour',
+    hotelName: 'Circular Quay Harbour Hotel',
+    img: 'https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?auto=format&fit=crop&w=900&q=80',
+    desc: 'Sunlit sparkling harbour sails, coastal sandstone cliffs & iconic ocean walks!',
+    terrainPreset: 'coastal',
+    landmarkType: 'coastal',
+  },
+  auckland: {
+    name: 'Auckland',
+    lat: -36.8485,
+    lon: 174.7633,
+    defaultDays: 7,
+    dailyStayPerPerson: 5900,
+    tag: 'Fjords & Volcano Bays',
+    places: 'Sky Tower, Waiheke Island Ferry, Mount Eden Crater, Waitomo Day Route',
+    hotelName: 'Viaduct Harbour Waterfront Stay',
+    img: 'https://images.unsplash.com/photo-1507699622108-4be3abd695ad?auto=format&fit=crop&w=900&q=80',
+    desc: 'Emerald volcanic cones & Pacific sailing bays linking North Island wonders!',
+    terrainPreset: 'coastal',
+    landmarkType: 'lake',
+  },
+  nainital: {
+    name: 'Nainital',
+    lat: 29.3919,
+    lon: 79.4542,
+    defaultDays: 4,
+    dailyStayPerPerson: 1650,
+    tag: 'Emerald Lake Hills',
+    places: 'Naini Lake Boating, Mall Road, Snow View Point, Bhimtal & Kainchi Dham',
+    hotelName: 'Naini Lakefront Inn',
+    img: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80',
+    desc: 'Kumaon hill bowl ringed by pine ridges & emerald boating lakes via Kathgodam/Delhi!',
+    terrainPreset: 'alpine',
+    landmarkType: 'lake',
+  },
 };
 
-const savedPlanCatalog = {
-  darjeeling: {
-    name: 'Darjeeling & Gangtok',
-    destKey: 'darjeeling',
-    days: 5,
-    duration: '5 Days / 4 Nights',
-    transport: 'Train + Private Cab',
-    stay: 'Mountain Homestay & Hotel',
-    places: 'Tiger Hill, Tsomgo Lake, MG Marg',
-    match: '96% Match',
-    matchClass: 'bg-emerald-100 text-emerald-700',
-    budgetText: '₹22,500',
-    budgetValue: 22500,
-    img: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=80',
-  },
-  udaipur: {
-    name: 'Udaipur Royal Escape',
-    destKey: 'udaipur',
-    days: 4,
-    duration: '4 Days / 3 Nights',
-    transport: 'Round-Trip Flight',
-    stay: 'Heritage Lake-view Hotel',
-    places: 'City Palace, Lake Pichola, Fateh Sagar',
-    match: '92% Match',
-    matchClass: 'bg-indigo-100 text-indigo-700',
-    budgetText: '₹28,000',
-    budgetValue: 28000,
-    img: 'https://images.unsplash.com/photo-1567157577867-05ccb1388e66?auto=format&fit=crop&w=900&q=80',
-  },
-  meghalaya: {
-    name: 'Meghalaya Eco Tour',
-    destKey: 'meghalaya',
-    days: 6,
-    duration: '6 Days / 5 Nights',
-    transport: 'Flight + Private Cab',
-    stay: 'Eco Homestay & Lodge',
-    places: 'Nohkalikai Falls, Double Decker Root Bridge, Dawki',
-    match: '89% Match',
-    matchClass: 'bg-cyan-100 text-cyan-700',
-    budgetText: '₹34,500',
-    budgetValue: 34500,
-    img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
-  },
-  varanasi: {
-    name: 'Varanasi Spiritual Weekend',
-    destKey: 'varanasi',
-    days: 2,
-    duration: '2 Days / 1 Night',
-    transport: 'Vande Bharat Express',
-    stay: 'Riverside Heritage Stay',
-    places: 'Dashashwamedh Ghat, Kashi Vishwanath, Sarnath',
-    match: '98% Match',
-    matchClass: 'bg-emerald-100 text-emerald-700',
-    budgetText: '₹9,800',
-    budgetValue: 9800,
-    img: 'https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=900&q=80',
-  },
-};
+const savedPlanCatalog = {};
 
 const CURATED_HOTELS = {
   manali: [
@@ -496,24 +675,69 @@ const CURATED_PLACES = {
 /* ==================== STATE ==================== */
 let currentUserSession = null;
 let welcomeStorageMode = 'db';
+let welcomeAuthMode = 'signup';
 let activeOriginKey = null;
 let activeDestKey = null;
 let activePinMode = 'to';
 let activeHomeMode = 'plan';
 let selectedTransportTier = 'balanced';
+let selectedTransportMode = 'auto'; // 'auto' | 'hybrid' | 'train' | 'bus' | 'flight' | 'car'
 let activeTripStatusFilter = 'all';
 let activeDrawerTripKey = null;
 let activeInspectorTab = 'all';
 let managedTripId = null;
-let tipApplied = false;
 let toastTimer = null;
+let supportTicketsList = [];
+const TRIP_STATUS_META = {
+  upcoming: { label: 'Upcoming', badgeClass: 'bg-blue-600' },
+  ongoing: { label: 'Ongoing', badgeClass: 'bg-amber-500' },
+  completed: { label: 'Completed', badgeClass: 'bg-emerald-600' },
+  cancelled: { label: 'Cancelled', badgeClass: 'bg-rose-500' },
+};
+const DEFAULT_AGENT_PREFERENCES = {
+  transportModes: ['Train', 'Flight'],
+  priority: 'Cheapest',
+  hotelMinStars: '3 Star & above (Recommended)',
+  nearCityCenter: true,
+  stayTypes: ['Hotel', 'Homestay'],
+  pace: 'Balanced',
+  interests: ['Nature', 'Adventure', 'Food'],
+};
 let floatingChatOpen = false;
 let floatingChatBusy = false;
 const floatingChatHistory = [];
+let userAiState = {
+  apiKey: '',
+  provider: 'auto',
+  model: '',
+  baseUrl: '',
+  apiKeyMasked: '',
+  hasKey: false,
+};
 
 const CITY_WEATHER_CACHE = {};
 const customTripDetails = {};
 const managedTripBookings = {};
+const customBudgetLimitsByRoute = {};
+
+const BUDGET_CATEGORIES = [
+  { key: 'transport', label: 'Intercity Transport', icon: 'fa-solid fa-route', color: '#3b82f6', badgeBg: 'bg-blue-500/10 text-blue-700', hint: 'Train, Flight, Bus or Hybrid legs' },
+  { key: 'stay', label: 'Hotels & Stays', icon: 'fa-solid fa-hotel', color: '#6366f1', badgeBg: 'bg-indigo-500/10 text-indigo-700', hint: 'Rooms across trip nights' },
+  { key: 'food', label: 'Food & Dining', icon: 'fa-solid fa-utensils', color: '#f59e0b', badgeBg: 'bg-amber-500/10 text-amber-700', hint: 'Meals, street food & cafés' },
+  { key: 'localTransit', label: 'Local Cab & Auto', icon: 'fa-solid fa-taxi', color: '#06b6d4', badgeBg: 'bg-cyan-500/10 text-cyan-700', hint: 'Station pickup, sightseeing cab & metro' },
+  { key: 'sightseeing', label: 'Sightseeing & Tickets', icon: 'fa-solid fa-ticket', color: '#8b5cf6', badgeBg: 'bg-violet-500/10 text-violet-700', hint: 'Monuments, museums & passes' },
+  { key: 'shopping', label: 'Shopping & Souvenirs', icon: 'fa-solid fa-bag-shopping', color: '#ec4899', badgeBg: 'bg-pink-500/10 text-pink-700', hint: 'Local markets, gifts & clothes' },
+  { key: 'misc', label: 'Emergency & Misc Buffer', icon: 'fa-solid fa-shield-heart', color: '#10b981', badgeBg: 'bg-emerald-500/10 text-emerald-700', hint: 'Tips, water & unplanned extras' },
+];
+
+function getShoppingBasePerPerson(toKey, isIntl) {
+  const highShop = new Set(['dubai', 'paris', 'london', 'newyork', 'sanfrancisco', 'tokyo', 'seoul', 'singapore', 'istanbul', 'bangkok']);
+  const midShop = new Set(['jaipur', 'mumbai', 'delhi', 'indore', 'udaipur', 'goa', 'sydney', 'rome', 'toronto', 'hyderabad', 'kolkata', 'bali']);
+  const k = String(toKey || '').toLowerCase();
+  if (highShop.has(k) || isIntl) return 3200;
+  if (midShop.has(k)) return 1600;
+  return 1000;
+}
 
 /* ==================== CORE HELPERS ==================== */
 function escapeHTML(str) {
@@ -581,11 +805,180 @@ function ensureCityIn3D(key, colorHex = 0x22d3ee) {
   });
 }
 
-function syncActiveRouteTo3DGlobe() {
+function syncActiveRouteTo3DGlobe(keepZoomDist = false) {
   if (!window.TripPlanner3D) return;
   if (activeOriginKey && CITY_CATALOG[activeOriginKey]) ensureCityIn3D(activeOriginKey, 0xfbbf24);
   if (activeDestKey && CITY_CATALOG[activeDestKey]) ensureCityIn3D(activeDestKey, 0x22d3ee);
-  window.TripPlanner3D.setRoute(activeOriginKey, activeDestKey);
+  const est = getActiveRouteDetails(true);
+  const resolved = resolveEffectiveRouteTransport(est);
+  window.TripPlanner3D.setRoute(activeOriginKey, activeDestKey, {
+    keepZoomDist: Boolean(keepZoomDist),
+    activeMode: resolved.activeMode,
+    hybridRoute: resolved.hybridRoute,
+  });
+}
+
+const HYBRID_GATEWAYS = {
+  nainital: { hubName: 'New Delhi', hubLat: 28.6139, hubLon: 77.209, minDistKm: 260, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Overnight Superfast / Express Rail', note2Bus: 'Volvo AC Coach / Kathgodam Foothill Link' },
+  bhimtal: { hubName: 'New Delhi', hubLat: 28.6139, hubLon: 77.209, minDistKm: 260, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Express Rail to Delhi', note2Bus: 'Overnight Volvo Bus to Bhimtal' },
+  corbett: { hubName: 'New Delhi', hubLat: 28.6139, hubLon: 77.209, minDistKm: 260, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Rail Connection to Delhi/Ramnagar', note2Bus: 'AC Coach / Safari Gate Transfer' },
+  mussoorie: { hubName: 'New Delhi', hubLat: 28.6139, hubLon: 77.209, minDistKm: 320, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Express Train to New Delhi', note2Bus: 'Dehradun–Mussoorie Volvo AC Bus' },
+  manali: { hubName: 'New Delhi', hubLat: 28.6139, hubLon: 77.209, minDistKm: 420, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'bus', leg2Base: 'bus', note1Train: 'Superfast Express Rail to Delhi', note2Bus: 'Overnight Semi-Sleeper Volvo to Manali' },
+  kasol: { hubName: 'Chandigarh', hubLat: 30.7333, hubLon: 76.7794, minDistKm: 420, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Express Rail to Chandigarh', note2Bus: 'HRTC Volvo AC up to Bhuntar / Kasol' },
+  shimla: { hubName: 'Chandigarh', hubLat: 30.7333, hubLon: 76.7794, minDistKm: 420, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Rail to Chandigarh Junction', note2Bus: 'Himalayan Highway Coach / Toy Train Link' },
+  dharamshala: { hubName: 'Chandigarh', hubLat: 30.7333, hubLon: 76.7794, minDistKm: 450, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Express Rail to Chandigarh', note2Bus: 'Overnight Kangra Valley Volvo Bus' },
+  spiti: { hubName: 'Chandigarh', hubLat: 30.7333, hubLon: 76.7794, minDistKm: 350, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Rail/Flight to Chandigarh Hub', note2Bus: 'Himalayan High-Pass Coach & 4x4 Transfer' },
+  leh: { hubName: 'New Delhi', hubLat: 28.6139, hubLon: 77.209, minDistKm: 520, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'flight', leg2Base: 'flight', note1Train: 'Rail/Air to Delhi IGI Hub', note2Bus: 'High-Altitude Himalayan Flight (DEL → IXL)' },
+  srinagar: { hubName: 'New Delhi', hubLat: 28.6139, hubLon: 77.209, minDistKm: 520, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'flight', leg2Base: 'bus', note1Train: 'Express Rail/Air to Delhi', note2Bus: 'Connecting Kashmir Link / Jammu Valley Coach' },
+  darjeeling: { hubName: 'Siliguri (NJP)', hubLat: 26.7271, hubLon: 88.3953, minDistKm: 350, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Rail/Flight to NJP / Bagdogra', note2Bus: 'Toy Train / Hill Coach up to Darjeeling' },
+  gangtok: { hubName: 'Siliguri (NJP)', hubLat: 26.7271, hubLon: 88.3953, minDistKm: 350, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Rail/Flight to NJP / Bagdogra', note2Bus: 'Teesta Highway Cab / Coach to Gangtok' },
+  meghalaya: { hubName: 'Guwahati', hubLat: 26.1445, hubLon: 91.7362, minDistKm: 320, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Express Rail/Air to Guwahati', note2Bus: 'Shillong Plateau Tourist Coach / Cab' },
+  rishikesh: { hubName: 'New Delhi', hubLat: 28.6139, hubLon: 77.209, minDistKm: 420, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Overnight Express Train to Delhi', note2Bus: 'Haridwar–Rishikesh AC Bus Corridor' },
+  pachmarhi: { hubName: 'Bhopal', hubLat: 23.2599, hubLon: 77.4126, minDistKm: 280, leg1Express: 'train', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Intercity Express via Bhopal / Pipariya', note2Bus: 'Satpura Hill Bus / Private Cab' },
+  coorg: { hubName: 'Bengaluru', hubLat: 12.9716, hubLon: 77.5946, minDistKm: 380, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Express Rail/Flight to Bengaluru', note2Bus: 'KSRTC Airavat Volvo to Madikeri / Coorg' },
+  ooty: { hubName: 'Bengaluru', hubLat: 12.9716, hubLon: 77.5946, minDistKm: 380, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Rail/Flight to Bengaluru Hub', note2Bus: 'Nilgiri Ghat Bus / Cab Ascent' },
+  munnar: { hubName: 'Kochi', hubLat: 9.9312, hubLon: 76.2673, minDistKm: 350, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Express Rail/Flight to Kochi', note2Bus: 'Western Ghats Spice Trail Bus / Cab' },
+  kodaikanal: { hubName: 'Madurai', hubLat: 9.9252, hubLon: 78.1198, minDistKm: 350, leg1Express: 'flight', leg1Base: 'train', leg2Express: 'car', leg2Base: 'bus', note1Train: 'Rail/Flight to Madurai Hub', note2Bus: 'Palani Hills AC Coach / Taxi' },
+  cusco: { hubName: 'Lima', hubLat: -12.0464, hubLon: -77.0428, minDistKm: 900, leg1Express: 'flight', leg1Base: 'flight', leg2Express: 'flight', leg2Base: 'bus', note1Train: 'International Long-Haul Flight to Lima', note2Bus: 'Domestic Andean Link (Flight / Cruz del Sur Coach)' },
+};
+
+function computeLegStats(fromLat, fromLon, toLat, toLon, mode, isIntl) {
+  const straight = haversineKm(fromLat, fromLon, toLat, toLon);
+  const roadKm = Math.round(straight * 1.18);
+  const m = String(mode || 'train').toLowerCase();
+  if (m === 'flight') {
+    const hrs = straight / 680 + 1.4;
+    const minP = Math.round((2800 + straight * 2.5) / 100) * 100;
+    const maxP = Math.round((4200 + straight * 3.8) / 100) * 100;
+    return { duration: formatDurationHours(hrs), priceRange: `₹${minP.toLocaleString('en-IN')} – ₹${maxP.toLocaleString('en-IN')}`, numericPerPerson: minP };
+  }
+  if (m === 'bus') {
+    const hrs = roadKm / 46;
+    const minP = Math.round((90 + roadKm * 0.72) / 10) * 10;
+    const maxP = Math.round((180 + roadKm * 1.35) / 10) * 10;
+    return { duration: formatDurationHours(hrs), priceRange: `₹${minP.toLocaleString('en-IN')} – ₹${maxP.toLocaleString('en-IN')}`, numericPerPerson: Math.round((minP + maxP) * 0.5) };
+  }
+  if (m === 'car') {
+    const hrs = roadKm / 52;
+    const minP = Math.round((450 + roadKm * 2.2) / 50) * 50;
+    const maxP = Math.round((750 + roadKm * 3.4) / 50) * 50;
+    return { duration: formatDurationHours(hrs), priceRange: `₹${minP.toLocaleString('en-IN')} – ₹${maxP.toLocaleString('en-IN')}`, numericPerPerson: Math.round((minP + maxP) * 0.5) };
+  }
+  const hrs = roadKm / 60;
+  const minP = Math.round((110 + roadKm * (isIntl ? 1.5 : 0.75)) / 10) * 10;
+  const maxP = Math.round((240 + roadKm * (isIntl ? 2.6 : 1.6)) / 10) * 10;
+  return { duration: formatDurationHours(hrs), priceRange: `₹${minP.toLocaleString('en-IN')} – ₹${maxP.toLocaleString('en-IN')}`, numericPerPerson: Math.round((minP + maxP) * 0.5) };
+}
+
+function buildHybridRoutePlan(fromCity, toCity, toKey, distKm, isIntl, tier, forceHybrid = false) {
+  if (!fromCity || !toCity || fromCity.name === 'Your City') return null;
+  const key = String(toKey || slugCity(toCity.name)).toLowerCase();
+  let spec = HYBRID_GATEWAYS[key];
+  if (!spec && forceHybrid && distKm > 150) {
+    spec = {
+      hubName: 'New Delhi',
+      hubLat: 28.6139,
+      hubLon: 77.209,
+      minDistKm: 150,
+      leg1Express: 'flight',
+      leg1Base: 'train',
+      leg2Express: 'car',
+      leg2Base: 'bus',
+      note1Train: 'Express Rail / Air Link via Transit Hub',
+      note2Bus: 'Connecting Volvo AC Bus / Highway Cab',
+    };
+  }
+  if (!spec) return null;
+
+  const distToHub = haversineKm(fromCity.lat, fromCity.lon, spec.hubLat, spec.hubLon);
+  const distHubToDest = haversineKm(spec.hubLat, spec.hubLon, toCity.lat, toCity.lon);
+  const isSensible = distKm >= spec.minDistKm && distToHub > 95 && distHubToDest > 45;
+  if (!isSensible && !forceHybrid) return null;
+  if (distToHub <= 50 || distHubToDest <= 30) return null;
+
+  const mode1 = tier === 'express' ? spec.leg1Express : distToHub > 1700 ? 'flight' : spec.leg1Base;
+  const mode2 = tier === 'express' ? spec.leg2Express : spec.leg2Base;
+  const leg1Stats = computeLegStats(fromCity.lat, fromCity.lon, spec.hubLat, spec.hubLon, mode1, isIntl);
+  const leg2Stats = computeLegStats(spec.hubLat, spec.hubLon, toCity.lat, toCity.lon, mode2, isIntl);
+
+  const leg1Label = mode1 === 'flight' ? 'Flight' : mode1 === 'train' ? 'Train' : 'Bus';
+  const leg2Label = mode2 === 'flight' ? 'Flight' : mode2 === 'car' ? 'Cab' : 'Volvo AC Bus';
+
+  const totalHrsEstimate =
+    (distToHub * 1.18) / (mode1 === 'flight' ? 560 : mode1 === 'bus' ? 46 : 60) +
+    (distHubToDest * 1.18) / (mode2 === 'flight' ? 540 : mode2 === 'car' ? 52 : 46) +
+    1.2;
+
+  return {
+    recommended: true,
+    hubName: spec.hubName,
+    summary: `${leg1Label} to ${spec.hubName} + ${leg2Label} to ${toCity.name}`,
+    totalDuration: formatDurationHours(totalHrsEstimate),
+    totalCostPerPerson: leg1Stats.numericPerPerson + leg2Stats.numericPerPerson,
+    legs: [
+      {
+        from: fromCity.name,
+        to: spec.hubName,
+        fromLat: fromCity.lat,
+        fromLon: fromCity.lon,
+        toLat: spec.hubLat,
+        toLon: spec.hubLon,
+        mode: mode1,
+        duration: leg1Stats.duration,
+        priceRange: leg1Stats.priceRange,
+        numericPerPerson: leg1Stats.numericPerPerson,
+        note: mode1 === 'flight' ? `Fast Air Leg to ${spec.hubName}` : spec.note1Train,
+      },
+      {
+        from: spec.hubName,
+        to: toCity.name,
+        fromLat: spec.hubLat,
+        fromLon: spec.hubLon,
+        toLat: toCity.lat,
+        toLon: toCity.lon,
+        mode: mode2,
+        duration: leg2Stats.duration,
+        priceRange: leg2Stats.priceRange,
+        numericPerPerson: leg2Stats.numericPerPerson,
+        note: mode2 === 'flight' ? `Connecting Flight to ${toCity.name}` : spec.note2Bus,
+      },
+    ],
+  };
+}
+
+function resolveEffectiveRouteTransport(est) {
+  if (!est) return { activeMode: 'flight', hybridRoute: null, modeKey: 'auto' };
+  const modePref = selectedTransportMode || 'auto';
+  if (modePref === 'hybrid') {
+    const hybrid =
+      est.hybridRoute ||
+      (est.from && est.to
+        ? buildHybridRoutePlan(est.from, est.to, est.to.key, est.distanceKm || 500, est.isInternational, selectedTransportTier, true)
+        : null);
+    if (hybrid) {
+      return {
+        activeMode: 'hybrid',
+        hybridRoute: { ...hybrid, recommended: true },
+        modeKey: 'hybrid',
+      };
+    }
+  }
+  if (modePref === 'train' || modePref === 'bus' || modePref === 'flight' || modePref === 'car') {
+    return {
+      activeMode: modePref,
+      hybridRoute: est.hybridRoute ? { ...est.hybridRoute, recommended: false } : null,
+      modeKey: modePref,
+    };
+  }
+  if (est.hybridRoute?.recommended && est.hybridRoute?.legs?.length >= 2) {
+    return { activeMode: 'hybrid', hybridRoute: est.hybridRoute, modeKey: 'hybrid' };
+  }
+  const direct = est.activeMode || est.preferredMode || (est.isInternational || (est.distanceKm || 0) > 1500 ? 'flight' : (est.distanceKm || 0) < 120 ? 'bus' : 'train');
+  return {
+    activeMode: direct,
+    hybridRoute: est.hybridRoute || null,
+    modeKey: direct,
+  };
 }
 
 function registerCityEntry(cityObj, colorHex = 0x22d3ee) {
@@ -657,15 +1050,15 @@ function getActivePlannerInputs() {
     const startMs = Date.parse(startVal);
     const endMs = Date.parse(endVal);
     if (!Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs >= startMs) {
-      days = Math.min(21, Math.max(1, Math.round((endMs - startMs) / 86400000) + 1));
+      days = Math.min(30, Math.max(1, Math.round((endMs - startMs) / 86400000) + 1));
     }
   }
 
   const travelersVal = parseInt(document.getElementById('homeTravelers')?.value || '2', 10);
   const travelers = Number.isNaN(travelersVal) ? 2 : Math.max(1, travelersVal);
 
-  const budgetInputVal = parseInt(document.getElementById('homeBudgetInput')?.value || '30000', 10);
-  const budgetCap = Number.isNaN(budgetInputVal) ? 30000 : Math.max(2000, budgetInputVal);
+  const budgetInputVal = parseInt(document.getElementById('homeBudgetInput')?.value || '', 10);
+  const budgetCap = Number.isNaN(budgetInputVal) ? null : Math.max(2000, budgetInputVal);
 
   return { days, travelers, budgetCap, startVal, endVal };
 }
@@ -685,7 +1078,13 @@ function buildRichTripDetails(fromKey, toKey, days, travelers, budgetCap) {
   const distKm = haversineKm(fromCity.lat, fromCity.lon, toCity.lat, toCity.lon);
   const roadKm = Math.round(distKm * 1.18);
   const isIntl =
-    distKm > 2400 || ['dubai', 'singapore', 'bali', 'maldives', 'tokyo', 'london'].includes(toKey);
+    distKm > 2400 ||
+    [
+      'dubai', 'singapore', 'bali', 'maldives', 'tokyo', 'london', 'paris',
+      'istanbul', 'cairo', 'capetown', 'rome', 'zurich', 'newyork',
+      'sanfrancisco', 'toronto', 'rio', 'cusco', 'bangkok', 'seoul',
+      'sydney', 'auckland',
+    ].includes(toKey);
   const hasDirectFlight = distKm >= 240;
   const hasDirectTrain = !isIntl && roadKm >= 30;
   const hasBus = !isIntl && roadKm < 1600;
@@ -709,22 +1108,50 @@ function buildRichTripDetails(fromKey, toKey, days, travelers, budgetCap) {
   const perPersonBus = hasBus ? Math.round((busMin + busMax) * 0.5) : perPersonTrain;
   const perPersonFlight = flightMin;
 
-  let transportPerPerson = perPersonTrain;
+  const noDirectHillRail = ['manali', 'nainital', 'kasol', 'spiti', 'mussoorie', 'leh', 'coorg', 'ooty', 'munnar', 'kodaikanal', 'meghalaya'].includes(String(toKey || '').toLowerCase());
+  let preferredMode = isIntl || distKm > 1400 ? 'flight' : (roadKm < 140 || (noDirectHillRail && hasBus)) ? 'bus' : 'train';
+  let transportPerPerson = hasDirectTrain ? perPersonTrain : perPersonFlight;
   let transportLabel = isIntl ? 'Economy Flight' : hasDirectFlight ? 'Train • Bus • Flight' : 'Train • AC Bus • Cab';
   if (selectedTransportTier === 'budget') {
     transportPerPerson = perPersonBus;
-    transportLabel = hasBus ? 'AC Sleeper / Express Rail' : 'Saver Economy Flight';
+    preferredMode = hasBus ? 'bus' : hasDirectTrain ? 'train' : 'flight';
+    transportLabel = hasBus ? 'AC Sleeper / Volvo Bus' : 'Saver Economy Flight';
   } else if (selectedTransportTier === 'express') {
     transportPerPerson = hasDirectFlight ? perPersonFlight : Math.round(perPersonTrain * 1.35);
+    preferredMode = hasDirectFlight ? 'flight' : hasDirectTrain ? 'train' : 'car';
     transportLabel = hasDirectFlight ? 'Direct Express Flight' : 'Express Chair Car / Private Cab';
+  } else if (!hasDirectTrain && hasBus) {
+    preferredMode = 'bus';
+    transportPerPerson = perPersonBus;
   }
 
-  const hotelNightPerRoom = Math.round(toCity.dailyStayPerPerson * stayFactor);
-  const transportTotal = Math.round(transportPerPerson * travelers);
-  const stayTotal = Math.round(hotelNightPerRoom * nights * rooms);
-  const foodAndLocalTotal = Math.round(620 * days * travelers);
-  const activityTotal = Math.round((isIntl ? 1400 : 480) * days * travelers);
-  const estimatedTotal = transportTotal + stayTotal + foodAndLocalTotal + activityTotal;
+  const hybridRoute = buildHybridRoutePlan(fromCity, toCity, toKey, distKm, isIntl, selectedTransportTier, selectedTransportMode === 'hybrid');
+  const effectiveHybridRecommended =
+    selectedTransportMode === 'hybrid'
+      ? Boolean(hybridRoute)
+      : selectedTransportMode === 'auto'
+        ? Boolean(hybridRoute?.recommended)
+        : false;
+  const activeMode =
+    selectedTransportMode !== 'auto'
+      ? selectedTransportMode
+      : effectiveHybridRecommended
+        ? 'hybrid'
+        : preferredMode;
+
+  if (effectiveHybridRecommended && hybridRoute) {
+    transportPerPerson = hybridRoute.totalCostPerPerson || transportPerPerson;
+    transportLabel = hybridRoute.summary;
+  } else if (activeMode === 'bus' && hasBus) {
+    transportPerPerson = perPersonBus;
+    transportLabel = 'AC Volvo / Express Bus';
+  } else if (activeMode === 'train' && hasDirectTrain) {
+    transportPerPerson = perPersonTrain;
+    transportLabel = 'Superfast / Express Rail';
+  } else if (activeMode === 'flight' && hasDirectFlight) {
+    transportPerPerson = perPersonFlight;
+    transportLabel = 'Direct / Connecting Flight';
+  }
 
   const hotels = CURATED_HOTELS[toKey] || [
     { name: `${toCity.name} Traveller Stay`, tier: 'Budget', area: 'Station / Transit Hub', rating: '4.1', pricePerNight: Math.round(toCity.dailyStayPerPerson * 0.72), highlight: 'Clean budget AC rooms close to transport' },
@@ -741,6 +1168,13 @@ function buildRichTripDetails(fromKey, toKey, days, travelers, budgetCap) {
       tip: `Must-visit stop in ${toCity.name} (${toCity.tag}).`,
     }));
 
+  const extraDayThemes = [
+    'Morning Highlights & Local Markets',
+    'Scenic Viewpoints & Café Trail',
+    'Hidden Gems & Cultural Walk',
+    'Leisure Retreat & Sunset Promenade',
+    'Day Excursion & Regional Cuisine',
+  ];
   const itinerary = [];
   for (let i = 1; i <= days; i++) {
     if (i === 1) {
@@ -758,13 +1192,129 @@ function buildRichTripDetails(fromKey, toKey, days, travelers, budgetCap) {
       });
     } else {
       const spot = places[(i - 1) % places.length];
+      const cyclePass = Math.floor((i - 1) / Math.max(1, places.length));
+      const baseTitle = spot?.name || `${toCity.name} Explorer`;
+      const dayTitle = cyclePass === 0 ? baseTitle : `${toCity.name} ${extraDayThemes[(i - 2) % extraDayThemes.length]}`;
       itinerary.push({
         d: `Day ${i}`,
-        t: spot?.name || `${toCity.name} Explorer`,
-        desc: `${spot?.bestTime || 'Daytime'}: ${spot?.tip || 'Full-day local sightseeing & cafés.'}`,
+        t: dayTitle,
+        desc: cyclePass === 0
+          ? `${spot?.bestTime || 'Daytime'}: ${spot?.tip || 'Full-day local sightseeing & cafés.'}`
+          : `Extended trip focus around ${baseTitle} — ${spot?.tip || 'relaxed sightseeing, local cuisine & shopping.'}`,
       });
     }
   }
+
+  const budgetTierFood = 460 * days * travelers;
+  const budgetTierLocal = 220 * days * travelers;
+  const budgetTierAct = (isIntl ? 650 : 320) * days * travelers;
+  const shopBase = getShoppingBasePerPerson(toKey, isIntl);
+  const budgetTierShop = Math.round(shopBase * 0.65 * Math.max(1, travelers * 0.85) / 100) * 100;
+  const budgetTierMisc = Math.round(250 * days * travelers / 100) * 100;
+
+  const balancedTierFood = 620 * days * travelers;
+  const balancedTierLocal = 340 * days * travelers;
+  const balancedTierAct = (isIntl ? 1150 : 480) * days * travelers;
+  const balancedTierShop = Math.round(shopBase * Math.max(1, travelers * 0.9) / 100) * 100;
+  const balancedTierMisc = Math.round(350 * days * travelers / 100) * 100;
+
+  const expressTierFood = 950 * days * travelers;
+  const expressTierLocal = 620 * days * travelers;
+  const expressTierAct = (isIntl ? 1850 : 800) * days * travelers;
+  const expressTierShop = Math.round(shopBase * 1.85 * Math.max(1, travelers * 0.95) / 100) * 100;
+  const expressTierMisc = Math.round(550 * days * travelers / 100) * 100;
+
+  const budgetStayCost = Math.round(toCity.dailyStayPerPerson * 0.72 * nights * rooms);
+  const balancedStayCost = Math.round(toCity.dailyStayPerPerson * nights * rooms);
+  const expressStayCost = Math.round(toCity.dailyStayPerPerson * 1.55 * nights * rooms);
+
+  const balancedHybrid = buildHybridRoutePlan(fromCity, toCity, toKey, distKm, isIntl, 'balanced', selectedTransportMode === 'hybrid');
+  const expressHybrid = buildHybridRoutePlan(fromCity, toCity, toKey, distKm, isIntl, 'express', selectedTransportMode === 'hybrid');
+
+  const budgetTravelCost = Math.round((hasBus ? perPersonBus : perPersonTrain) * travelers);
+  const balancedTravelCost = Math.round(((balancedHybrid?.recommended ? balancedHybrid.totalCostPerPerson : null) || (hasDirectTrain ? perPersonTrain : perPersonBus)) * travelers);
+  const expressTravelCost = Math.round(((hasDirectFlight ? perPersonFlight : (expressHybrid?.recommended ? expressHybrid.totalCostPerPerson : Math.round(perPersonTrain * 1.45)))) * travelers);
+
+  const makeBreakdown = (trC, stC, foC, loC, siC, shC, miC) => ({
+    transport: trC,
+    stay: stC,
+    food: foC,
+    localTransit: loC,
+    sightseeing: siC,
+    shopping: shC,
+    misc: miC,
+  });
+  const sumBreakdown = (b) => b.transport + b.stay + b.food + b.localTransit + b.sightseeing + b.shopping + b.misc;
+
+  const bdBudget = makeBreakdown(budgetTravelCost, budgetStayCost, budgetTierFood, budgetTierLocal, budgetTierAct, budgetTierShop, budgetTierMisc);
+  const bdBalanced = makeBreakdown(balancedTravelCost, balancedStayCost, balancedTierFood, balancedTierLocal, balancedTierAct, balancedTierShop, balancedTierMisc);
+  const bdExpress = makeBreakdown(expressTravelCost, expressStayCost, expressTierFood, expressTierLocal, expressTierAct, expressTierShop, expressTierMisc);
+
+  const tiersObj = {
+    budget: {
+      key: 'budget',
+      badge: 'Pocket Friendly',
+      name: hasBus ? 'Budget Saver (Bus / Sleeper)' : 'Budget Saver Tier',
+      transportCost: budgetTravelCost,
+      stayCost: budgetStayCost,
+      foodCost: budgetTierFood,
+      localTransitCost: budgetTierLocal,
+      activityCost: budgetTierAct,
+      shoppingCost: budgetTierShop,
+      miscCost: budgetTierMisc,
+      costBreakdown: bdBudget,
+      total: sumBreakdown(bdBudget),
+      transportDetail: hasBus ? 'Volvo AC / Express Sleeper Bus or 2S Rail' : 'Saver Economy Air / Rail',
+      stayDetail: `${hotels[0]?.name || `${toCity.name} Traveller Stay`} (${hotels[0]?.tier || 'Budget'})`,
+      foodDetail: 'Street food hubs, local thalis & self-guided walks',
+      activitiesDetail: 'Free public ghats, markets & sunset viewpoints',
+    },
+    balanced: {
+      key: 'balanced',
+      badge: 'Most Popular',
+      name: balancedHybrid?.recommended ? 'AI Balanced (Hybrid + Boutique)' : isIntl ? 'AI Balanced Standard' : 'AI Balanced (3AC / Bus + Stay)',
+      transportCost: balancedTravelCost,
+      stayCost: balancedStayCost,
+      foodCost: balancedTierFood,
+      localTransitCost: balancedTierLocal,
+      activityCost: balancedTierAct,
+      shoppingCost: balancedTierShop,
+      miscCost: balancedTierMisc,
+      costBreakdown: bdBalanced,
+      total: sumBreakdown(bdBalanced),
+      transportDetail: balancedHybrid?.recommended ? balancedHybrid.summary : isIntl ? 'Round-Trip Economy Flight + Local Metro' : '3AC Express Train / AC Chair Car',
+      stayDetail: `${hotels[1]?.name || toCity.hotelName || `${toCity.name} Central`} (${hotels[1]?.tier || 'Mid-Range'})`,
+      foodDetail: 'Curated local cafés, breakfast-included hotel & rides',
+      activitiesDetail: 'Entry passes for top 3–4 attractions & heritage tours',
+    },
+    express: {
+      key: 'express',
+      badge: 'Comfort & Luxury',
+      name: hasDirectFlight ? 'Premium Luxury (Flight + Resort)' : 'Comfort Luxury (Private Cab + Resort)',
+      transportCost: expressTravelCost,
+      stayCost: expressStayCost,
+      foodCost: expressTierFood,
+      localTransitCost: expressTierLocal,
+      activityCost: expressTierAct,
+      shoppingCost: expressTierShop,
+      miscCost: expressTierMisc,
+      costBreakdown: bdExpress,
+      total: sumBreakdown(bdExpress),
+      transportDetail: hasDirectFlight ? 'Direct / Fast Flight + Private Airport Transfer' : 'Chauffeured Private SUV / 1AC / 2AC Express',
+      stayDetail: `${hotels[2]?.name || `${toCity.name} Grand Resort`} (${hotels[2]?.tier || 'Premium'})`,
+      foodDetail: 'Fine dining, rooftop dinners & private local cab',
+      activitiesDetail: 'Guided excursions, ropeways/cruises & VIP passes',
+    },
+  };
+
+  const activeTierObj = tiersObj[selectedTransportTier] || tiersObj.balanced;
+  const hotelNightPerRoom = Math.round(activeTierObj.stayCost / Math.max(1, nights * rooms));
+  const transportTotal = activeTierObj.transportCost;
+  const stayTotal = activeTierObj.stayCost;
+  const foodAndLocalTotal = activeTierObj.foodCost + activeTierObj.localTransitCost;
+  const activityTotal = activeTierObj.activityCost + activeTierObj.shoppingCost + activeTierObj.miscCost;
+  const estimatedTotal = activeTierObj.total;
+  const effectiveCap = budgetCap || tiersObj.balanced.total;
 
   return {
     title: `${fromCity.name} → ${toCity.name} (${days} Days)`,
@@ -773,9 +1323,9 @@ function buildRichTripDetails(fromKey, toKey, days, travelers, budgetCap) {
     days,
     nights,
     travelers,
-    budgetCap,
+    budgetCap: effectiveCap,
     estimatedTotal,
-    delta: budgetCap - estimatedTotal,
+    delta: effectiveCap - estimatedTotal,
     distanceKm: roadKm,
     isInternational: isIntl,
     terrainPreset: toCity.terrainPreset || 'canyon',
@@ -788,7 +1338,11 @@ function buildRichTripDetails(fromKey, toKey, days, travelers, budgetCap) {
     stayTotal,
     foodAndLocalTotal,
     activityTotal,
+    costBreakdown: activeTierObj.costBreakdown,
     summary: toCity.desc,
+    activeMode,
+    preferredMode,
+    hybridRoute: hybridRoute ? { ...hybridRoute, recommended: effectiveHybridRecommended } : null,
     transport: {
       train: {
         available: hasDirectTrain,
@@ -815,26 +1369,7 @@ function buildRichTripDetails(fromKey, toKey, days, travelers, budgetCap) {
     hotels,
     places,
     itinerary,
-    tiers: {
-      budget: {
-        name: hasBus ? 'Value Express (Train / Bus)' : 'Saver Economy Tier',
-        transportCost: perPersonBus * travelers,
-        stayCost: Math.round(toCity.dailyStayPerPerson * 0.72 * nights * rooms),
-        total: Math.round(perPersonBus * travelers + toCity.dailyStayPerPerson * 0.72 * nights * rooms + (520 + 400) * days * travelers),
-      },
-      balanced: {
-        name: isIntl ? 'AI Balanced Tier' : 'AI Balanced (3AC Train + Stay)',
-        transportCost: perPersonTrain * travelers,
-        stayCost: Math.round(toCity.dailyStayPerPerson * nights * rooms),
-        total: Math.round(perPersonTrain * travelers + toCity.dailyStayPerPerson * nights * rooms + (620 + (isIntl ? 1400 : 480)) * days * travelers),
-      },
-      express: {
-        name: hasDirectFlight ? 'Express Luxury (Flight + Resort)' : 'Priority Fast Cab + Resort',
-        transportCost: (hasDirectFlight ? perPersonFlight : Math.round(perPersonTrain * 1.4)) * travelers,
-        stayCost: Math.round(toCity.dailyStayPerPerson * 1.55 * nights * rooms),
-        total: Math.round((hasDirectFlight ? perPersonFlight : Math.round(perPersonTrain * 1.4)) * travelers + toCity.dailyStayPerPerson * 1.55 * nights * rooms + (900 + (isIntl ? 1850 : 750)) * days * travelers),
-      },
-    },
+    tiers: tiersObj,
   };
 }
 
@@ -844,10 +1379,11 @@ function getActiveRouteDetails(allowDestOnly = false) {
   const routeKey = `${activeOriginKey || 'origin'}->${activeDestKey}`;
   const cached = customTripDetails[routeKey];
   if (cached && cached.days === inputs.days && cached.travelers === inputs.travelers) {
+    const resolvedCap = inputs.budgetCap || cached.budgetCap || cached.estimatedTotal;
     return {
       ...cached,
-      delta: inputs.budgetCap - cached.estimatedTotal,
-      budgetCap: inputs.budgetCap,
+      budgetCap: resolvedCap,
+      delta: resolvedCap - cached.estimatedTotal,
     };
   }
   return buildRichTripDetails(activeOriginKey, activeDestKey, inputs.days, inputs.travelers, inputs.budgetCap);
@@ -979,6 +1515,7 @@ function setGlobePinMode(mode) {
 }
 
 async function onCityInputChanged(role, rawValue) {
+  selectedTransportMode = 'auto';
   const clean = String(rawValue || '').trim();
   if (!clean) {
     if (role === 'from') activeOriginKey = null;
@@ -1018,6 +1555,7 @@ async function onCityInputChanged(role, rawValue) {
 }
 
 async function selectCustomQuickRoute(fromName, toName) {
+  selectedTransportMode = 'auto';
   const [fKey, tKey] = await Promise.all([
     resolveCityToKey(fromName, 0xfbbf24),
     resolveCityToKey(toName, 0x22d3ee),
@@ -1033,6 +1571,7 @@ async function selectCustomQuickRoute(fromName, toName) {
 }
 
 function swapRouteCities() {
+  selectedTransportMode = 'auto';
   if (!activeOriginKey && !activeDestKey) {
     showToast('Select Origin and Destination cities first.');
     return;
@@ -1054,6 +1593,7 @@ function swapRouteCities() {
 
 function selectHeroRoutePill(destKey) {
   if (!CITY_CATALOG[destKey]) return;
+  selectedTransportMode = 'auto';
   if (activeOriginKey && destKey === activeOriginKey) activeOriginKey = activeDestKey || null;
   activeDestKey = destKey;
 
@@ -1068,6 +1608,7 @@ function selectHeroRoutePill(destKey) {
 }
 
 window.onHero3DRouteChange = function (fromKey, toKey, role) {
+  selectedTransportMode = 'auto';
   if (fromKey === null) activeOriginKey = null;
   else if (fromKey && CITY_CATALOG[fromKey]) activeOriginKey = fromKey;
 
@@ -1076,6 +1617,7 @@ window.onHero3DRouteChange = function (fromKey, toKey, role) {
 
   syncCityInputValues();
   highlightHeroPills();
+  syncActiveRouteTo3DGlobe(true);
   updatePlannerCalculations();
   if (activeHomeMode !== 'plan') renderHomeModePanel(activeHomeMode);
 
@@ -1104,10 +1646,23 @@ function openActiveHeroTerrain() {
     showToast('Select a Destination city first (or click a Globe pin) to open 3D Scene View!');
     return;
   }
+  const resolved = resolveEffectiveRouteTransport(trip);
+  const cachedWeather = CITY_WEATHER_CACHE[activeDestKey] || null;
+  const safeWeather =
+    cachedWeather ||
+    (trip.weather && String(trip.weather.city || '').toLowerCase() === String(trip.to?.name || '').toLowerCase()
+      ? trip.weather
+      : null);
+  const enriched = {
+    ...trip,
+    activeMode: resolved.activeMode,
+    hybridRoute: resolved.hybridRoute,
+    weather: safeWeather,
+  };
   const title = activeOriginKey
     ? `${trip.from.name} → ${trip.to.name} • 3D Route`
     : `${trip.to.name} • 3D Scene Preview`;
-  window.TripPlanner3D?.openTerrain(activeDestKey, title, trip);
+  window.TripPlanner3D?.openTerrain(activeDestKey, title, enriched);
 }
 
 function openActiveHeroDrawer(initialTab = 'all') {
@@ -1127,9 +1682,65 @@ function open3DTerrainModal(tripKey, customTitle, customTripData) {
     showToast('Select a Destination city first to explore its 3D scene.');
     return;
   }
-  const details = customTripData || customTripDetails[key] || customTripDetails[`${activeOriginKey || 'origin'}->${key}`];
-  window.TripPlanner3D?.openTerrain(key, customTitle, details);
+  let details =
+    customTripData ||
+    (activeDestKey === key ? getActiveRouteDetails(true) : null) ||
+    customTripDetails[key] ||
+    customTripDetails[`${activeOriginKey || 'origin'}->${key}`];
+  if (!details && CITY_CATALOG[key]) {
+    details = buildRichTripDetails(activeOriginKey || null, key, getActivePlannerInputs().days, getActivePlannerInputs().travelers, getActivePlannerInputs().budgetCap);
+  }
+  if (details) {
+    const resolved = resolveEffectiveRouteTransport(details);
+    const cachedWeather = CITY_WEATHER_CACHE[key] || null;
+    const safeWeather =
+      cachedWeather ||
+      (details.weather && String(details.weather.city || '').toLowerCase() === String(details.to?.name || CITY_CATALOG[key]?.name || '').toLowerCase()
+        ? details.weather
+        : null);
+    details = {
+      ...details,
+      activeMode: selectedTransportMode !== 'auto' ? resolved.activeMode : (details.activeMode || resolved.activeMode),
+      hybridRoute: selectedTransportMode !== 'auto' ? resolved.hybridRoute : (details.hybridRoute || resolved.hybridRoute),
+      weather: safeWeather,
+    };
+  }
+  const resolvedTitle = customTitle || (details?.from?.name && details?.to?.name
+    ? `${details.from.name} → ${details.to.name} • 3D Route`
+    : `${CITY_CATALOG[key]?.name || key} • 3D Scene Preview`);
+  window.TripPlanner3D?.openTerrain(key, resolvedTitle, details);
 }
+
+function setRouteTransportMode(mode) {
+  const normalized = ['auto', 'hybrid', 'train', 'bus', 'flight', 'car'].includes(mode) ? mode : 'auto';
+  selectedTransportMode = normalized;
+  const routeKey = `${activeOriginKey || 'origin'}->${activeDestKey || ''}`;
+  const activeKey = activeDrawerTripKey || routeKey;
+  [routeKey, activeKey].forEach((k) => {
+    const target = k ? customTripDetails[k] : null;
+    if (!target || normalized === 'auto') return;
+    target.activeMode = normalized;
+    if (normalized === 'hybrid') {
+      if (!target.hybridRoute && target.from && target.to) {
+        target.hybridRoute = buildHybridRoutePlan(target.from, target.to, target.to.key, target.distanceKm || 500, target.isInternational, selectedTransportTier, true);
+      }
+      if (target.hybridRoute) target.hybridRoute.recommended = true;
+    } else if (target.hybridRoute) {
+      target.hybridRoute.recommended = false;
+    }
+  });
+  syncActiveRouteTo3DGlobe(true);
+  updatePlannerCalculations();
+  const drawer = document.getElementById('itineraryDrawer');
+  if (drawer && !drawer.classList.contains('translate-x-full')) {
+    const activeData = customTripDetails[activeKey] || customTripDetails[routeKey] || getActiveRouteDetails(true);
+    if (activeData) renderInspectorBody(activeData);
+  }
+  if (activeHomeMode !== 'plan') renderHomeModePanel(activeHomeMode);
+  const label = normalized === 'hybrid' ? 'Hybrid Multi-Leg' : normalized === 'auto' ? 'Smart Auto' : normalized.toUpperCase();
+  showToast(`3D Travel Mode switched to ${label}!`);
+}
+window.setRouteTransportMode = setRouteTransportMode;
 
 function close3DTerrainModal() {
   window.TripPlanner3D?.closeTerrain();
@@ -1151,7 +1762,7 @@ function updateWeatherUI(weatherObj, cityKey) {
   }
 
   const activeDetails = customTripDetails[activeDrawerTripKey];
-  if (activeDetails && (activeDetails.to?.key === key || key === activeDestKey)) {
+  if (activeDetails && activeDetails.to?.key === key) {
     activeDetails.weather = weatherObj;
     const drawer = document.getElementById('itineraryDrawer');
     if (drawer && !drawer.classList.contains('translate-x-full')) {
@@ -1237,7 +1848,7 @@ function updatePlannerCalculations() {
     if (tPlaces) tPlaces.innerText = 'Top attractions & local gems load after choosing a city.';
     if (tBudget) {
       tBudget.className = 'text-xs text-slate-600 font-semibold';
-      tBudget.innerText = 'Budget fit vs your cap will be calculated automatically.';
+      tBudget.innerText = 'Select cities to see Budget, Balanced & Luxury packages.';
     }
     if (itTitle) itTitle.innerText = 'Interactive Day-by-Day Itinerary';
     if (itList) {
@@ -1267,12 +1878,16 @@ function updatePlannerCalculations() {
   if (pickTitle) pickTitle.innerText = routeTitle;
   if (pickDays) pickDays.innerHTML = `<i class="fa-regular fa-clock mr-1"></i>${est.days} Days`;
   if (pickPeople) pickPeople.innerHTML = `<i class="fa-solid fa-user-group mr-1"></i>${est.travelers} ${est.travelers === 1 ? 'Person' : 'People'}`;
-  if (pickBudget) pickBudget.innerText = hasOrigin ? `${formatINR(est.estimatedTotal)} (Est.)` : 'Set Origin for fare';
+  const tierMinTotal = est.tiers?.budget?.total || est.estimatedTotal;
+  const tierMaxTotal = est.tiers?.express?.total || Math.round(est.estimatedTotal * 1.65);
+  if (pickBudget) pickBudget.innerText = hasOrigin ? `${formatINR(tierMinTotal)} – ${formatINR(tierMaxTotal)} (3 Tiers)` : 'Set Origin for tiers';
   if (pickDesc) pickDesc.innerText = est.summary || toCity.desc;
 
   if (tTransport) {
     if (!hasOrigin) {
       tTransport.innerText = 'Enter a From city above to compare Train, Flight & Bus times.';
+    } else if (est.hybridRoute?.recommended && est.hybridRoute?.legs?.length >= 2) {
+      tTransport.innerText = `Hybrid: ${est.hybridRoute.summary} (~${est.hybridRoute.totalDuration})`;
     } else {
       const trainInfo = est.transport?.train?.available ? `Train ${est.transport.train.duration}` : '';
       const busInfo = est.transport?.bus?.available ? `Bus ${est.transport.bus.duration}` : '';
@@ -1292,13 +1907,13 @@ function updatePlannerCalculations() {
   if (tBudget) {
     if (!hasOrigin) {
       tBudget.className = 'text-xs text-slate-600 font-semibold';
-      tBudget.innerText = 'Enter an Origin city to calculate full route budget fit.';
-    } else if (est.delta >= 0) {
-      tBudget.className = 'text-xs text-emerald-600 font-semibold';
-      tBudget.innerText = `${formatINR(est.estimatedTotal)} (${formatINR(est.delta)} under budget)`;
+      tBudget.innerText = 'Enter an Origin city to view all budget tiers & packages.';
+    } else if (est.tiers?.budget && est.tiers?.balanced && est.tiers?.express) {
+      tBudget.className = 'text-xs text-indigo-600 font-bold';
+      tBudget.innerText = `Budget ${formatINR(est.tiers.budget.total)} • Balanced ${formatINR(est.tiers.balanced.total)} • Luxury ${formatINR(est.tiers.express.total)}`;
     } else {
-      tBudget.className = 'text-xs text-amber-500 font-semibold';
-      tBudget.innerText = `${formatINR(est.estimatedTotal)} (${formatINR(Math.abs(est.delta))} over budget)`;
+      tBudget.className = 'text-xs text-emerald-600 font-semibold';
+      tBudget.innerText = `Est. ${formatINR(est.estimatedTotal)} • Click to view all options`;
     }
   }
 
@@ -1310,9 +1925,8 @@ function updatePlannerCalculations() {
     const labelColors = ['text-indigo-600', 'text-cyan-600', 'text-emerald-600', 'text-amber-600', 'text-pink-600'];
 
     itList.innerHTML = (est.itinerary || [])
-      .slice(0, 5)
       .map((item, idx) => {
-        const isLast = idx === Math.min(est.itinerary.length, 5) - 1;
+        const isLast = idx === (est.itinerary || []).length - 1;
         return `
           <div class="relative pl-6 ${isLast ? '' : 'pb-4 border-l-2 ' + colors[idx % colors.length]}">
             <span class="absolute -left-[9px] top-0.5 w-4 h-4 rounded-full ${dotBgs[idx % dotBgs.length]} text-white text-[9px] font-bold flex items-center justify-center">${idx + 1}</span>
@@ -1325,19 +1939,16 @@ function updatePlannerCalculations() {
 }
 
 function selectHomeMode(mode, btn) {
-  activeHomeMode = mode || 'plan';
-  document.querySelectorAll('.home-mode-btn').forEach((b) => {
-    const active = b.dataset.mode === activeHomeMode;
-    b.classList.toggle('bg-indigo-600', active);
-    b.classList.toggle('text-white', active);
-    b.classList.toggle('shadow-sm', active);
-    b.classList.toggle('bg-slate-100', !active);
-    b.classList.toggle('text-slate-600', !active);
-  });
-  if (!btn) {
-    document.getElementById('homeModePanel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const nextMode = mode || 'plan';
+  if (!btn && nextMode !== 'plan' && activeHomeMode === nextMode) {
+    activeHomeMode = 'plan';
+  } else {
+    activeHomeMode = nextMode;
   }
   renderHomeModePanel(activeHomeMode);
+  if (activeHomeMode !== 'plan') {
+    document.getElementById('homeModePanel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 }
 
 function setTransportTier(tier) {
@@ -1346,9 +1957,22 @@ function setTransportTier(tier) {
     return;
   }
   selectedTransportTier = tier;
-  delete customTripDetails[`${activeOriginKey}->${activeDestKey}`];
+  const rKey = `${activeOriginKey}->${activeDestKey}`;
+  delete customTripDetails[rKey];
+  delete customBudgetLimitsByRoute[rKey];
+  syncActiveRouteTo3DGlobe(true);
   updatePlannerCalculations();
   renderHomeModePanel(activeHomeMode);
+  const drawer = document.getElementById('itineraryDrawer');
+  if (drawer && !drawer.classList.contains('translate-x-full')) {
+    const freshData = getActiveRouteDetails(true);
+    if (freshData) {
+      customTripDetails[activeDrawerTripKey || rKey] = freshData;
+      const metaEl = document.getElementById('drawerMetaSummary');
+      if (metaEl) metaEl.innerText = `${freshData.days} Days • ${freshData.travelers} Travelers • Est. ${formatINR(freshData.estimatedTotal)}`;
+      renderInspectorBody(freshData);
+    }
+  }
   showToast(`Applied ${tier.toUpperCase()} tier to ${getCity(activeOriginKey)?.name || ''} → ${getCity(activeDestKey)?.name || ''}!`);
 }
 
@@ -1359,14 +1983,10 @@ function autoOptimizeBudget() {
   }
   selectedTransportTier = 'budget';
   delete customTripDetails[`${activeOriginKey}->${activeDestKey}`];
-  const est = getActiveRouteDetails();
-  if (est && est.estimatedTotal > est.budgetCap) {
-    const budgetEl = document.getElementById('homeBudgetInput');
-    if (budgetEl) budgetEl.value = Math.ceil(est.estimatedTotal / 1000) * 1000;
-  }
+  syncActiveRouteTo3DGlobe(true);
   updatePlannerCalculations();
   renderHomeModePanel('budget');
-  showToast('Budget Agent optimized transport & stay for best savings!');
+  showToast('Budget Saver tier highlighted — compare all packages below!');
 }
 
 function renderHomeModePanel(mode) {
@@ -1464,43 +2084,355 @@ function renderHomeModePanel(mode) {
           .join('')}
       </div>`;
   } else if (mode === 'budget') {
-    const pct = Math.min(120, Math.round((est.estimatedTotal / Math.max(1, est.budgetCap)) * 100));
-    const over = est.delta < 0;
+    const tierModel = buildRichTripDetails(activeOriginKey, activeDestKey, est.days, est.travelers, null).tiers;
+    const budgetEntries = [
+      { key: 'budget', accent: 'emerald', ...tierModel.budget },
+      { key: 'balanced', accent: 'indigo', ...tierModel.balanced },
+      { key: 'express', accent: 'amber', ...tierModel.express },
+    ];
     panel.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h4 class="text-sm font-extrabold text-slate-900">Budget Agent Live Allocation • ${escapeHTML(routeTitle)}</h4>
-          <p class="text-xs ${over ? 'text-amber-500 font-bold' : 'text-emerald-600 font-semibold'}">
-            ${over ? `${formatINR(Math.abs(est.delta))} above target (${formatINR(est.budgetCap)})` : `${formatINR(est.delta)} safe buffer remaining under ${formatINR(est.budgetCap)}`}
-          </p>
+          <h4 class="text-sm font-extrabold text-slate-900">All Budget Options • ${escapeHTML(routeTitle)} (${est.days} Days • ${est.travelers} ${est.travelers === 1 ? 'Person' : 'People'})</h4>
+          <p class="text-xs text-slate-500">Pick any budget level below — click Customize in Sidebar to allocate exact Spend Limits (Food, Shopping, Travel...)</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="autoOptimizeBudget()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Auto-Optimize Budget</button>
+          <button type="button" onclick="openActiveHeroDrawer('budget')" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold">Open Budget Manager</button>
           <button type="button" onclick="selectHomeMode('plan')" class="text-xs font-bold text-slate-500 hover:text-indigo-500">✕</button>
         </div>
       </div>
-      <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden mb-4">
-        <div class="h-full ${over ? 'bg-amber-500' : 'bg-emerald-500'} transition-all duration-300" style="width:${Math.min(100, pct)}%"></div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        ${budgetEntries
+          .map((b) => {
+            const isActive = selectedTransportTier === b.key;
+            const perPerson = Math.round(b.total / Math.max(1, est.travelers));
+            const bd = b.costBreakdown || {};
+            return `
+            <div class="p-4 rounded-2xl border-2 ${isActive ? 'border-cyan-400 bg-indigo-50/70 shadow-md' : 'border-slate-200 bg-slate-50/70'} flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">${escapeHTML(b.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-cyan-500 text-slate-950' : 'bg-indigo-100 text-indigo-700'}">${escapeHTML(b.badge)}</span>
+                </div>
+                <div>
+                  <div class="text-xl font-extrabold text-indigo-600">${formatINR(b.total)}</div>
+                  <div class="text-[11px] text-slate-500 font-semibold">${formatINR(perPerson)} / person • Total for ${est.travelers} ${est.travelers === 1 ? 'traveler' : 'travelers'}</div>
+                </div>
+                <ul class="space-y-1 text-[11px] text-slate-700 border-t border-slate-200/80 pt-2">
+                  <li><strong class="text-slate-900">Transport (${formatINR(bd.transport ?? b.transportCost)}):</strong> ${escapeHTML(b.transportDetail)}</li>
+                  <li><strong class="text-slate-900">Stay (${formatINR(bd.stay ?? b.stayCost)}):</strong> ${escapeHTML(b.stayDetail)}</li>
+                  <li><strong class="text-slate-900">Food (${formatINR(bd.food ?? b.foodCost)}):</strong> ${escapeHTML(b.foodDetail)}</li>
+                  <li><strong class="text-slate-900">Local Cab (${formatINR(bd.localTransit ?? 0)}):</strong> Station/local transfers</li>
+                  <li><strong class="text-slate-900">Sightseeing (${formatINR(bd.sightseeing ?? b.activityCost)}):</strong> ${escapeHTML(b.activitiesDetail)}</li>
+                  <li><strong class="text-slate-900">Shopping (${formatINR(bd.shopping ?? 0)}) • Misc (${formatINR(bd.misc ?? 0)})</strong></li>
+                </ul>
+              </div>
+              <button type="button" onclick="setTransportTier('${b.key}')" class="w-full py-2.5 rounded-xl text-xs font-bold transition ${
+                isActive ? 'bg-emerald-600 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+              }">${isActive ? 'Active Budget Option ✓' : `Choose ${formatINR(b.total)} Plan`}</button>
+            </div>`;
+          })
+          .join('')}
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-100">
-          <div class="text-slate-500 font-semibold">Transport (${est.travelers}x)</div>
-          <div class="text-sm font-extrabold text-slate-900 mt-0.5">${formatINR(est.transportTotal || Math.round(est.estimatedTotal * 0.25))}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-100">
-          <div class="text-slate-500 font-semibold">Stays (${Math.max(1, est.days - 1)} Nights)</div>
-          <div class="text-sm font-extrabold text-slate-900 mt-0.5">${formatINR(est.stayTotal || Math.round(est.estimatedTotal * 0.42))}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-pink-50/70 border border-pink-100">
-          <div class="text-slate-500 font-semibold">Food & Local Cab</div>
-          <div class="text-sm font-extrabold text-slate-900 mt-0.5">${formatINR(est.foodAndLocalTotal || Math.round(est.estimatedTotal * 0.2))}</div>
-        </div>
-        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
-          <div class="text-slate-500 font-semibold">Activities & Passes</div>
-          <div class="text-sm font-extrabold text-slate-900 mt-0.5">${formatINR(est.activityTotal || Math.round(est.estimatedTotal * 0.13))}</div>
-        </div>
-      </div>`;
+      ${(() => {
+        const bd = est.costBreakdown || getAiCostBreakdownForTrip(est);
+        return `
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs pt-2 border-t border-slate-200/70">
+          ${BUDGET_CATEGORIES.map((cat) => `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500 font-semibold truncate">${escapeHTML(cat.label)}</div>
+              <div class="text-xs font-extrabold text-slate-900 mt-0.5">${formatINR(bd[cat.key] || 0)}</div>
+            </div>`).join('')}
+        </div>`;
+      })()}`;
   }
+}
+
+/* ==================== CATEGORY SPEND SPLIT & BUDGET MANAGER ==================== */
+function getAiCostBreakdownForTrip(data) {
+  if (!data) {
+    return { transport: 0, stay: 0, food: 0, localTransit: 0, sightseeing: 0, shopping: 0, misc: 0 };
+  }
+  const cb = data.costBreakdown;
+  if (cb && typeof cb.transport === 'number' && typeof cb.shopping === 'number') {
+    return {
+      transport: Math.max(0, Math.round(cb.transport || 0)),
+      stay: Math.max(0, Math.round(cb.stay || 0)),
+      food: Math.max(0, Math.round(cb.food || 0)),
+      localTransit: Math.max(0, Math.round(cb.localTransit || 0)),
+      sightseeing: Math.max(0, Math.round(cb.sightseeing || 0)),
+      shopping: Math.max(0, Math.round(cb.shopping || 0)),
+      misc: Math.max(0, Math.round(cb.misc || 0)),
+    };
+  }
+  const est = Math.max(4000, Math.round(Number(data.estimatedTotal || 18000)));
+  const tr = Math.round(Number(data.transportTotal || est * 0.25));
+  const st = Math.round(Number(data.stayTotal || est * 0.36));
+  const rem = Math.max(1000, est - tr - st);
+  return {
+    transport: tr,
+    stay: st,
+    food: Math.round(rem * 0.34),
+    localTransit: Math.round(rem * 0.16),
+    sightseeing: Math.round(rem * 0.22),
+    shopping: Math.round(rem * 0.18),
+    misc: Math.max(0, est - tr - st - Math.round(rem * 0.34) - Math.round(rem * 0.16) - Math.round(rem * 0.22) - Math.round(rem * 0.18)),
+  };
+}
+
+function getRouteBudgetStoreKey(data) {
+  return activeDrawerTripKey || `${data?.from?.key || activeOriginKey || 'origin'}->${data?.to?.key || activeDestKey || 'dest'}`;
+}
+
+function getOrInitCustomCategoryBudgets(data) {
+  const aiBd = getAiCostBreakdownForTrip(data);
+  const storeKey = getRouteBudgetStoreKey(data);
+  if (!customBudgetLimitsByRoute[storeKey]) {
+    if (data?.customBudget && typeof data.customBudget === 'object') {
+      const seeded = {};
+      BUDGET_CATEGORIES.forEach((cat) => {
+        const v = Number(data.customBudget[cat.key]);
+        seeded[cat.key] = Number.isFinite(v) && v >= 0 ? Math.round(v) : Number(aiBd[cat.key] || 0);
+      });
+      customBudgetLimitsByRoute[storeKey] = seeded;
+    } else {
+      customBudgetLimitsByRoute[storeKey] = { ...aiBd };
+    }
+  }
+  const stored = customBudgetLimitsByRoute[storeKey];
+  data.customBudget = stored;
+  return { aiBd, customBd: stored, storeKey };
+}
+
+function computeBudgetSummaryTotals(aiBd, customBd) {
+  let aiTotal = 0;
+  let customTotal = 0;
+  for (const cat of BUDGET_CATEGORIES) {
+    aiTotal += Number(aiBd[cat.key] || 0);
+    customTotal += Number(customBd[cat.key] || 0);
+  }
+  return { aiTotal, customTotal, diff: customTotal - aiTotal };
+}
+
+function resolveTripPlannedBudget(details, explicitBudgetCap = 0) {
+  const aiEst = Math.round(Number(details?.estimatedTotal || 0));
+  let customTotal = 0;
+  if (details?.customBudget && typeof details.customBudget === 'object') {
+    for (const cat of BUDGET_CATEGORIES) {
+      customTotal += Math.max(0, Math.round(Number(details.customBudget[cat.key] || 0)));
+    }
+  }
+  if (customTotal > 0) return customTotal;
+  const capNum = Math.round(Number(explicitBudgetCap || 0));
+  if (capNum > 0) return capNum;
+  const detailCap = Math.round(Number(details?.budgetCap || 0));
+  if (detailCap > 0) return detailCap;
+  return Math.max(0, aiEst);
+}
+
+function getTripCardCostSubHtml(aiEst, plannedBudget) {
+  const savedDelta = aiEst - plannedBudget;
+  if (savedDelta > 0) {
+    return `${formatINR(aiEst)} <span class="text-[11px] text-emerald-600 font-semibold">• Planned ${formatINR(plannedBudget)}</span>`;
+  }
+  if (savedDelta < 0) {
+    return `${formatINR(aiEst)} <span class="text-[11px] text-amber-600 font-semibold">• Planned ${formatINR(plannedBudget)}</span>`;
+  }
+  return `${formatINR(aiEst)} <span class="text-[11px] text-indigo-600 font-semibold">• Planned ${formatINR(plannedBudget)}</span>`;
+}
+
+function syncSavedCardBudgetDisplay(tripKey, details) {
+  if (!tripKey || !details) return;
+  const card = document.querySelector(`.trip-card-item[data-trip-id="${tripKey}"]`);
+  if (!card) return;
+  const priceEl = card.querySelector('.trip-card-cost-line');
+  const aiEst = Math.round(Number(details.estimatedTotal || 0));
+  const planned = resolveTripPlannedBudget(details, details.budgetCap);
+  details.budgetCap = planned;
+  if (priceEl) priceEl.innerHTML = getTripCardCostSubHtml(aiEst, planned);
+}
+
+function syncBudgetManagerDomInPlace(aiBd, customBd, travelersCount) {
+  const { aiTotal, customTotal, diff } = computeBudgetSummaryTotals(aiBd, customBd);
+  const travelers = Math.max(1, Number(travelersCount || 2));
+
+  const customTotalEl = document.getElementById('bmCustomTotalVal');
+  const perPersonEl = document.getElementById('bmCustomPerPersonVal');
+  const diffBadgeEl = document.getElementById('bmOverallDiffBadge');
+  const barSegWrap = document.getElementById('bmSplitBar');
+
+  if (customTotalEl) customTotalEl.innerText = formatINR(customTotal);
+  if (perPersonEl) perPersonEl.innerText = `${formatINR(Math.round(customTotal / travelers))} / person`;
+  if (diffBadgeEl) {
+    if (diff === 0) {
+      diffBadgeEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-700';
+      diffBadgeEl.innerText = 'Matches AI Estimate';
+    } else if (diff > 0) {
+      diffBadgeEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700';
+      diffBadgeEl.innerText = `+${formatINR(diff)} Buffer Over AI`;
+    } else {
+      diffBadgeEl.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
+      diffBadgeEl.innerText = `${formatINR(Math.abs(diff))} Saved vs AI`;
+    }
+  }
+
+  if (barSegWrap) {
+    const denom = Math.max(1, customTotal);
+    barSegWrap.innerHTML = BUDGET_CATEGORIES.map((cat) => {
+      const val = Number(customBd[cat.key] || 0);
+      const pct = Math.max(0, (val / denom) * 100);
+      if (pct <= 0) return '';
+      return `<div title="${cat.label}: ${formatINR(val)} (${pct.toFixed(1)}%)" style="width:${pct.toFixed(2)}%;background:${cat.color};" class="h-full transition-all duration-200"></div>`;
+    }).join('');
+  }
+
+  BUDGET_CATEGORIES.forEach((cat) => {
+    const aiVal = Number(aiBd[cat.key] || 0);
+    const curVal = Number(customBd[cat.key] || 0);
+    const sharePct = Math.round((curVal / Math.max(1, customTotal)) * 100);
+    const d = curVal - aiVal;
+
+    const shareEl = document.getElementById(`bmShare_${cat.key}`);
+    const deltaEl = document.getElementById(`bmDelta_${cat.key}`);
+    if (shareEl) shareEl.innerText = `${sharePct}% share`;
+    if (deltaEl) {
+      if (d === 0) {
+        deltaEl.className = 'text-[10px] font-bold text-slate-500';
+        deltaEl.innerText = 'Matches AI';
+      } else if (d > 0) {
+        deltaEl.className = 'text-[10px] font-bold text-emerald-600';
+        deltaEl.innerText = `+${formatINR(d)} extra`;
+      } else {
+        deltaEl.className = 'text-[10px] font-bold text-amber-600';
+        deltaEl.innerText = `${formatINR(Math.abs(d))} tight`;
+      }
+    }
+  });
+}
+
+function updateCategoryBudget(catKey, rawValue, sourceType = 'number') {
+  const data = customTripDetails[activeDrawerTripKey] || getActiveRouteDetails(true);
+  if (!data) return;
+  const { aiBd, customBd } = getOrInitCustomCategoryBudgets(data);
+  const parsed = Math.max(0, Math.round(Number(rawValue) || 0));
+  customBd[catKey] = parsed;
+  data.customBudget = customBd;
+
+  const numEl = document.getElementById(`bmInput_${catKey}`);
+  const rangeEl = document.getElementById(`bmRange_${catKey}`);
+  if (sourceType !== 'number' && numEl) numEl.value = String(parsed);
+  if (sourceType !== 'range' && rangeEl) {
+    if (parsed > Number(rangeEl.max)) rangeEl.max = String(Math.ceil(parsed / 5000) * 5000);
+    rangeEl.value = String(parsed);
+  }
+  syncBudgetManagerDomInPlace(aiBd, customBd, data.travelers);
+  const { customTotal } = computeBudgetSummaryTotals(aiBd, customBd);
+  data.budgetCap = customTotal;
+  syncSavedCardBudgetDisplay(activeDrawerTripKey, data);
+  refreshTripCounts();
+}
+window.updateCategoryBudget = updateCategoryBudget;
+
+function resetCategoryBudgets() {
+  const data = customTripDetails[activeDrawerTripKey] || getActiveRouteDetails(true);
+  if (!data) return;
+  const aiBd = getAiCostBreakdownForTrip(data);
+  const storeKey = getRouteBudgetStoreKey(data);
+  customBudgetLimitsByRoute[storeKey] = { ...aiBd };
+  data.customBudget = customBudgetLimitsByRoute[storeKey];
+  data.budgetCap = computeBudgetSummaryTotals(aiBd, data.customBudget).customTotal;
+  syncSavedCardBudgetDisplay(activeDrawerTripKey, data);
+  refreshTripCounts();
+  renderInspectorBody(data);
+  showToast('Budget Manager reset to AI estimated spend across all 7 categories!');
+}
+window.resetCategoryBudgets = resetCategoryBudgets;
+
+function renderBudgetManagerSection(data) {
+  const { aiBd, customBd } = getOrInitCustomCategoryBudgets(data);
+  const { aiTotal, customTotal, diff } = computeBudgetSummaryTotals(aiBd, customBd);
+  const travelers = Math.max(1, Number(data.travelers || 2));
+
+  const diffClass =
+    diff === 0 ? 'bg-indigo-100 text-indigo-700' : diff > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800';
+  const diffLabel =
+    diff === 0 ? 'Matches AI Estimate' : diff > 0 ? `+${formatINR(diff)} Buffer Over AI` : `${formatINR(Math.abs(diff))} Saved vs AI`;
+
+  const barHtml = BUDGET_CATEGORIES.map((cat) => {
+    const val = Number(customBd[cat.key] || 0);
+    const pct = Math.max(0, (val / Math.max(1, customTotal)) * 100);
+    if (pct <= 0) return '';
+    return `<div title="${cat.label}: ${formatINR(val)} (${pct.toFixed(1)}%)" style="width:${pct.toFixed(2)}%;background:${cat.color};" class="h-full transition-all duration-200"></div>`;
+  }).join('');
+
+  return `
+    <div id="inspectorBudgetManager" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders"></i> Spend Split &amp; Interactive Budget Manager
+        </h4>
+        <button type="button" id="bmResetBtn" onclick="window.resetCategoryBudgets()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i>Reset to AI Estimate
+        </button>
+      </div>
+
+      <!-- Top Summary Comparison Card + Segmented Share Bar -->
+      <div class="p-3.5 rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-slate-50 to-indigo-50/50 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Your Planned Budget</div>
+            <div class="flex items-baseline gap-2">
+              <span id="bmCustomTotalVal" class="text-lg font-extrabold text-indigo-700">${formatINR(customTotal)}</span>
+              <span id="bmCustomPerPersonVal" class="text-[11px] font-semibold text-slate-500">${formatINR(Math.round(customTotal / travelers))} / person</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">AI Total Est: <strong class="text-slate-700">${formatINR(aiTotal)}</strong></div>
+            <span id="bmOverallDiffBadge" class="inline-block mt-0.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold ${diffClass}">${diffLabel}</span>
+          </div>
+        </div>
+        <div id="bmSplitBar" class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden flex">${barHtml}</div>
+        <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-slate-600">
+          ${BUDGET_CATEGORIES.map((c) => `
+            <span class="inline-flex items-center gap-1 font-semibold">
+              <span class="w-2 h-2 rounded-full" style="background:${c.color};"></span>${escapeHTML(c.label.split(' ')[0])}
+            </span>`).join('')}
+        </div>
+      </div>
+
+      <!-- 7 Editable Category Spend Sliders & Rupee Boxes -->
+      <div class="space-y-2">
+        ${BUDGET_CATEGORIES.map((cat) => {
+          const aiVal = Number(aiBd[cat.key] || 0);
+          const curVal = Number(customBd[cat.key] || 0);
+          const maxSlider = Math.max(20000, Math.ceil(Math.max(aiVal, curVal) * 2.5 / 1000) * 1000);
+          const sharePct = Math.round((curVal / Math.max(1, customTotal)) * 100);
+          const d = curVal - aiVal;
+          const dClass = d === 0 ? 'text-slate-500' : d > 0 ? 'text-emerald-600' : 'text-amber-600';
+          const dText = d === 0 ? 'Matches AI' : d > 0 ? `+${formatINR(d)} extra` : `${formatINR(Math.abs(d))} tight`;
+          return `
+          <div class="p-3 rounded-2xl border border-slate-200 bg-white space-y-1.5" data-budget-cat="${cat.key}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 text-xs font-extrabold text-slate-900">
+                  <span class="w-6 h-6 rounded-lg ${cat.badgeBg} flex items-center justify-center text-[11px] shrink-0"><i class="${cat.icon}"></i></span>
+                  <span class="truncate">${escapeHTML(cat.label)}</span>
+                </div>
+                <div class="text-[10px] text-slate-400 pl-8 truncate">AI Est: <strong class="text-slate-600">${formatINR(aiVal)}</strong> • <span id="bmShare_${cat.key}">${sharePct}% share</span></div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 focus-within:border-indigo-500">
+                  <span class="text-xs font-bold text-slate-400 mr-1">₹</span>
+                  <input id="bmInput_${cat.key}" type="number" min="0" step="500" value="${curVal}" oninput="window.updateCategoryBudget('${cat.key}', this.value, 'number')" aria-label="${escapeHTML(cat.label)} budget INR" class="w-20 bg-transparent text-xs font-extrabold text-slate-900 text-right focus:outline-none" />
+                </div>
+                <div id="bmDelta_${cat.key}" class="text-[10px] font-bold ${dClass}">${dText}</div>
+              </div>
+            </div>
+            <input id="bmRange_${cat.key}" type="range" min="0" max="${maxSlider}" step="500" value="${curVal}" oninput="window.updateCategoryBudget('${cat.key}', this.value, 'range')" style="accent-color:${cat.color};" aria-label="${escapeHTML(cat.label)} slider" class="w-full h-1.5 cursor-pointer" />
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
 }
 
 /* ==================== RIGHT TRIP DETAILS INSPECTOR SIDEBAR ==================== */
@@ -1509,6 +2441,7 @@ function renderInspectorBody(data) {
   if (!bodyEl || !data) return;
 
   const showAll = activeInspectorTab === 'all';
+  const showBudget = showAll || activeInspectorTab === 'budget';
   const showWeather = showAll || activeInspectorTab === 'weather';
   const showTransport = showAll || activeInspectorTab === 'transport';
   const showHotels = showAll || activeInspectorTab === 'hotels';
@@ -1532,6 +2465,40 @@ function renderInspectorBody(data) {
         <div class="text-xs font-extrabold text-emerald-600 mt-0.5">${formatINR(data.estimatedTotal)}</div>
       </div>
     </div>`);
+
+  if (showAll && data.tiers?.budget && data.tiers?.balanced && data.tiers?.express) {
+    const tList = [
+      { key: 'budget', label: 'Budget', data: data.tiers.budget },
+      { key: 'balanced', label: 'Balanced', data: data.tiers.balanced },
+      { key: 'express', label: 'Luxury', data: data.tiers.express },
+    ];
+    parts.push(`
+      <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/80 space-y-2">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-500 flex items-center justify-between">
+          <span><i class="fa-solid fa-layer-group mr-1"></i>What You Get at Every Budget</span>
+          <span class="text-slate-400">${data.days}D • ${data.travelers}P</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          ${tList
+            .map((t) => {
+              const active = selectedTransportTier === t.key;
+              return `
+              <button type="button" onclick="setTransportTier('${t.key}');" class="p-2 rounded-xl border text-left transition ${
+                active ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:border-indigo-300'
+              }">
+                <div class="text-[10px] font-extrabold ${active ? 'text-indigo-700' : 'text-slate-500'} uppercase">${t.label}</div>
+                <div class="text-xs font-extrabold text-slate-900 mt-0.5">${formatINR(t.data.total)}</div>
+                <div class="text-[9px] text-slate-500 truncate mt-0.5">${escapeHTML(t.data.stayDetail?.split('(')[0]?.trim() || '')}</div>
+              </button>`;
+            })
+            .join('')}
+        </div>
+      </div>`);
+  }
+
+  if (showBudget) {
+    parts.push(renderBudgetManagerSection(data));
+  }
 
   if (showWeather) {
     const destKey = data.to?.key || activeDestKey;
@@ -1584,6 +2551,83 @@ function renderInspectorBody(data) {
 
   if (showTransport) {
     const tr = data.transport || {};
+    const resolvedModeInfo = resolveEffectiveRouteTransport(data);
+    const curMode = resolvedModeInfo.activeMode;
+    const hybrid = resolvedModeInfo.hybridRoute;
+
+    const modePills = [
+      { id: 'auto', label: 'Smart Auto', icon: 'fa-solid fa-wand-magic-sparkles' },
+      { id: 'hybrid', label: 'Hybrid Multi-Leg', icon: 'fa-solid fa-shuffle' },
+      { id: 'train', label: '3D Train', icon: 'fa-solid fa-train' },
+      { id: 'bus', label: '3D Bus', icon: 'fa-solid fa-bus' },
+      { id: 'flight', label: '3D Flight', icon: 'fa-solid fa-plane' },
+    ];
+    const switcherHtml = `
+      <div class="mb-3 p-2.5 rounded-2xl border border-indigo-200/70 bg-indigo-50/50">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600 mb-1.5 flex items-center justify-between">
+          <span>Active 3D Transport Vehicle</span>
+          <span id="drawerActiveModeLabel" class="text-cyan-600">${escapeHTML(curMode.toUpperCase())}</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${modePills
+            .map((p) => {
+              const isSelected = selectedTransportMode === p.id || (selectedTransportMode === 'auto' && curMode === p.id);
+              return `<button type="button" data-transport-pill="${p.id}" onclick="window.setRouteTransportMode('${p.id}')" class="transport-mode-pill px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition ${
+                isSelected ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-indigo-400'
+              }"><i class="${p.icon}"></i><span>${p.label}</span></button>`;
+            })
+            .join('')}
+        </div>
+      </div>`;
+
+    const hybridCardHtml =
+      hybrid && Array.isArray(hybrid.legs) && hybrid.legs.length >= 2
+        ? `<div class="mb-3 p-3.5 rounded-2xl border-2 ${hybrid.recommended ? 'border-amber-400/70 bg-amber-50/60' : 'border-slate-200 bg-slate-50/70'} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 text-xs flex items-center justify-center"><i class="fa-solid fa-shuffle"></i></span>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">Smart Hybrid Route</div>
+                  <div class="text-[11px] font-semibold text-amber-700">${escapeHTML(hybrid.summary || '')}</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${hybrid.recommended ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-700'}">
+                ${escapeHTML(hybrid.totalDuration || '')} • ${formatINR(hybrid.totalCostPerPerson || 0)}
+              </span>
+            </div>
+            <div class="space-y-1.5">
+              ${hybrid.legs
+                .map((leg, i) => {
+                  const mLow = String(leg.mode || '').toLowerCase();
+                  const legIcon = mLow === 'bus' ? 'fa-bus text-emerald-600' : mLow === 'train' ? 'fa-train text-indigo-600' : mLow === 'car' ? 'fa-car-side text-amber-600' : 'fa-plane text-cyan-600';
+                  return `
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-extrabold text-slate-700 shrink-0">Leg ${i + 1}</span>
+                      <i class="fa-solid ${legIcon} shrink-0"></i>
+                      <div class="min-w-0">
+                        <div class="font-extrabold text-slate-900 truncate">${escapeHTML(leg.from)} → ${escapeHTML(leg.to)}</div>
+                        <div class="text-[10px] text-slate-500 truncate">${escapeHTML(leg.note || leg.mode)}</div>
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="font-bold text-slate-900">${escapeHTML(leg.duration || '')}</div>
+                      <div class="text-[10px] font-extrabold text-cyan-700">${escapeHTML(leg.priceRange || formatINR(leg.numericPerPerson || 0))}</div>
+                    </div>
+                  </div>`;
+                })
+                .join('')}
+            </div>
+            <div class="flex flex-wrap gap-2 pt-0.5">
+              ${
+                !hybrid.recommended
+                  ? `<button type="button" onclick="setRouteTransportMode('hybrid')" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-[11px] font-extrabold">Activate Hybrid on 3D Globe</button>`
+                  : `<button type="button" onclick="closeItineraryDrawer(); openActiveHeroTerrain();" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-[11px] font-bold">Preview Hybrid in 3D Scene →</button>`
+              }
+            </div>
+          </div>`
+        : '';
+
     const modes = [
       { key: 'train', label: 'Train', icon: 'fa-solid fa-train', accent: 'text-cyan-500', data: tr.train },
       { key: 'flight', label: 'Aeroplane / Flight', icon: 'fa-solid fa-plane', accent: 'text-indigo-500', data: tr.flight },
@@ -1592,23 +2636,29 @@ function renderInspectorBody(data) {
     parts.push(`
       <div>
         <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-500 mb-2.5 flex items-center gap-1.5">
-          <i class="fa-solid fa-route"></i> Transport Time & Ticket Prices (Train • Flight • Bus)
+          <i class="fa-solid fa-route"></i> Transport Time, Hybrid Legs &amp; Fares
         </h4>
+        ${switcherHtml}
+        ${hybridCardHtml}
         <div class="space-y-2.5">
           ${modes
             .map((m) => {
               const info = m.data || {};
               const avail = info.available !== false;
+              const isModeActive = curMode === m.key;
               return `
-              <div class="p-3.5 rounded-2xl border ${avail ? 'border-slate-200 bg-slate-50/80' : 'border-slate-200/60 bg-slate-100/60 opacity-85'}">
+              <div class="p-3.5 rounded-2xl border ${isModeActive ? 'border-cyan-400 ring-2 ring-cyan-400/30 bg-cyan-50/40' : avail ? 'border-slate-200 bg-slate-50/80' : 'border-slate-200/60 bg-slate-100/60 opacity-85'}">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 font-extrabold text-xs text-slate-900">
                     <i class="${m.icon} ${m.accent}"></i>
                     <span>${m.label}</span>
                   </div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    avail ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-500'
-                  }">${avail ? 'Available' : 'Alternate'}</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="setRouteTransportMode('${m.key}')" class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isModeActive ? 'bg-cyan-500 text-slate-950' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200'}">${isModeActive ? '3D Active ✓' : `Use 3D ${m.label.split(' ')[0]}`}</button>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      avail ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-500'
+                    }">${avail ? 'Available' : 'Alternate'}</span>
+                  </div>
                 </div>
                 <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
                   <div>
@@ -1780,34 +2830,54 @@ function openItineraryDrawer(key, terrainCityKey, initialTab = 'all') {
   const btn3d = document.getElementById('drawerOpen3DBtn');
   if (btn3d) {
     btn3d.onclick = () => {
+      const latestData = customTripDetails[activeDrawerTripKey] || data;
       closeItineraryDrawer();
-      open3DTerrainModal(resolvedCityKey, `${data.from?.name || ''} → ${data.to?.name || ''} • 3D Route`, data);
+      open3DTerrainModal(resolvedCityKey, `${latestData.from?.name || ''} → ${latestData.to?.name || ''} • 3D Route`, latestData);
     };
   }
 
   document.getElementById('itineraryDrawerBackdrop')?.classList.remove('hidden');
   document.getElementById('itineraryDrawer')?.classList.remove('translate-x-full');
+  const floatingRoot = document.getElementById('floatingAiRoot');
+  if (floatingRoot && window.innerWidth > 768) {
+    floatingRoot.style.right = '600px';
+  }
   nudgeFloatingPanelClearOfRightDrawer();
 }
 
 function closeItineraryDrawer() {
   document.getElementById('itineraryDrawerBackdrop')?.classList.add('hidden');
   document.getElementById('itineraryDrawer')?.classList.add('translate-x-full');
+  const floatingRoot = document.getElementById('floatingAiRoot');
+  if (floatingRoot) {
+    floatingRoot.style.right = '24px';
+  }
 }
 
 function saveInspectedPlanToMyTrips() {
   const data = customTripDetails[activeDrawerTripKey] || getActiveRouteDetails(true);
   if (!data) return;
+  const { customBd } = getOrInitCustomCategoryBudgets(data);
+  const { customTotal } = computeBudgetSummaryTotals(getAiCostBreakdownForTrip(data), customBd);
+  const plannedCap = customTotal || data.budgetCap || data.estimatedTotal;
+  const clonedDetails = {
+    ...data,
+    budgetCap: plannedCap,
+    customBudget: { ...customBd },
+  };
+  const inputs = getActivePlannerInputs();
   createTripCardInMyTrips({
     fromKey: data.from?.key || activeOriginKey || 'origin',
     toKey: data.to?.key || activeDestKey || 'manali',
     days: data.days,
     travelers: data.travelers,
-    budgetCap: data.budgetCap,
+    budgetCap: plannedCap,
     totalCost: data.estimatedTotal,
-    dateRangeText: `${data.days} Days AI Plan`,
+    dateRangeText: inputs.startVal && inputs.endVal ? `${formatDateShort(inputs.startVal)} – ${formatDateShort(inputs.endVal)}` : `${data.days} Days AI Plan`,
+    startDate: inputs.startVal || data.startDate || '',
+    endDate: inputs.endVal || data.endDate || '',
     status: 'upcoming',
-    fullDetails: data,
+    fullDetails: clonedDetails,
   });
   closeItineraryDrawer();
   switchPage('trips');
@@ -1815,25 +2885,344 @@ function saveInspectedPlanToMyTrips() {
   showToast(`Saved ${data.from?.name} → ${data.to?.name} into My Trips!`);
 }
 
+function saveCurrentRouteToSavedPlans() {
+  const details = getActiveRouteDetails(true);
+  if (!details) {
+    showToast('Select a destination city first to save a draft.');
+    return;
+  }
+  addSavedPlanCard(details);
+}
+
+function saveInspectedPlanToSavedPlans() {
+  const data = customTripDetails[activeDrawerTripKey] || getActiveRouteDetails(true);
+  if (!data) {
+    showToast('Select a destination city first to save a draft.');
+    return;
+  }
+  const { customBd } = getOrInitCustomCategoryBudgets(data);
+  const { customTotal } = computeBudgetSummaryTotals(getAiCostBreakdownForTrip(data), customBd);
+  const cloned = {
+    ...data,
+    budgetCap: customTotal || data.budgetCap || data.estimatedTotal,
+    customBudget: { ...customBd },
+  };
+  addSavedPlanCard(cloned);
+  closeItineraryDrawer();
+}
+
 function openSavedPlanInspector(planKey) {
   const plan = savedPlanCatalog[planKey];
   if (!plan) return;
   const destKey = plan.destKey || planKey;
-  const details = buildRichTripDetails(activeOriginKey, destKey, plan.days || 4, 2, plan.budgetValue);
+  const details =
+    plan.fullDetails ||
+    buildRichTripDetails(plan.fromKey || activeOriginKey, destKey, plan.days || 4, plan.travelers || 2, plan.budgetValue);
   details.estimatedTotal = plan.budgetValue;
   const key = `saved:${planKey}`;
   customTripDetails[key] = details;
   openItineraryDrawer(key, destKey, 'all');
 }
 
-/* ==================== FLOATING DRAGGABLE AI ORB & LIVE GROQ CHAT ==================== */
+/* ==================== FLOATING DRAGGABLE AI ORB & BROWSER-ONLY BYOK AI ==================== */
+function hasActiveUserAiKey() {
+  return Boolean(userAiState.apiKey && String(userAiState.apiKey).trim().length >= 8);
+}
+
+function populateAiModelSelect(selectId, models = [], preferredModel = '') {
+  const selectEl = document.getElementById(selectId);
+  if (!selectEl) return;
+  const unique = Array.from(new Set((models || []).filter(Boolean)));
+  const currentVal = preferredModel || selectEl.value || '';
+  selectEl.innerHTML = '<option value="">Auto-select verified active model</option>';
+  unique.forEach((m) => {
+    const opt = document.createElement('option');
+    opt.value = m;
+    opt.textContent = m;
+    selectEl.appendChild(opt);
+  });
+  if (currentVal && unique.includes(currentVal)) {
+    selectEl.value = currentVal;
+  } else if (unique.length && !currentVal) {
+    selectEl.value = unique[0];
+  }
+}
+
+function updateAiStatusUI() {
+  const active = hasActiveUserAiKey();
+  const providerId = window.TripPlannerAI?.resolveProviderId(userAiState.provider, userAiState.apiKey) || 'auto';
+  const providerName = window.TripPlannerAI?.AI_PROVIDERS?.[providerId]?.name || 'Custom AI';
+  const modelShort = userAiState.model ? userAiState.model.split('/').pop() : 'Auto';
+
+  const headerBtn = document.getElementById('headerAiEngineBtn');
+  const headerDot = document.getElementById('headerAiDot');
+  const headerLabel = document.getElementById('headerAiLabel');
+  if (headerBtn && headerDot && headerLabel) {
+    if (active) {
+      headerBtn.className =
+        'hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition';
+      headerDot.className = 'w-2 h-2 rounded-full bg-emerald-500 agent-dot';
+      headerLabel.innerText = `AI: ${providerName}`;
+    } else {
+      headerBtn.className =
+        'hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition';
+      headerDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      headerLabel.innerText = 'AI Key: Not Set';
+    }
+  }
+
+  const chatBadge = document.getElementById('floatingAiModelBadge');
+  if (chatBadge) {
+    if (active) {
+      chatBadge.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold';
+      chatBadge.innerText = `${providerName} • ${modelShort}`;
+    } else {
+      chatBadge.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold';
+      chatBadge.innerText = 'API Key Needed';
+    }
+  }
+
+  const profileBadge = document.getElementById('profileAiStatusBadge');
+  const savedWrap = document.getElementById('profileAiSavedKeyWrap');
+  const maskedText = document.getElementById('profileAiMaskedText');
+  const provSelect = document.getElementById('settingAiProviderSelect');
+  const baseUrlInput = document.getElementById('settingAiBaseUrlInput');
+  const keyInput = document.getElementById('settingAiKeyInput');
+
+  if (profileBadge) {
+    if (active) {
+      profileBadge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold shrink-0';
+      profileBadge.innerText = `Active • ${providerName}`;
+    } else {
+      profileBadge.className = 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold shrink-0';
+      profileBadge.innerText = 'No Key Configured';
+    }
+  }
+  if (savedWrap && maskedText) {
+    savedWrap.classList.toggle('hidden', !active);
+    if (active) {
+      maskedText.innerText = userAiState.apiKeyMasked || window.TripPlannerAI?.maskKeyPreview(userAiState.apiKey) || '••••••••';
+    }
+  }
+  if (keyInput) {
+    keyInput.placeholder = active
+      ? 'Saved securely — paste new key only to replace'
+      : 'Paste key (e.g. gsk_..., AIza..., sk-or-...)';
+  }
+  if (provSelect) provSelect.value = userAiState.provider || 'auto';
+  if (baseUrlInput) baseUrlInput.value = userAiState.baseUrl || '';
+  document.getElementById('settingAiBaseUrlWrap')?.classList.toggle('hidden', provSelect?.value !== 'custom');
+
+  if (active && window.TripPlannerAI?.AI_PROVIDERS?.[providerId]) {
+    populateAiModelSelect('settingAiModelSelect', window.TripPlannerAI.AI_PROVIDERS[providerId].preferredModels, userAiState.model);
+  }
+}
+
+function toggleWelcomeAiOptional(forceOpen) {
+  const sec = document.getElementById('welcomeAiKeySection');
+  const chev = document.getElementById('welcomeAiChevron');
+  if (!sec) return;
+  const open = typeof forceOpen === 'boolean' ? forceOpen : sec.classList.contains('hidden');
+  sec.classList.toggle('hidden', !open);
+  if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+}
+
+function getAiScopeIds(scope) {
+  return scope === 'welcome'
+    ? {
+        keyId: 'welcomeAiKeyInput',
+        provId: 'welcomeAiProviderSelect',
+        baseWrapId: 'welcomeAiBaseUrlWrap',
+        baseId: 'welcomeAiBaseUrlInput',
+        modelId: 'welcomeAiModelSelect',
+        badgeId: 'welcomeAiDetectedBadge',
+        msgId: 'welcomeAiVerifyMsg',
+        btnId: 'welcomeFetchModelsBtn',
+      }
+    : {
+        keyId: 'settingAiKeyInput',
+        provId: 'settingAiProviderSelect',
+        baseWrapId: 'settingAiBaseUrlWrap',
+        baseId: 'settingAiBaseUrlInput',
+        modelId: 'settingAiModelSelect',
+        badgeId: 'settingAiDetectedBadge',
+        msgId: 'settingAiVerifyMsg',
+        btnId: 'settingFetchModelsBtn',
+      };
+}
+
+function onAiKeyInputChanged(scope) {
+  const ids = getAiScopeIds(scope);
+  const key = document.getElementById(ids.keyId)?.value.trim() || '';
+  const provEl = document.getElementById(ids.provId);
+  const badgeEl = document.getElementById(ids.badgeId);
+  const msgEl = document.getElementById(ids.msgId);
+  if (msgEl) msgEl.classList.add('hidden');
+
+  if (!key) {
+    if (badgeEl) {
+      badgeEl.innerText = scope === 'welcome' ? 'Auto-detect' : 'Auto-detects provider';
+      badgeEl.className = 'text-[10px] font-bold text-indigo-600';
+    }
+    return;
+  }
+
+  const detected = window.TripPlannerAI?.detectProviderFromKey(key) || { confidence: 'unknown' };
+  if (badgeEl) {
+    if (detected.confidence === 'high') {
+      badgeEl.innerText = `Detected: ${detected.name}`;
+      badgeEl.className = 'text-[10px] font-bold text-emerald-600';
+    } else if (detected.confidence === 'ambiguous') {
+      badgeEl.innerText = 'Detected: OpenAI / DeepSeek (select below)';
+      badgeEl.className = 'text-[10px] font-bold text-amber-600';
+    } else {
+      badgeEl.innerText = 'Pick AI Provider below';
+      badgeEl.className = 'text-[10px] font-bold text-slate-500';
+    }
+  }
+
+  const resolvedId = window.TripPlannerAI?.resolveProviderId(provEl?.value || 'auto', key);
+  if (resolvedId && provEl && provEl.value === 'auto' && detected.confidence === 'high') {
+    const models = window.TripPlannerAI?.AI_PROVIDERS?.[resolvedId]?.preferredModels || [];
+    populateAiModelSelect(ids.modelId, models, '');
+  } else if (resolvedId && window.TripPlannerAI?.AI_PROVIDERS?.[resolvedId]) {
+    const models = window.TripPlannerAI.AI_PROVIDERS[resolvedId].preferredModels || [];
+    populateAiModelSelect(ids.modelId, models, '');
+  }
+}
+
+function onAiProviderChanged(scope) {
+  const ids = getAiScopeIds(scope);
+  const provEl = document.getElementById(ids.provId);
+  const provVal = provEl?.value || 'auto';
+  document.getElementById(ids.baseWrapId)?.classList.toggle('hidden', provVal !== 'custom');
+
+  const typedKey = document.getElementById(ids.keyId)?.value.trim() || (scope === 'settings' ? userAiState.apiKey : '');
+  const resolvedId = window.TripPlannerAI?.resolveProviderId(provVal, typedKey);
+  const models = window.TripPlannerAI?.AI_PROVIDERS?.[resolvedId]?.preferredModels || [];
+  populateAiModelSelect(ids.modelId, models, '');
+}
+
+async function verifyAndLoadModels(scope) {
+  const ids = getAiScopeIds(scope);
+  const typedKey = document.getElementById(ids.keyId)?.value.trim() || '';
+  const apiKey = typedKey || (scope === 'settings' ? userAiState.apiKey : '');
+  const provEl = document.getElementById(ids.provId);
+  const baseUrl = document.getElementById(ids.baseId)?.value.trim() || '';
+  const msgEl = document.getElementById(ids.msgId);
+  const btnEl = document.getElementById(ids.btnId);
+
+  if (!apiKey) {
+    if (msgEl) {
+      msgEl.className = 'text-[11px] font-semibold mt-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800';
+      msgEl.innerText = 'Paste an API key first to fetch active models from your browser.';
+      msgEl.classList.remove('hidden');
+    }
+    document.getElementById(ids.keyId)?.focus();
+    return;
+  }
+
+  if (btnEl) btnEl.disabled = true;
+  if (msgEl) {
+    msgEl.className = 'text-[11px] font-semibold mt-1.5 px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700';
+    msgEl.innerText = 'Connecting directly from browser & verifying active models...';
+    msgEl.classList.remove('hidden');
+  }
+
+  const res = await window.TripPlannerAI.fetchLiveModelsForProvider(provEl?.value || 'auto', apiKey, baseUrl);
+  if (btnEl) btnEl.disabled = false;
+
+  if (res.ok) {
+    if (provEl && provEl.value === 'auto' && res.providerId) {
+      provEl.value = res.providerId;
+    }
+    populateAiModelSelect(ids.modelId, res.models, document.getElementById(ids.modelId)?.value || '');
+    const pName = window.TripPlannerAI.AI_PROVIDERS[res.providerId]?.name || res.providerId;
+    if (msgEl) {
+      msgEl.className = 'text-[11px] font-semibold mt-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800';
+      msgEl.innerText = `Verified ${pName} directly in browser — loaded ${res.models.length} active models!`;
+    }
+  } else {
+    if (res.models?.length) populateAiModelSelect(ids.modelId, res.models, '');
+    if (msgEl) {
+      msgEl.className = 'text-[11px] font-semibold mt-1.5 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700';
+      msgEl.innerText = res.error || 'Could not verify API key.';
+    }
+  }
+}
+
+async function clearSavedAiKey() {
+  userAiState = { apiKey: '', provider: 'auto', model: '', baseUrl: '', apiKeyMasked: '', hasKey: false };
+  const keyInput = document.getElementById('settingAiKeyInput');
+  const modelSel = document.getElementById('settingAiModelSelect');
+  const msgEl = document.getElementById('settingAiVerifyMsg');
+  if (keyInput) keyInput.value = '';
+  if (modelSel) modelSel.innerHTML = '<option value="">Auto-select verified active model</option>';
+  if (msgEl) msgEl.classList.add('hidden');
+  window.TripPlannerAI?.clearEphemeralAiConfig();
+
+  if (currentUserSession?.mode === 'db') {
+    try {
+      const resp = await fetch('/api/user/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ aiConfig: { clearKey: true } }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data?.user) currentUserSession = data.user;
+      }
+    } catch {
+      // Ignore transient network failure
+    }
+  }
+  updateAiStatusUI();
+  showToast('Personal AI API key removed from your profile.');
+}
+
+function openProfileAiKeySection({ highlight = true, reason = '' } = {}) {
+  closeItineraryDrawer();
+  if (floatingChatOpen) toggleFloatingAiChat(false);
+  switchPage('settings', 'profile');
+
+  setTimeout(() => {
+    const card = document.getElementById('profileAiKeyCard');
+    const keyInput = document.getElementById('settingAiKeyInput');
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (highlight) {
+        card.classList.add('ring-4', 'ring-indigo-500', 'shadow-2xl');
+        setTimeout(() => card.classList.remove('ring-4', 'ring-indigo-500', 'shadow-2xl'), 2600);
+      }
+    }
+    keyInput?.focus();
+  }, 80);
+
+  showToast(reason || 'Add your personal AI API Key here — runs 100% directly in your browser!');
+}
+
+function requireUserAiKey(featureName = 'AI Trip Planner') {
+  if (hasActiveUserAiKey()) return true;
+  openProfileAiKeySection({
+    highlight: true,
+    reason: `${featureName} requires your personal AI API key. Paste it in your Profile settings below!`,
+  });
+  return false;
+}
+
 function toggleFloatingAiChat(forceState) {
   const orb = document.getElementById('floatingAiOrbBtn');
   const panel = document.getElementById('floatingAiChatPanel');
   const root = document.getElementById('floatingAiRoot');
   if (!orb || !panel || !root) return;
 
-  floatingChatOpen = typeof forceState === 'boolean' ? forceState : !floatingChatOpen;
+  const nextOpen = typeof forceState === 'boolean' ? forceState : !floatingChatOpen;
+  if (nextOpen && !hasActiveUserAiKey()) {
+    requireUserAiKey('AI Trip Chat');
+    return;
+  }
+
+  floatingChatOpen = nextOpen;
 
   if (floatingChatOpen) {
     const orbRect = orb.getBoundingClientRect();
@@ -1910,12 +3299,11 @@ function applyAiTripToWorkspace(tripObj, openSidebar = false) {
   const inputs = getActivePlannerInputs();
   const days = tripObj.days || inputs.days;
   const travelers = tripObj.travelers || inputs.travelers;
-  const budgetCap = tripObj.budgetCap || inputs.budgetCap;
 
   const startEl = document.getElementById('homeStartDate');
   const endEl = document.getElementById('homeEndDate');
   if (startEl && endEl) {
-    const startMs = Date.parse(startEl.value || '2025-04-18');
+    const startMs = Date.parse(startEl.value || '2026-12-26');
     if (!Number.isNaN(startMs)) {
       const endDate = new Date(startMs + (days - 1) * 86400000);
       endEl.value = endDate.toISOString().slice(0, 10);
@@ -1924,11 +3312,32 @@ function applyAiTripToWorkspace(tripObj, openSidebar = false) {
 
   const travEl = document.getElementById('homeTravelers');
   if (travEl && [1, 2, 3, 4, 6].includes(travelers)) travEl.value = String(travelers);
-  const budgetEl = document.getElementById('homeBudgetInput');
-  if (budgetEl && tripObj.budgetCap) budgetEl.value = String(budgetCap);
 
   const routeKey = `${fromKey}->${toKey}`;
-  const richFallback = buildRichTripDetails(fromKey, toKey, days, travelers, budgetCap);
+  if (tripObj.activeMode && ['hybrid', 'train', 'bus', 'flight', 'car'].includes(String(tripObj.activeMode).toLowerCase())) {
+    selectedTransportMode = String(tripObj.activeMode).toLowerCase();
+  } else {
+    selectedTransportMode = 'auto';
+  }
+  const richFallback = buildRichTripDetails(fromKey, toKey, days, travelers, inputs.budgetCap);
+  const aiEstimated = tripObj.estimatedTotal || richFallback.estimatedTotal;
+  const budgetCap = Number(tripObj.budgetCap || inputs.budgetCap || richFallback.budgetCap || aiEstimated);
+  const budgetEl = document.getElementById('homeBudgetInput');
+  if (budgetEl && budgetCap) budgetEl.value = String(budgetCap);
+  const aiHybrid = tripObj.hybridRoute && Array.isArray(tripObj.hybridRoute.legs) && tripObj.hybridRoute.legs.length >= 2
+    ? tripObj.hybridRoute
+    : richFallback.hybridRoute;
+  const normalizeItineraryDays = (aiArr, fbArr, totalDays) => {
+    const base = Array.isArray(aiArr) && aiArr.length ? [...aiArr] : [...(fbArr || [])];
+    const targetLen = Math.max(1, Number(totalDays || base.length || 3));
+    if (base.length < targetLen && Array.isArray(fbArr)) {
+      for (let idx = base.length; idx < targetLen; idx++) {
+        base.push(fbArr[idx] || { d: `Day ${idx + 1}`, t: `${tripObj.to.name} Highlights`, desc: 'Explore local landmarks, cuisine & scenic sunset spots.' });
+      }
+    }
+    return base.slice(0, targetLen);
+  };
+
   const merged = {
     ...richFallback,
     title: `${tripObj.from.name} → ${tripObj.to.name} (${days} Days)`,
@@ -1937,17 +3346,20 @@ function applyAiTripToWorkspace(tripObj, openSidebar = false) {
     days,
     travelers,
     budgetCap,
-    estimatedTotal: tripObj.estimatedTotal || richFallback.estimatedTotal,
-    delta: budgetCap - (tripObj.estimatedTotal || richFallback.estimatedTotal),
+    estimatedTotal: aiEstimated,
+    delta: budgetCap - aiEstimated,
     distanceKm: tripObj.distanceKm || richFallback.distanceKm,
     summary: tripObj.summary || richFallback.summary,
     terrainPreset: tripObj.terrainPreset || richFallback.terrainPreset,
     landmarkType: tripObj.landmarkType || richFallback.landmarkType,
     landmarkLabel: tripObj.landmarkLabel || richFallback.landmarkLabel,
+    activeMode: tripObj.activeMode || richFallback.activeMode,
+    hybridRoute: aiHybrid || null,
+    costBreakdown: tripObj.costBreakdown && typeof tripObj.costBreakdown.transport === 'number' ? tripObj.costBreakdown : richFallback.costBreakdown,
     transport: tripObj.transport || richFallback.transport,
     hotels: Array.isArray(tripObj.hotels) && tripObj.hotels.length ? tripObj.hotels : richFallback.hotels,
     places: Array.isArray(tripObj.places) && tripObj.places.length ? tripObj.places : richFallback.places,
-    itinerary: Array.isArray(tripObj.itinerary) && tripObj.itinerary.length ? tripObj.itinerary : richFallback.itinerary,
+    itinerary: normalizeItineraryDays(tripObj.itinerary, richFallback.itinerary, days),
     weather: tripObj.weather || CITY_WEATHER_CACHE[toKey] || null,
   };
   customTripDetails[routeKey] = merged;
@@ -1966,6 +3378,7 @@ function applyAiTripToWorkspace(tripObj, openSidebar = false) {
 }
 
 async function sendFloatingQuickPrompt(promptText) {
+  if (!requireUserAiKey('AI Trip Chat')) return;
   if (!floatingChatOpen) toggleFloatingAiChat(true);
   const prompt = String(promptText || '').trim();
   if (!prompt || floatingChatBusy) return;
@@ -1977,44 +3390,58 @@ async function sendFloatingQuickPrompt(promptText) {
   appendFloatingAiMessage(escapeHTML(prompt), 'user');
   floatingChatHistory.push({ role: 'user', content: prompt });
 
+  const providerLabel =
+    window.TripPlannerAI?.AI_PROVIDERS?.[
+      window.TripPlannerAI.resolveProviderId(userAiState.provider, userAiState.apiKey)
+    ]?.name || 'Browser AI';
+
   const loaderNode = appendFloatingAiMessage(
-    '<span class="inline-flex items-center gap-2 text-cyan-300"><i class="fa-solid fa-spinner fa-spin"></i> Multi-Agent AI planning route, fares &amp; hotels...</span>',
+    `<span class="inline-flex items-center gap-2 text-cyan-300"><i class="fa-solid fa-spinner fa-spin"></i> Calling ${escapeHTML(providerLabel)} directly from browser...</span>`,
     'ai'
   );
 
   try {
     const inputs = getActivePlannerInputs();
-    const resp = await fetch('/api/ai-plan', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt,
-        from: getCity(activeOriginKey)?.name || '',
-        to: getCity(activeDestKey)?.name || '',
-        days: inputs.days,
-        travelers: inputs.travelers,
-        budget: inputs.budgetCap,
-        history: floatingChatHistory.slice(-6),
-      }),
+    const destCity = getCity(activeDestKey);
+    const cachedWeather = activeDestKey ? CITY_WEATHER_CACHE[activeDestKey] : null;
+    const data = await window.TripPlannerAI.planTripWithBrowserAi({
+      userConfig: userAiState,
+      prompt,
+      fromName: getCity(activeOriginKey)?.name || '',
+      toName: destCity?.name || '',
+      days: inputs.days,
+      travelers: inputs.travelers,
+      budgetCap: inputs.budgetCap,
+      history: floatingChatHistory.slice(-6),
+      weather: cachedWeather,
+      agentPreferences: readAgentPreferencesFromDOM(),
     });
 
-    const data = resp.ok ? await resp.json() : null;
     if (loaderNode) loaderNode.remove();
 
-    if (!data || !data.reply) {
-      appendFloatingAiMessage('AI server took too long to respond — please try again or check the route planner.', 'ai');
+    if (!data || !data.ok) {
+      if (data?.authFailed || data?.missingKey) {
+        appendFloatingAiMessage(
+          `<div>${escapeHTML(data?.error || 'API key authentication failed.')}</div>
+           <button type="button" onclick="openProfileAiKeySection({ highlight: true })" class="mt-1 px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-[11px]">Fix API Key in Profile</button>`,
+          'ai'
+        );
+      } else {
+        appendFloatingAiMessage(escapeHTML(data?.error || 'Could not reach your AI provider from browser.'), 'ai');
+      }
     } else {
+      userAiState.model = data.model || userAiState.model;
+      updateAiStatusUI();
       floatingChatHistory.push({ role: 'assistant', content: data.reply });
 
       if (data.isTripPlan && data.trip) {
         const routeKey = applyAiTripToWorkspace(data.trip, true);
-        const engineTag =
-          data.source === 'groq-ai'
-            ? `Groq • ${data.model || 'Llama 3.3'}`
-            : data.aiStatus === 'expired_api_key'
-              ? 'Smart Engine (Groq Key Expired)'
-              : 'Smart Route Engine';
+        const engineTag = `${data.providerName || 'Browser AI'} • ${data.model || 'Active'}`;
         const tr = data.trip.transport || {};
+        const hr = data.trip.hybridRoute;
+        const hybridSnippet = hr?.recommended && Array.isArray(hr.legs) && hr.legs.length >= 2
+          ? `<div class="p-2 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[10px] font-semibold">🔀 Hybrid: ${escapeHTML(hr.summary || '')} (${escapeHTML(hr.totalDuration || '')})</div>`
+          : '';
         appendFloatingAiMessage(
           `<div>${escapeHTML(data.reply)}</div>
            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-cyan-400/35 text-[11px] space-y-1.5">
@@ -2022,13 +3449,14 @@ async function sendFloatingQuickPrompt(promptText) {
                <span class="font-extrabold text-cyan-300">${escapeHTML(data.trip.from.name)} → ${escapeHTML(data.trip.to.name)}</span>
                <span class="px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200 text-[9px] font-bold">${escapeHTML(engineTag)}</span>
              </div>
+             ${hybridSnippet}
              <div class="text-slate-300">
                🚆 ${escapeHTML(tr.train?.duration || '-')} (${escapeHTML(tr.train?.priceRange || '-')}) •
                🚌 ${escapeHTML(tr.bus?.duration || '-')}
              </div>
              <div class="flex flex-wrap gap-1.5 pt-1">
                <button type="button" onclick="openItineraryDrawer('${escapeHTML(routeKey)}', '${escapeHTML(data.trip.to.key || '')}', 'all')" class="px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 font-bold text-[10px]">Inspect Full Sidebar</button>
-               <button type="button" onclick="open3DTerrainModal('${escapeHTML(data.trip.to.key || '')}', '${escapeHTML(data.trip.from.name + ' → ' + data.trip.to.name + ' • 3D Route')}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[10px]">3D Terrain</button>
+               <button type="button" onclick="open3DTerrainModal('${escapeHTML(data.trip.to.key || '')}', '${escapeHTML(data.trip.from.name + ' → ' + data.trip.to.name + ' • 3D Route')}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[10px]">3D Route &amp; Scene</button>
              </div>
            </div>`,
           'ai'
@@ -2039,7 +3467,7 @@ async function sendFloatingQuickPrompt(promptText) {
     }
   } catch {
     if (loaderNode) loaderNode.remove();
-    appendFloatingAiMessage('Connection issue while reaching `/api/ai-plan`. Local route controls still work!', 'ai');
+    appendFloatingAiMessage('Unexpected browser network error calling your AI provider.', 'ai');
   } finally {
     floatingChatBusy = false;
     if (sendBtn) sendBtn.disabled = false;
@@ -2222,7 +3650,64 @@ async function deleteSavedTripCard(routeKey) {
   showToast('Trip removed from your list.');
 }
 
-function createTripCardInMyTrips({ tripId, fromKey, toKey, days, travelers, budgetCap, totalCost, dateRangeText, status = 'upcoming', fullDetails, skipDbSync = false }) {
+function resolveEffectiveTripStatus({ status = 'upcoming', startDate = '', endDate = '', fullDetails = null, selectedTransport = '', selectedHotel = '' }) {
+  if (status === 'cancelled' || status === 'completed') return status;
+  if (!startDate) return status || 'upcoming';
+
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const cleanStart = String(startDate).slice(0, 10);
+  const cleanEnd = String(endDate || startDate).slice(0, 10);
+  const hasTravel = Boolean(selectedTransport || fullDetails?.transport?.train || fullDetails?.transport?.bus || fullDetails?.transport?.flight);
+  const hasHotel = Boolean(selectedHotel || (Array.isArray(fullDetails?.hotels) && fullDetails.hotels.length > 0));
+
+  if (todayStr > cleanEnd && hasTravel && hasHotel) return 'completed';
+  if (todayStr >= cleanStart && todayStr <= cleanEnd) return 'ongoing';
+  return 'upcoming';
+}
+
+function applyTripStatusToCard(card, nextStatus) {
+  if (!card) return;
+  const safeStatus = TRIP_STATUS_META[nextStatus] ? nextStatus : 'upcoming';
+  const meta = TRIP_STATUS_META[safeStatus];
+  card.dataset.status = safeStatus;
+
+  const badge = card.querySelector('.trip-status-pill');
+  if (badge) {
+    badge.className = `trip-status-pill absolute top-3 left-3 px-2.5 py-1 rounded-full ${meta.badgeClass} text-white text-[10px] font-bold`;
+    badge.innerText = meta.label;
+  }
+
+  const completeBtn = card.querySelector('.trip-complete-btn');
+  if (completeBtn) {
+    const isDone = safeStatus === 'completed';
+    completeBtn.className = isDone
+      ? 'trip-complete-btn px-2.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold transition'
+      : 'trip-complete-btn px-2.5 py-2 rounded-xl border border-emerald-200 hover:bg-emerald-50 text-emerald-700 text-xs font-bold transition';
+    completeBtn.title = isDone ? 'Completed ✓ (Click to mark Upcoming)' : 'Mark Trip Completed';
+    completeBtn.innerHTML = isDone ? '<i class="fa-solid fa-circle-check"></i>' : '<i class="fa-regular fa-circle-check"></i>';
+  }
+}
+
+function toggleCompleteTrip(routeKey) {
+  const card = document.querySelector(`.trip-card-item[data-trip-id="${routeKey}"]`);
+  if (!card) return;
+  const nextStatus = card.dataset.status === 'completed' ? 'upcoming' : 'completed';
+  applyTripStatusToCard(card, nextStatus);
+  if (managedTripBookings[routeKey]) managedTripBookings[routeKey].status = nextStatus;
+
+  fetch(`/api/user/trips/${encodeURIComponent(routeKey)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: nextStatus }),
+  }).catch(() => {});
+
+  refreshTripCounts();
+  applyTripFilters();
+  showToast(nextStatus === 'completed' ? 'Trip marked as Completed! Moved to Completed tab.' : 'Trip moved back to Upcoming.');
+}
+
+function createTripCardInMyTrips({ tripId, fromKey, toKey, days, travelers, budgetCap, totalCost, dateRangeText, startDate = '', endDate = '', status = 'upcoming', fullDetails, skipDbSync = false }) {
   const fromCity = getCity(fromKey) || { name: fullDetails?.from?.name || 'Your City', lat: 23.26, lon: 77.41 };
   const toCity = getCity(toKey) || {
     name: fullDetails?.to?.name || 'Destination',
@@ -2232,18 +3717,36 @@ function createTripCardInMyTrips({ tripId, fromKey, toKey, days, travelers, budg
   const routeKey = tripId || `custom-${Date.now().toString(36)}`;
   const routeTitle = `${fromCity.name} → ${toCity.name}`;
   const richDetails = fullDetails || buildRichTripDetails(fromKey, toKey, days, travelers, budgetCap);
+  if (startDate) richDetails.startDate = startDate;
+  if (endDate) richDetails.endDate = endDate;
+  const resolvedAiCost = Math.round(Number(totalCost || richDetails?.estimatedTotal || 0));
+  const resolvedPlannedBudget = resolveTripPlannedBudget(richDetails, budgetCap);
+  richDetails.estimatedTotal = resolvedAiCost;
+  richDetails.budgetCap = resolvedPlannedBudget;
   customTripDetails[routeKey] = richDetails;
+
+  const effectiveStatus = resolveEffectiveTripStatus({
+    status,
+    startDate: richDetails.startDate || startDate,
+    endDate: richDetails.endDate || endDate,
+    fullDetails: richDetails,
+    selectedTransport: managedTripBookings[routeKey]?.transport || '',
+    selectedHotel: managedTripBookings[routeKey]?.hotel || '',
+  });
+  const statusMeta = TRIP_STATUS_META[effectiveStatus] || TRIP_STATUS_META.upcoming;
 
   const grid = document.getElementById('tripsGrid');
   if (grid && !grid.querySelector(`.trip-card-item[data-trip-id="${routeKey}"]`)) {
-    const badgeColor = status === 'ongoing' ? 'bg-amber-500' : status === 'cancelled' ? 'bg-rose-500' : 'bg-blue-600';
-    const badgeText = status === 'ongoing' ? 'Ongoing' : status === 'cancelled' ? 'Cancelled' : 'Upcoming';
+    const isCompleted = effectiveStatus === 'completed';
+    const completeBtnClass = isCompleted
+      ? 'trip-complete-btn px-2.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold transition'
+      : 'trip-complete-btn px-2.5 py-2 rounded-xl border border-emerald-200 hover:bg-emerald-50 text-emerald-700 text-xs font-bold transition';
     const cardHtml = `
-      <div class="trip-card-item db-synced-trip tp-card tp-card-interactive card-3d overflow-hidden flex flex-col group" data-trip-id="${routeKey}" data-status="${status}" data-search="${escapeHTML((fromCity.name + ' ' + toCity.name + ' ' + toCity.tag + ' ' + dateRangeText).toLowerCase())}">
+      <div class="trip-card-item db-synced-trip tp-card tp-card-interactive card-3d overflow-hidden flex flex-col group" data-trip-id="${routeKey}" data-status="${effectiveStatus}" data-search="${escapeHTML((fromCity.name + ' ' + toCity.name + ' ' + toCity.tag + ' ' + dateRangeText).toLowerCase())}">
         <div class="relative h-44 overflow-hidden">
           <img src="${escapeHTML(toCity.img)}" alt="${escapeHTML(toCity.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/600x400/0f172a/ffffff?text=${encodeURIComponent(toCity.name)}'" />
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
-          <span class="trip-status-pill absolute top-3 left-3 px-2.5 py-1 rounded-full ${badgeColor} text-white text-[10px] font-bold">${badgeText}</span>
+          <span class="trip-status-pill absolute top-3 left-3 px-2.5 py-1 rounded-full ${statusMeta.badgeClass} text-white text-[10px] font-bold">${statusMeta.label}</span>
           <button type="button" onclick="open3DTerrainModal('${toKey}', '${escapeHTML(routeTitle + ' • 3D Route')}')" class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-950/70 backdrop-blur border border-white/20 text-cyan-300 text-[10px] font-bold hover:bg-indigo-600 hover:text-white transition">
             <i class="fa-solid fa-cube mr-1"></i>3D Map
           </button>
@@ -2255,13 +3758,14 @@ function createTripCardInMyTrips({ tripId, fromKey, toKey, days, travelers, budg
         <div class="p-4 flex-1 flex flex-col justify-between gap-3">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-[10px] text-slate-400 font-semibold uppercase">AI Estimated Cost</div>
-              <div class="text-base font-extrabold text-slate-900">${formatINR(totalCost)} <span class="text-[11px] text-emerald-600 font-semibold">/ ${formatINR(budgetCap)}</span></div>
+              <div class="text-[10px] text-slate-400 font-semibold uppercase">AI Estimate • Your Plan</div>
+              <div class="trip-card-cost-line text-base font-extrabold text-slate-900">${getTripCardCostSubHtml(resolvedAiCost, resolvedPlannedBudget)}</div>
             </div>
             <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">${skipDbSync ? 'Vault Synced' : '4/4 Agents Ready'}</span>
           </div>
           <div class="flex gap-1.5">
             <button type="button" onclick="openItineraryDrawer('${routeKey}', '${toKey}', 'all')" class="flex-1 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">Full Details</button>
+            <button type="button" onclick="toggleCompleteTrip('${routeKey}')" class="${completeBtnClass}" title="${isCompleted ? 'Completed ✓ (Click to mark Upcoming)' : 'Mark Trip Completed'}"><i class="${isCompleted ? 'fa-solid' : 'fa-regular'} fa-circle-check"></i></button>
             <button type="button" onclick="openManageBookingModal('${routeKey}', '${escapeHTML(routeTitle)}')" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" title="Manage Booking"><i class="fa-solid fa-ticket"></i></button>
             <button type="button" onclick="downloadTripFile('${routeKey}', '${escapeHTML(routeTitle)}')" class="px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold" title="Download Itinerary"><i class="fa-solid fa-download"></i></button>
             <button type="button" onclick="open3DTerrainModal('${toKey}', '${escapeHTML(routeTitle + ' • 3D Route')}')" class="px-2.5 py-2 rounded-xl border border-indigo-200 hover:bg-indigo-50 text-indigo-700 text-xs font-bold">3D</button>
@@ -2284,10 +3788,12 @@ function createTripCardInMyTrips({ tripId, fromKey, toKey, days, travelers, budg
       toName: toCity.name,
       days,
       travelers,
-      budgetCap,
-      estimatedTotal: totalCost,
+      budgetCap: resolvedPlannedBudget,
+      estimatedTotal: resolvedAiCost,
       dateRangeText,
-      status,
+      startDate: richDetails.startDate || startDate || '',
+      endDate: richDetails.endDate || endDate || '',
+      status: effectiveStatus,
       summary: richDetails?.summary || '',
       fullDetails: richDetails,
     });
@@ -2296,6 +3802,8 @@ function createTripCardInMyTrips({ tripId, fromKey, toKey, days, travelers, budg
 }
 
 async function handlePlanMyTrip() {
+  if (!requireUserAiKey('AI Trip Planning')) return;
+
   if (!activeOriginKey || !activeDestKey) {
     showToast('Please enter both Origin (From) and Destination (To) cities first!');
     const targetInput = !activeOriginKey ? document.getElementById('heroFromInput') : document.getElementById('heroToInput');
@@ -2310,63 +3818,66 @@ async function handlePlanMyTrip() {
       ? `${formatDateShort(inputs.startVal)} – ${formatDateShort(inputs.endVal)}`
       : `${est.days} Days Planned`;
 
-  const cardKey = createTripCardInMyTrips({
-    fromKey: activeOriginKey,
-    toKey: activeDestKey,
-    days: est.days,
-    travelers: est.travelers,
-    budgetCap: est.budgetCap,
-    totalCost: est.estimatedTotal,
-    dateRangeText,
-    status: 'upcoming',
-    fullDetails: est,
-  });
-
-  switchPage('trips');
-  applyTripFilters();
-  showToast(`AI Agents building ${est.from.name} → ${est.to.name} plan...`);
+  showToast(`Browser AI building ${est.from.name} → ${est.to.name} plan...`);
 
   try {
-    const resp = await fetch('/api/ai-plan', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt: '',
-        from: est.from.name,
-        to: est.to.name,
-        days: est.days,
-        travelers: est.travelers,
-        budget: est.budgetCap,
-      }),
+    const data = await window.TripPlannerAI.planTripWithBrowserAi({
+      userConfig: userAiState,
+      prompt: '',
+      fromName: est.from.name,
+      toName: est.to.name,
+      days: est.days,
+      travelers: est.travelers,
+      budgetCap: est.budgetCap,
+      weather: CITY_WEATHER_CACHE[activeDestKey] || null,
+      agentPreferences: readAgentPreferencesFromDOM(),
     });
-    if (resp.ok) {
-      const data = await resp.json();
-      if (data?.trip) {
-        const mergedTrip = { ...est, ...data.trip };
-        customTripDetails[cardKey] = mergedTrip;
-        customTripDetails[`${activeOriginKey}->${activeDestKey}`] = mergedTrip;
-        if (data.trip.weather) updateWeatherUI(data.trip.weather, activeDestKey);
-        persistTripToMongo(cardKey, {
-          fromKey: activeOriginKey,
-          fromName: mergedTrip.from?.name || est.from.name,
-          toKey: activeDestKey,
-          toName: mergedTrip.to?.name || est.to.name,
-          days: mergedTrip.days || est.days,
-          travelers: mergedTrip.travelers || est.travelers,
-          budgetCap: mergedTrip.budgetCap || est.budgetCap,
-          estimatedTotal: mergedTrip.estimatedTotal || est.estimatedTotal,
-          dateRangeText,
-          status: 'upcoming',
-          summary: mergedTrip.summary || '',
-          fullDetails: mergedTrip,
-        });
-        showToast(
-          `${data.source === 'groq-ai' ? 'Groq AI' : 'Smart Engine'} synced ${est.from.name} → ${est.to.name} (${formatINR(data.trip.estimatedTotal)})!`
-        );
+
+    if (!data?.ok) {
+      if (data?.authFailed || data?.missingKey) {
+        openProfileAiKeySection({ highlight: true, reason: data.error });
+      } else {
+        showToast(data?.error || 'Could not reach your AI provider.');
       }
+      return;
     }
+
+    userAiState.model = data.model || userAiState.model;
+    updateAiStatusUI();
+
+    const mergedTrip = data.trip
+      ? {
+          ...est,
+          ...data.trip,
+          activeMode: data.trip.activeMode || est.activeMode,
+          hybridRoute: data.trip.hybridRoute && Array.isArray(data.trip.hybridRoute.legs) && data.trip.hybridRoute.legs.length >= 2
+            ? data.trip.hybridRoute
+            : est.hybridRoute,
+        }
+      : est;
+    const cardKey = createTripCardInMyTrips({
+      fromKey: activeOriginKey,
+      toKey: activeDestKey,
+      days: mergedTrip.days || est.days,
+      travelers: mergedTrip.travelers || est.travelers,
+      budgetCap: resolveTripPlannedBudget(mergedTrip, mergedTrip.budgetCap || est.budgetCap),
+      totalCost: mergedTrip.estimatedTotal || est.estimatedTotal,
+      dateRangeText,
+      startDate: inputs.startVal || '',
+      endDate: inputs.endVal || '',
+      status: 'upcoming',
+      fullDetails: mergedTrip,
+    });
+
+    customTripDetails[cardKey] = mergedTrip;
+    customTripDetails[`${activeOriginKey}->${activeDestKey}`] = mergedTrip;
+    if (mergedTrip.weather) updateWeatherUI(mergedTrip.weather, activeDestKey);
+
+    switchPage('trips');
+    applyTripFilters();
+    showToast(`${data.providerName} (${data.model}) planned ${est.from.name} → ${est.to.name} (${formatINR(mergedTrip.estimatedTotal)})!`);
   } catch {
-    // Kept deterministic card cleanly if offline
+    showToast('Network error while calling your AI provider directly from browser.');
   }
 }
 
@@ -2378,13 +3889,27 @@ function downloadTripFile(key, title) {
   const heading = title || `${data.from?.name || 'Origin'} → ${data.to?.name || 'Destination'}`;
   const bookingInfo = managedTripBookings[key];
   const tr = data.transport || {};
+  const aiBd = getAiCostBreakdownForTrip(data);
+  const customBd = data.customBudget || aiBd;
+  const { aiTotal, customTotal } = computeBudgetSummaryTotals(aiBd, customBd);
   const lines = [
     `================================================`,
     `  TripPlanner 3D — Multi-Agent AI Trip Report`,
     `  Route: ${heading}`,
     `================================================`,
     '',
+    `--- Budget & Category Spend Split ---`,
+    `AI Estimated Total   : ${formatINR(aiTotal)}`,
+    `Your Planned Budget  : ${formatINR(customTotal)}`,
+    ...BUDGET_CATEGORIES.map((c) => `* ${c.label.padEnd(23)}: AI ${formatINR(aiBd[c.key] || 0)} | Your Limit ${formatINR(customBd[c.key] || 0)}`),
+    '',
     `--- Transport Options ---`,
+    ...(data.hybridRoute?.recommended && Array.isArray(data.hybridRoute.legs)
+      ? [
+          `Hybrid : ${data.hybridRoute.summary} (${data.hybridRoute.totalDuration}) - ${formatINR(data.hybridRoute.totalCostPerPerson || 0)}/person`,
+          ...data.hybridRoute.legs.map((l, i) => `   Leg ${i + 1}: ${l.from} -> ${l.to} [${l.mode.toUpperCase()}] | ${l.duration} | ${l.priceRange} (${l.note})`),
+        ]
+      : []),
     `Train  : ${tr.train?.duration || '-'} | ${tr.train?.priceRange || '-'} (${tr.train?.bestOption || ''})`,
     `Flight : ${tr.flight?.duration || '-'} | ${tr.flight?.priceRange || '-'} (${tr.flight?.bestOption || ''})`,
     `Bus    : ${tr.bus?.duration || '-'} | ${tr.bus?.priceRange || '-'} (${tr.bus?.bestOption || ''})`,
@@ -2464,10 +3989,16 @@ function refreshTripCounts() {
 
   let savedBudget = 0;
   allCards.forEach((c) => {
+    if (c.dataset.status === 'cancelled') return;
     const id = c.dataset.tripId;
     const d = id ? customTripDetails[id] : null;
-    if (d && d.budgetCap && d.estimatedTotal) {
-      savedBudget += Math.max(0, Number(d.budgetCap) - Number(d.estimatedTotal));
+    if (d && d.estimatedTotal) {
+      const aiEst = Number(d.estimatedTotal);
+      const planned = resolveTripPlannedBudget(d, d.budgetCap);
+      const balancedTotal = Number(d.tiers?.balanced?.total || 0);
+      const tierSaving = balancedTotal > aiEst ? balancedTotal - aiEst : 0;
+      const customSaving = aiEst > planned ? aiEst - planned : 0;
+      savedBudget += tierSaving + customSaving;
     }
   });
 
@@ -2482,6 +4013,42 @@ function refreshTripCounts() {
 
   const heading = document.getElementById('tripsSectionHeading');
   if (heading) heading.classList.toggle('hidden', allCards.length === 0);
+
+  syncSupportTicketTrips();
+}
+
+function syncSupportTicketTrips() {
+  const sel = document.getElementById('ticketTripSelect');
+  if (!sel) return;
+  const currentVal = sel.value;
+  const cards = Array.from(document.querySelectorAll('.trip-card-item'));
+  const opts = ['<option value="general">General Inquiry / Current Plan</option>'];
+  cards.forEach((c) => {
+    const id = c.dataset.tripId || '';
+    const d = id ? customTripDetails[id] : null;
+    const fromName = d?.from?.name || c.querySelector('h4')?.innerText?.split('→')?.[0]?.trim() || 'Origin';
+    const toName = d?.to?.name || c.querySelector('h4')?.innerText?.split('→')?.[1]?.trim() || 'Destination';
+    const label = `${fromName} → ${toName} (${d?.days || ''}D)`;
+    opts.push(`<option value="${escapeHTML(id)}">Trip: ${escapeHTML(label)}</option>`);
+  });
+  sel.innerHTML = opts.join('');
+  if (currentVal && Array.from(sel.options).some((o) => o.value === currentVal)) {
+    sel.value = currentVal;
+  }
+}
+
+function initDefaultUpcomingDates() {
+  const startEl = document.getElementById('homeStartDate');
+  const endEl = document.getElementById('homeEndDate');
+  if (!startEl || !endEl) return;
+  const now = new Date();
+  const startMs = Date.parse(startEl.value || '');
+  if (Number.isNaN(startMs) || startMs < now.getTime() - 86400000) {
+    const start = new Date(now.getTime() + 5 * 86400000);
+    const end = new Date(now.getTime() + 9 * 86400000);
+    startEl.value = start.toISOString().slice(0, 10);
+    endEl.value = end.toISOString().slice(0, 10);
+  }
 }
 
 function filterTrips(status, btn) {
@@ -2577,17 +4144,22 @@ function saveBookingChanges() {
   };
 
   const card = document.querySelector(`.trip-card-item[data-trip-id="${managedTripId}"]`);
-  const badge = card?.querySelector('.trip-status-pill');
-  if (card) card.dataset.status = 'upcoming';
-  if (badge) {
-    badge.className = 'trip-status-pill absolute top-3 left-3 px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-bold';
-    badge.innerText = 'Upcoming';
-  }
+  const d = managedTripId ? customTripDetails[managedTripId] : null;
+  const nextStatus = resolveEffectiveTripStatus({
+    status: 'upcoming',
+    startDate: d?.startDate || '',
+    endDate: d?.endDate || '',
+    fullDetails: d,
+    selectedTransport: trVal,
+    selectedHotel: htVal,
+  });
+  managedTripBookings[managedTripId].status = nextStatus;
+  applyTripStatusToCard(card, nextStatus);
 
   fetch(`/api/user/trips/${encodeURIComponent(managedTripId)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: 'upcoming', selectedTransport: trVal, selectedHotel: htVal }),
+    body: JSON.stringify({ status: nextStatus, selectedTransport: trVal, selectedHotel: htVal }),
   }).catch(() => {});
 
   refreshTripCounts();
@@ -2598,36 +4170,26 @@ function saveBookingChanges() {
 
 function toggleCancelManagedTrip() {
   const card = managedTripId ? document.querySelector(`.trip-card-item[data-trip-id="${managedTripId}"]`) : null;
-  const badge = card?.querySelector('.trip-status-pill');
   if (!card) return closeManageBookingModal();
 
   const willCancel = card.dataset.status !== 'cancelled';
-  card.dataset.status = willCancel ? 'cancelled' : 'upcoming';
+  const nextStatus = willCancel ? 'cancelled' : 'upcoming';
+  applyTripStatusToCard(card, nextStatus);
 
   if (!managedTripBookings[managedTripId]) {
     managedTripBookings[managedTripId] = {
       transport: 'Express Rail',
       hotel: 'City Center Stay',
-      status: card.dataset.status,
+      status: nextStatus,
     };
   } else {
-    managedTripBookings[managedTripId].status = card.dataset.status;
-  }
-
-  if (badge) {
-    if (willCancel) {
-      badge.className = 'trip-status-pill absolute top-3 left-3 px-2.5 py-1 rounded-full bg-rose-500 text-white text-[10px] font-bold';
-      badge.innerText = 'Cancelled';
-    } else {
-      badge.className = 'trip-status-pill absolute top-3 left-3 px-2.5 py-1 rounded-full bg-blue-600 text-white text-[10px] font-bold';
-      badge.innerText = 'Upcoming';
-    }
+    managedTripBookings[managedTripId].status = nextStatus;
   }
 
   fetch(`/api/user/trips/${encodeURIComponent(managedTripId)}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: card.dataset.status }),
+    body: JSON.stringify({ status: nextStatus }),
   }).catch(() => {});
 
   refreshTripCounts();
@@ -2650,13 +4212,125 @@ function replanTrip(fromKey, toKey) {
 }
 
 /* ==================== SAVED PLANS ==================== */
+let activeSavedFilterTag = 'all';
+
+function refreshSavedCounts() {
+  const cards = Array.from(document.querySelectorAll('.saved-card'));
+  const total = cards.length;
+  const sidebarBadge = document.getElementById('sidebarSavedBadge');
+  const pillCount = document.getElementById('allSavedPillCount');
+  if (sidebarBadge) sidebarBadge.innerText = total;
+  if (pillCount) pillCount.innerText = total;
+  updateCompareCount();
+  filterSaved(activeSavedFilterTag);
+}
+
+function addSavedPlanCard(details) {
+  const grid = document.getElementById('savedGrid');
+  if (!grid || !details) return;
+  const destCity = details.to || getCity(activeDestKey);
+  const fromCity = details.from || getCity(activeOriginKey);
+  const planKey = `plan_${Date.now()}`;
+  const title = fromCity?.name ? `${fromCity.name} → ${destCity.name}` : destCity.name;
+  const days = Number(details.days || 4);
+  const travelers = Number(details.travelers || 2);
+  const totalCost = Math.round(Number(details.estimatedTotal || details.budgetCap || 18500));
+  const budgetCap = Math.round(Number(details.budgetCap || totalCost));
+  const withinBudget = totalCost <= budgetCap;
+  const pct = Math.min(99, Math.max(76, Math.round((budgetCap / Math.max(1, totalCost)) * 90)));
+  const tags = [
+    totalCost <= 25000 ? 'budget' : '',
+    days <= 3 ? 'weekend' : 'adventure',
+    travelers >= 2 ? 'family' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const transportLabel = details.transport?.fastest?.mode || details.transport?.recommended?.mode || 'Train / Flight';
+  const stayLabel = details.hotels?.[1]?.tier || details.hotels?.[0]?.name || 'Curated Stay';
+  const placesLabel = (details.places || []).slice(0, 3).map((p) => p.name).join(', ') || `${destCity.name} Highlights`;
+  const imgUrl = destCity.img || 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=80';
+
+  savedPlanCatalog[planKey] = {
+    name: title,
+    fromKey: fromCity?.key || '',
+    destKey: destCity.key,
+    days,
+    travelers,
+    duration: `${days} Days / ${Math.max(1, days - 1)} Nights`,
+    transport: transportLabel,
+    stay: stayLabel,
+    places: placesLabel,
+    match: `${pct}% Match`,
+    matchClass: withinBudget ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700',
+    budgetText: formatINR(totalCost),
+    budgetValue: totalCost,
+    img: imgUrl,
+    fullDetails: details,
+  };
+
+  const cardHtml = `
+    <div class="saved-card tp-card card-3d overflow-hidden flex flex-col" data-plan-key="${planKey}" data-tags="${escapeHTML(tags)}">
+      <div class="relative h-52 overflow-hidden">
+        <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(title)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/1e293b/ffffff?text=Trip+Draft'" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+        <div class="absolute top-3 left-3 flex items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-slate-800 text-[11px] font-bold cursor-pointer shadow">
+            <input type="checkbox" class="compare-check accent-indigo-600" onchange="updateCompareCount()" data-plan="${planKey}" /> Compare
+          </label>
+          <span class="px-2.5 py-1 rounded-full ${withinBudget ? 'bg-emerald-500' : 'bg-indigo-500'} text-white text-[11px] font-bold shadow">${pct}% Match</span>
+        </div>
+        <button type="button" aria-label="Toggle favorite" onclick="toggleBookmark(this)" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-rose-500 flex items-center justify-center shadow hover:scale-105 transition">
+          <i class="fa-solid fa-heart"></i>
+        </button>
+        <div class="absolute bottom-3 left-4 right-4 text-white">
+          <h3 class="text-xl font-extrabold">${escapeHTML(title)}</h3>
+          <p class="text-xs text-slate-200">${days} Days • ${travelers} People • ${escapeHTML(destCity.tag || 'AI Planned Route')}</p>
+        </div>
+      </div>
+      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Estimated vs Target</div>
+            <div id="savedPrice_${planKey}" class="text-lg font-extrabold text-slate-900">${formatINR(totalCost)} <span class="text-xs font-medium ${withinBudget ? 'text-emerald-600' : 'text-amber-600'}">(Target ${formatINR(budgetCap)})</span></div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">${withinBudget ? 'Under Budget' : 'Flexible Draft'}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <i class="fa-solid fa-route text-blue-600 text-xs"></i>
+            <div class="text-[10px] font-bold text-slate-700 mt-1 truncate">${escapeHTML(transportLabel)}</div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <i class="fa-solid fa-bed text-indigo-600 text-xs"></i>
+            <div class="text-[10px] font-bold text-slate-700 mt-1">${Math.max(1, days - 1)} Nights</div>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <i class="fa-solid fa-camera text-pink-600 text-xs"></i>
+            <div class="text-[10px] font-bold text-slate-700 mt-1">${(details.places || []).length || 5} Spots</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="convertSavedPlanToTrip('${planKey}')" class="btn-gradient flex-1 py-2.5 rounded-xl text-white text-xs font-bold">Convert to Trip</button>
+          <button type="button" onclick="customizeSavedPlan('${planKey}')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">Customize with AI</button>
+          <button type="button" aria-label="Remove saved plan" onclick="removeSavedCard(this)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-rose-500 hover:bg-rose-50 text-xs transition"><i class="fa-regular fa-trash-can"></i></button>
+        </div>
+      </div>
+    </div>`;
+
+  grid.insertAdjacentHTML('afterbegin', cardHtml);
+  bindSavedCardClicks();
+  refreshSavedCounts();
+  initCard3DTilt();
+  showToast(`Saved "${title}" into Saved Plans!`);
+}
+
 function bindSavedCardClicks() {
   document.querySelectorAll('.saved-card').forEach((card) => {
     if (card.dataset.inspectorBound === '1') return;
     card.dataset.inspectorBound = '1';
     card.style.cursor = 'pointer';
     const chk = card.querySelector('.compare-check');
-    const planKey = chk?.dataset.plan;
+    const planKey = chk?.dataset.plan || card.dataset.planKey;
     if (!planKey) return;
     card.addEventListener('click', (e) => {
       if (e.target.closest('button, label, input, a')) return;
@@ -2666,18 +4340,36 @@ function bindSavedCardClicks() {
 }
 
 function filterSaved(tag, btn) {
-  document.querySelectorAll('.saved-pill').forEach((b) => {
-    b.classList.remove('bg-indigo-600', 'text-white', 'font-bold');
-    b.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-600', 'font-semibold');
-  });
+  activeSavedFilterTag = tag || 'all';
   if (btn) {
+    document.querySelectorAll('.saved-pill').forEach((b) => {
+      b.classList.remove('bg-indigo-600', 'text-white', 'font-bold');
+      b.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-600', 'font-semibold');
+    });
     btn.classList.add('bg-indigo-600', 'text-white', 'font-bold');
     btn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-600', 'font-semibold');
   }
-  document.querySelectorAll('.saved-card').forEach((card) => {
+  const cards = Array.from(document.querySelectorAll('.saved-card'));
+  let visible = 0;
+  cards.forEach((card) => {
     const tags = card.dataset.tags || '';
-    card.style.display = tag === 'all' || tags.includes(tag) ? '' : 'none';
+    const show = activeSavedFilterTag === 'all' || tags.includes(activeSavedFilterTag);
+    card.style.display = show ? '' : 'none';
+    if (show) visible++;
   });
+  const emptyEl = document.getElementById('savedEmptyState');
+  const emptyTitle = document.getElementById('savedEmptyTitle');
+  const emptyDesc = document.getElementById('savedEmptyDesc');
+  if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+  if (emptyTitle && emptyDesc) {
+    if (cards.length === 0) {
+      emptyTitle.innerText = 'No saved plans yet';
+      emptyDesc.innerText = 'Save any AI-generated route draft from Home or click "Save Draft" inside the Trip Inspector to compare budgets side by side.';
+    } else {
+      emptyTitle.innerText = 'No matching saved plans';
+      emptyDesc.innerText = 'Try switching back to All Saved or adjust your budget filter.';
+    }
+  }
 }
 
 function toggleBookmark(btn) {
@@ -2702,13 +4394,10 @@ function updateCompareCount() {
 
 function removeSavedCard(btn) {
   const card = btn.closest('.saved-card');
+  const planKey = card?.dataset.planKey;
+  if (planKey) delete savedPlanCatalog[planKey];
   if (card) card.remove();
-  const remaining = document.querySelectorAll('.saved-card').length;
-  const sidebarBadge = document.getElementById('sidebarSavedBadge');
-  const pillCount = document.getElementById('allSavedPillCount');
-  if (sidebarBadge) sidebarBadge.innerText = remaining;
-  if (pillCount) pillCount.innerText = remaining;
-  updateCompareCount();
+  refreshSavedCounts();
   showToast('Saved plan removed.');
 }
 
@@ -2787,7 +4476,8 @@ function closeCompareModal() {
 
 function selectBestComparedPlan() {
   const bestBtn = document.getElementById('compareSelectBestBtn');
-  const bestKey = bestBtn?.dataset.bestKey || 'darjeeling';
+  const bestKey = bestBtn?.dataset.bestKey || Object.keys(savedPlanCatalog)[0];
+  if (!bestKey) return;
   closeCompareModal();
   convertSavedPlanToTrip(bestKey);
 }
@@ -2797,14 +4487,15 @@ function convertSavedPlanToTrip(planKey) {
   if (!plan) return;
   const toKey = plan.destKey || planKey;
   createTripCardInMyTrips({
-    fromKey: activeOriginKey,
+    fromKey: plan.fromKey || activeOriginKey,
     toKey,
     days: plan.days || 4,
-    travelers: 2,
+    travelers: plan.travelers || 2,
     budgetCap: plan.budgetValue,
     totalCost: plan.budgetValue,
     dateRangeText: plan.duration,
     status: 'upcoming',
+    fullDetails: plan.fullDetails || null,
   });
   switchPage('trips');
   applyTripFilters();
@@ -2812,13 +4503,12 @@ function convertSavedPlanToTrip(planKey) {
 }
 
 function customizeSavedPlan(planKey) {
+  if (!requireUserAiKey('Customize with AI')) return;
   const plan = savedPlanCatalog[planKey];
   if (!plan) return;
   const toKey = plan.destKey || planKey;
   if (toKey === activeOriginKey) activeOriginKey = null;
   activeDestKey = toKey;
-  const budgetEl = document.getElementById('homeBudgetInput');
-  if (budgetEl) budgetEl.value = plan.budgetValue;
 
   syncCityInputValues();
   highlightHeroPills();
@@ -2829,28 +4519,85 @@ function customizeSavedPlan(planKey) {
   showToast(`Customizing "${plan.name}" with Multi-Agent AI!`);
 }
 
-function applySavedTip() {
-  if (tipApplied) {
-    showToast('Off-peak Wed departure discount is already applied to Udaipur!');
-    return;
-  }
-  tipApplied = true;
-  savedPlanCatalog.udaipur.budgetValue = 24800;
-  savedPlanCatalog.udaipur.budgetText = '₹24,800';
-
-  const priceEl = document.getElementById('udaipurPriceText');
-  if (priceEl) {
-    priceEl.innerHTML = '₹24,800 <span class="text-xs font-semibold text-emerald-600">(Saved ₹3,200 • Under ₹25k!)</span>';
-  }
-  const tipBtn = document.getElementById('applyTipBtn');
-  if (tipBtn) {
-    tipBtn.innerHTML = 'Tip Applied ✓';
-    tipBtn.className = 'px-4 py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shrink-0';
-  }
-  showToast('Budget Agent Tip applied! Udaipur Royal Escape dropped to ₹24,800.');
+/* ==================== SETTINGS & PERSISTENCE ==================== */
+function getDefaultAgentPreferences() {
+  return {
+    transportModes: [...DEFAULT_AGENT_PREFERENCES.transportModes],
+    priority: DEFAULT_AGENT_PREFERENCES.priority,
+    hotelMinStars: DEFAULT_AGENT_PREFERENCES.hotelMinStars,
+    nearCityCenter: DEFAULT_AGENT_PREFERENCES.nearCityCenter,
+    stayTypes: [...DEFAULT_AGENT_PREFERENCES.stayTypes],
+    pace: DEFAULT_AGENT_PREFERENCES.pace,
+    interests: [...DEFAULT_AGENT_PREFERENCES.interests],
+  };
 }
 
-/* ==================== SETTINGS & PERSISTENCE ==================== */
+function setChipActiveState(btn, activeBgClass, isSelected) {
+  if (!btn) return;
+  btn.classList.toggle(activeBgClass, Boolean(isSelected));
+  btn.classList.toggle('text-white', Boolean(isSelected));
+  btn.classList.toggle('bg-slate-100', !isSelected);
+  btn.classList.toggle('text-slate-700', !isSelected);
+}
+
+function readAgentPreferencesFromDOM() {
+  const modes = Array.from(document.querySelectorAll('#prefTransportModesWrap [data-pref-mode]'))
+    .filter((b) => b.classList.contains('bg-indigo-600'))
+    .map((b) => b.dataset.prefMode);
+  const priorityBtn = document.querySelector('#prefPriorityWrap .priority-btn.bg-white');
+  const starsEl = document.getElementById('settingHotelStars');
+  const nearEl = document.getElementById('settingNearCenter');
+  const stayTypes = Array.from(document.querySelectorAll('#prefStayTypesWrap [data-pref-stay]'))
+    .filter((b) => b.classList.contains('bg-indigo-600'))
+    .map((b) => b.dataset.prefStay);
+  const paceSlider = document.getElementById('settingTourismPace');
+  const paceMap = { '1': 'Relaxed', '2': 'Balanced', '3': 'Packed' };
+  const interests = Array.from(document.querySelectorAll('#prefInterestsWrap [data-pref-interest]'))
+    .filter((b) => b.classList.contains('bg-pink-600'))
+    .map((b) => b.dataset.prefInterest);
+
+  return {
+    transportModes: modes.length ? modes : [...DEFAULT_AGENT_PREFERENCES.transportModes],
+    priority: priorityBtn?.dataset.prefPriority || DEFAULT_AGENT_PREFERENCES.priority,
+    hotelMinStars: starsEl?.value || DEFAULT_AGENT_PREFERENCES.hotelMinStars,
+    nearCityCenter: nearEl ? Boolean(nearEl.checked) : true,
+    stayTypes: stayTypes.length ? stayTypes : [...DEFAULT_AGENT_PREFERENCES.stayTypes],
+    pace: paceMap[String(paceSlider?.value || '2')] || 'Balanced',
+    interests: interests.length ? interests : [...DEFAULT_AGENT_PREFERENCES.interests],
+  };
+}
+
+function applyAgentPreferencesToDOM(rawPrefs) {
+  const prefs = rawPrefs && typeof rawPrefs === 'object' ? { ...getDefaultAgentPreferences(), ...rawPrefs } : getDefaultAgentPreferences();
+  document.querySelectorAll('#prefTransportModesWrap [data-pref-mode]').forEach((btn) => {
+    setChipActiveState(btn, 'bg-indigo-600', prefs.transportModes.includes(btn.dataset.prefMode));
+  });
+  document.querySelectorAll('#prefPriorityWrap .priority-btn').forEach((btn) => {
+    const active = btn.dataset.prefPriority === prefs.priority;
+    btn.classList.toggle('bg-white', active);
+    btn.classList.toggle('text-indigo-700', active);
+    btn.classList.toggle('shadow-sm', active);
+    btn.classList.toggle('font-bold', active);
+    btn.classList.toggle('text-slate-600', !active);
+    btn.classList.toggle('font-semibold', !active);
+  });
+  const starsEl = document.getElementById('settingHotelStars');
+  if (starsEl && prefs.hotelMinStars) starsEl.value = prefs.hotelMinStars;
+  const nearEl = document.getElementById('settingNearCenter');
+  if (nearEl) nearEl.checked = prefs.nearCityCenter !== false;
+  document.querySelectorAll('#prefStayTypesWrap [data-pref-stay]').forEach((btn) => {
+    setChipActiveState(btn, 'bg-indigo-600', prefs.stayTypes.includes(btn.dataset.prefStay));
+  });
+  const paceRevMap = { Relaxed: '1', Balanced: '2', Packed: '3' };
+  const paceVal = paceRevMap[prefs.pace] || '2';
+  const paceSlider = document.getElementById('settingTourismPace');
+  if (paceSlider) paceSlider.value = paceVal;
+  updatePaceLabel(paceVal);
+  document.querySelectorAll('#prefInterestsWrap [data-pref-interest]').forEach((btn) => {
+    setChipActiveState(btn, 'bg-pink-600', prefs.interests.includes(btn.dataset.prefInterest));
+  });
+}
+
 function switchSettingsTab(tab) {
   document.querySelectorAll('.settings-panel').forEach((p) => p.classList.add('hidden'));
   const target = document.getElementById('settings-panel-' + tab);
@@ -2868,10 +4615,7 @@ function switchSettingsTab(tab) {
 
 function toggleChip(btn, activeBgClass) {
   const isSelected = btn.classList.contains(activeBgClass);
-  btn.classList.toggle(activeBgClass, !isSelected);
-  btn.classList.toggle('text-white', !isSelected);
-  btn.classList.toggle('bg-slate-100', isSelected);
-  btn.classList.toggle('text-slate-700', isSelected);
+  setChipActiveState(btn, activeBgClass, !isSelected);
 }
 
 function selectPriority(btn) {
@@ -2889,47 +4633,102 @@ function updatePaceLabel(val) {
   if (label) label.innerText = map[val] || 'Balanced';
 }
 
-function toggle2FAStatus(checkbox) {
-  showToast(
-    checkbox.checked
-      ? 'Two-Factor Authentication (2FA) enabled.'
-      : 'Two-Factor Authentication (2FA) disabled.'
-  );
+/* ==================== PRIVACY-FIRST WELCOME, MONGODB SESSION & SETTINGS ==================== */
+function toggleWelcomePasswordVisibility(inputId, btnEl) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  const icon = btnEl?.querySelector('i');
+  if (icon) {
+    icon.className = show ? 'fa-solid fa-eye-slash text-xs' : 'fa-solid fa-eye text-xs';
+  }
 }
 
-/* ==================== PRIVACY-FIRST WELCOME, MONGODB SESSION & SETTINGS ==================== */
-function setWelcomeStorageMode(mode) {
-  welcomeStorageMode = mode === 'ephemeral' ? 'ephemeral' : 'db';
-  const dbBtn = document.getElementById('welcomeModeDbBtn');
+function setWelcomeAuthMode(mode) {
+  welcomeAuthMode = mode === 'login' ? 'login' : mode === 'ephemeral' ? 'ephemeral' : 'signup';
+  welcomeStorageMode = welcomeAuthMode === 'ephemeral' ? 'ephemeral' : 'db';
+
+  const isSignup = welcomeAuthMode === 'signup';
+  const isLogin = welcomeAuthMode === 'login';
+  const isPrivate = welcomeAuthMode === 'ephemeral';
+  const isDb = !isPrivate;
+
+  const signupBtn = document.getElementById('welcomeAuthSignupBtn');
+  const loginBtn = document.getElementById('welcomeAuthLoginBtn');
   const privBtn = document.getElementById('welcomeModePrivateBtn');
+  const activeCls = (border) => `p-2.5 rounded-2xl border-2 ${border} text-left transition`;
+  const idleCls = 'p-2.5 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition';
+
+  if (signupBtn) signupBtn.className = isSignup ? activeCls('border-indigo-600 bg-indigo-50/75') : idleCls;
+  if (loginBtn) loginBtn.className = isLogin ? activeCls('border-indigo-600 bg-indigo-50/75') : idleCls;
+  if (privBtn) privBtn.className = isPrivate ? activeCls('border-emerald-600 bg-emerald-50/75') : idleCls;
+
+  const nameWrap = document.getElementById('welcomeNameFieldWrap');
+  const nameInput = document.getElementById('welcomeNameInput');
+  const mobWrap = document.getElementById('welcomeMobileFieldWrap');
   const mobInput = document.getElementById('welcomeMobileInput');
   const mobStar = document.getElementById('welcomeMobileReqStar');
+  const passWrap = document.getElementById('welcomePasswordFieldWrap');
+  const passInput = document.getElementById('welcomePasswordInput');
+  const cityWrap = document.getElementById('welcomeCityFieldWrap');
+  const emailWrap = document.getElementById('welcomeEmailFieldWrap');
   const consentWrap = document.getElementById('welcomeConsentWrap');
   const consentChk = document.getElementById('welcomeConsentCheck');
   const privNote = document.getElementById('welcomePrivateNote');
   const errBox = document.getElementById('welcomeErrorBox');
+  const titleEl = document.getElementById('welcomeCardTitle');
+  const subEl = document.getElementById('welcomeCardSubtitle');
+  const submitText = document.getElementById('welcomeSubmitText');
 
   if (errBox) errBox.classList.add('hidden');
-  const isDb = welcomeStorageMode === 'db';
+  if (nameWrap) nameWrap.classList.toggle('hidden', isLogin);
+  if (nameInput) nameInput.required = !isLogin;
 
-  if (dbBtn) {
-    dbBtn.className = isDb
-      ? 'p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 text-left transition'
-      : 'p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition';
+  if (mobWrap) mobWrap.classList.toggle('hidden', isPrivate);
+  if (mobInput) mobInput.required = isDb;
+  if (mobStar) mobStar.classList.toggle('hidden', isPrivate);
+
+  if (passWrap) passWrap.classList.toggle('hidden', isPrivate);
+  if (passInput) {
+    passInput.required = isDb;
+    passInput.minLength = isSignup ? 6 : 1;
+    passInput.autocomplete = isSignup ? 'new-password' : 'current-password';
+    passInput.placeholder = isSignup ? 'Create password (min 6 chars)' : 'Enter your vault password';
   }
-  if (privBtn) {
-    privBtn.className = !isDb
-      ? 'p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 text-left transition'
-      : 'p-3 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition';
+
+  if (cityWrap) cityWrap.classList.toggle('hidden', isLogin);
+  if (emailWrap) emailWrap.classList.toggle('hidden', !isSignup);
+  if (consentWrap) consentWrap.classList.toggle('hidden', !isSignup);
+  if (consentChk) consentChk.required = isSignup;
+  if (privNote) privNote.classList.toggle('hidden', !isPrivate);
+  document.getElementById('welcomeAiOptionalBox')?.classList.toggle('hidden', isLogin);
+
+  if (titleEl) {
+    titleEl.innerText = isLogin
+      ? 'Log In to Encrypted Vault'
+      : isPrivate
+        ? 'Zero-DB Private Guest'
+        : 'Create Encrypted Profile';
   }
-  if (mobInput) {
-    mobInput.required = isDb;
-    mobInput.placeholder = isDb ? '+91 98765 43210' : 'Not stored in Private Mode (optional)';
+  if (subEl) {
+    subEl.innerText = isLogin
+      ? 'Verify your mobile number and password to unlock your saved trips.'
+      : isPrivate
+        ? 'Browse instantaneously without writing any personal data to MongoDB.'
+        : 'Sign up with a password, log in to your saved vault, or enter Zero-DB Private Mode.';
   }
-  if (mobStar) mobStar.classList.toggle('hidden', !isDb);
-  if (consentWrap) consentWrap.classList.toggle('hidden', !isDb);
-  if (consentChk) consentChk.required = isDb;
-  if (privNote) privNote.classList.toggle('hidden', isDb);
+  if (submitText) {
+    submitText.innerText = isLogin
+      ? 'Log In Securely'
+      : isPrivate
+        ? 'Enter Private Mode'
+        : 'Create Encrypted Vault';
+  }
+}
+
+function setWelcomeStorageMode(mode) {
+  setWelcomeAuthMode(mode === 'ephemeral' ? 'ephemeral' : 'signup');
 }
 
 function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
@@ -2962,7 +4761,6 @@ function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
   const cityEl = document.getElementById('settingHomeCity');
   const styleEl = document.getElementById('settingTravelStyle');
   const saveTripsEl = document.getElementById('settingSaveTripsToggle');
-  const tfaEl = document.getElementById('setting2faToggle');
 
   if (nameEl) nameEl.value = user.displayName || '';
   if (emailEl) emailEl.value = user.email || '';
@@ -2973,17 +4771,64 @@ function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
     saveTripsEl.checked = Boolean(user.preferences?.saveTripsToDb && !isZeroDb);
     saveTripsEl.disabled = isZeroDb;
   }
-  if (tfaEl && typeof user.preferences?.twoFactorEnabled === 'boolean') {
-    tfaEl.checked = user.preferences.twoFactorEnabled;
+  if (!isZeroDb && user.preferences?.agentPreferences) {
+    applyAgentPreferencesToDOM(user.preferences.agentPreferences);
+  } else {
+    loadSavedSettings();
+  }
+
+  const zeroDbBadgeEl = document.getElementById('settingZeroDbBadge');
+  const pwdSubEl = document.getElementById('settingPasswordSubtitle');
+  const curPwdEl = document.getElementById('settingCurrentPassword');
+  const newPwdEl = document.getElementById('settingNewPassword');
+  const delDbBtn = document.getElementById('settingDeleteDbBtn');
+  if (zeroDbBadgeEl) zeroDbBadgeEl.classList.toggle('hidden', !isZeroDb);
+  if (pwdSubEl) {
+    pwdSubEl.innerText = isZeroDb
+      ? 'Disabled in Private Zero-DB mode — zero credentials stored on MongoDB'
+      : 'Protected with salted scrypt hashing inside MongoDB';
+  }
+  [curPwdEl, newPwdEl].forEach((el) => {
+    if (!el) return;
+    el.disabled = isZeroDb;
+    el.placeholder = isZeroDb ? 'Not applicable in Private Zero-DB mode' : el.id === 'settingCurrentPassword' ? 'Required to change password' : 'Leave blank to keep current';
+    el.classList.toggle('opacity-50', isZeroDb);
+    el.classList.toggle('cursor-not-allowed', isZeroDb);
+  });
+  if (delDbBtn) {
+    delDbBtn.disabled = isZeroDb;
+    delDbBtn.classList.toggle('opacity-50', isZeroDb);
+    delDbBtn.classList.toggle('cursor-not-allowed', isZeroDb);
+    delDbBtn.title = isZeroDb ? 'Private Zero-DB session stores 0 bytes in MongoDB' : 'Permanently delete MongoDB account data';
   }
 
   if (user.preferences?.theme) {
     applyCosmicThemeState(user.preferences.theme === 'cosmic', false);
   }
 
+  if (!isZeroDb && user.aiConfig) {
+    userAiState = {
+      apiKey: user.aiConfig.apiKey || '',
+      provider: user.aiConfig.provider || 'auto',
+      model: user.aiConfig.model || '',
+      baseUrl: user.aiConfig.baseUrl || '',
+      apiKeyMasked: user.aiConfig.apiKeyMasked || '',
+      hasKey: Boolean(user.aiConfig.hasKey && user.aiConfig.apiKey),
+    };
+  }
+  updateAiStatusUI();
+  updateSubscriptionStatusUI();
+
   if (hydrateTrips && Array.isArray(user.savedTrips)) {
     document.querySelectorAll('.db-synced-trip').forEach((el) => el.remove());
     [...user.savedTrips].reverse().forEach((t) => {
+      if (t.tripId && (t.selectedTransport || t.selectedHotel)) {
+        managedTripBookings[t.tripId] = {
+          transport: t.selectedTransport || 'Express Rail',
+          hotel: t.selectedHotel || 'City Center Stay',
+          status: t.status || 'upcoming',
+        };
+      }
       createTripCardInMyTrips({
         tripId: t.tripId,
         fromKey: t.fromKey,
@@ -2993,6 +4838,8 @@ function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
         budgetCap: t.budgetCap,
         totalCost: t.estimatedTotal,
         dateRangeText: t.dateRangeText || `${t.days} Days Planned`,
+        startDate: t.startDate || t.fullDetails?.startDate || '',
+        endDate: t.endDate || t.fullDetails?.endDate || '',
         status: t.status || 'upcoming',
         fullDetails: t.fullDetails || null,
         skipDbSync: true,
@@ -3001,18 +4848,46 @@ function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
     refreshTripCounts();
     applyTripFilters();
   }
+
+  if (Array.isArray(user.supportTickets) && user.supportTickets.length) {
+    supportTicketsList = [...user.supportTickets];
+    renderSupportTickets();
+  } else if (hydrateTrips) {
+    loadSavedTicketsFromLocal();
+    renderSupportTickets();
+  }
 }
 
-let welcomeIntroPending = false;
 let welcomeIntroFailsafe = null;
+let welcomeIntroRaf = null;
+const WELCOME_VIDEO_SEGMENTS = [
+  { at: 0.0, title: 'Snowy Peaks & Glacial Ice', sub: 'Soaring across alpine ridges & frosted mountain glaciers...' },
+  { at: 0.25, title: 'Mountain Rivers & Waterfalls', sub: 'Canyon waterfalls & glacial rivers flowing across scenic valleys...' },
+  { at: 0.5, title: 'Scenic Resort & Heritage Stays', sub: 'Handpicked lakeside resorts & boutique retreats curated by AI...' },
+  { at: 0.75, title: 'Coastlines & Live Travel Routes', sub: 'Golden ocean shores & 3D multi-agent itineraries ready to launch...' },
+];
 
-function showWelcomeFormCard() {
+function cancelWelcomeIntroLoops() {
   clearTimeout(welcomeIntroFailsafe);
   welcomeIntroFailsafe = null;
+  if (welcomeIntroRaf) {
+    cancelAnimationFrame(welcomeIntroRaf);
+    welcomeIntroRaf = null;
+  }
+}
+
+function showWelcomeFormCard() {
+  cancelWelcomeIntroLoops();
   const hud = document.getElementById('welcomeIntroHud');
   const card = document.getElementById('welcomeCardShell');
+  const video = document.getElementById('welcomeIntroVideo');
+  const bar = document.getElementById('welcomeIntroProgress');
+  if (bar) bar.style.width = '100%';
   if (hud) {
     hud.classList.add('opacity-0', 'pointer-events-none', 'hidden');
+  }
+  if (video) {
+    video.classList.add('scale-105', 'brightness-75');
   }
   if (card) {
     card.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
@@ -3021,10 +4896,15 @@ function showWelcomeFormCard() {
 }
 
 function startWelcomeCinematicIntro() {
-  clearTimeout(welcomeIntroFailsafe);
+  cancelWelcomeIntroLoops();
   const gate = document.getElementById('welcomeGate');
   const hud = document.getElementById('welcomeIntroHud');
   const card = document.getElementById('welcomeCardShell');
+  const video = document.getElementById('welcomeIntroVideo');
+  const bar = document.getElementById('welcomeIntroProgress');
+  const caption = document.getElementById('welcomeIntroCaption');
+  const sub = document.getElementById('welcomeIntroSub');
+
   if (gate) gate.classList.remove('hidden');
   if (card) {
     card.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
@@ -3033,28 +4913,65 @@ function startWelcomeCinematicIntro() {
   if (hud) {
     hud.classList.remove('opacity-0', 'pointer-events-none', 'hidden');
   }
-
-  if (window.TripPlanner3D?.welcomeIntro) {
-    welcomeIntroPending = false;
-    window.TripPlanner3D.welcomeIntro.start(() => showWelcomeFormCard());
-  } else {
-    welcomeIntroPending = true;
+  if (bar) bar.style.width = '0%';
+  if (video) {
+    video.classList.remove('scale-105', 'brightness-75');
+    try {
+      video.currentTime = 0;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
+    } catch {
+      // Autoplay handled gracefully via timer
+    }
   }
 
-  // Safety failsafe ensures onboarding card always reveals cleanly even if tab throttles WebGL
-  welcomeIntroFailsafe = setTimeout(() => showWelcomeFormCard(), 6200);
+  const INTRO_MS = 5500;
+  const startedAt = performance.now();
+  let lastSegIdx = -1;
+
+  const tick = (now) => {
+    const progress = Math.min(1, Math.max(0, (now - startedAt) / INTRO_MS));
+    if (bar) bar.style.width = `${(progress * 100).toFixed(1)}%`;
+
+    let segIdx = 0;
+    for (let i = WELCOME_VIDEO_SEGMENTS.length - 1; i >= 0; i -= 1) {
+      if (progress >= WELCOME_VIDEO_SEGMENTS[i].at) {
+        segIdx = i;
+        break;
+      }
+    }
+    if (segIdx !== lastSegIdx) {
+      lastSegIdx = segIdx;
+      if (caption) caption.innerText = WELCOME_VIDEO_SEGMENTS[segIdx].title;
+      if (sub) sub.innerText = WELCOME_VIDEO_SEGMENTS[segIdx].sub;
+    }
+
+    if (progress < 1) {
+      welcomeIntroRaf = requestAnimationFrame(tick);
+    } else {
+      showWelcomeFormCard();
+    }
+  };
+
+  welcomeIntroRaf = requestAnimationFrame(tick);
+  // Failsafe guarantees card reveals even if background tab throttles requestAnimationFrame
+  welcomeIntroFailsafe = setTimeout(() => showWelcomeFormCard(), 6000);
 }
 
 function skipWelcomeIntro() {
-  window.TripPlanner3D?.welcomeIntro?.skip();
   showWelcomeFormCard();
 }
 
 function hideWelcomeGate() {
-  welcomeIntroPending = false;
-  clearTimeout(welcomeIntroFailsafe);
-  welcomeIntroFailsafe = null;
-  window.TripPlanner3D?.welcomeIntro?.stop();
+  cancelWelcomeIntroLoops();
+  const video = document.getElementById('welcomeIntroVideo');
+  if (video) {
+    try {
+      video.pause();
+    } catch {
+      // Ignore
+    }
+  }
   document.getElementById('welcomeGate')?.classList.add('hidden');
 }
 
@@ -3066,33 +4983,72 @@ async function handleWelcomeSubmit(e) {
 
   const name = document.getElementById('welcomeNameInput')?.value.trim() || '';
   const mobile = document.getElementById('welcomeMobileInput')?.value.trim() || '';
+  const password = document.getElementById('welcomePasswordInput')?.value || '';
   const homeCity = document.getElementById('welcomeCityInput')?.value.trim() || '';
   const email = document.getElementById('welcomeEmailInput')?.value.trim() || '';
   const consentAccepted = Boolean(document.getElementById('welcomeConsentCheck')?.checked);
   const saveTripsToDb = Boolean(document.getElementById('welcomeSaveTripsCheck')?.checked);
+  const welcomeAiKey = document.getElementById('welcomeAiKeyInput')?.value.trim() || '';
+  const welcomeAiProvider = document.getElementById('welcomeAiProviderSelect')?.value || 'auto';
+  const welcomeAiModel = document.getElementById('welcomeAiModelSelect')?.value || '';
+  const welcomeAiBaseUrl = document.getElementById('welcomeAiBaseUrlInput')?.value.trim() || '';
 
   if (btn) btn.disabled = true;
   try {
+    const reqBody = {
+      authAction: welcomeAuthMode === 'login' ? 'login' : 'signup',
+      mode: welcomeStorageMode,
+      name,
+      mobile,
+      password,
+      email,
+      homeCity,
+      consentAccepted,
+      saveTripsToDb,
+    };
+    if (welcomeStorageMode === 'db' && welcomeAuthMode === 'signup' && welcomeAiKey) {
+      reqBody.aiConfig = {
+        apiKey: welcomeAiKey,
+        provider: welcomeAiProvider,
+        model: welcomeAiModel,
+        baseUrl: welcomeAiBaseUrl,
+      };
+    }
+
     const resp = await fetch('/api/welcome', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name,
-        mobile,
-        email,
-        homeCity,
-        mode: welcomeStorageMode,
-        consentAccepted,
-        saveTripsToDb,
-      }),
+      body: JSON.stringify(reqBody),
     });
     const data = await resp.json();
     if (!resp.ok || !data?.user) {
       if (errBox) {
-        errBox.innerText = data?.error || 'Could not complete onboarding. Please check your details.';
+        errBox.innerText = data?.error || 'Could not complete authentication. Please check your details.';
         errBox.classList.remove('hidden');
       }
       return;
+    }
+
+    const passInput = document.getElementById('welcomePasswordInput');
+    if (passInput) passInput.value = '';
+    const wKeyInput = document.getElementById('welcomeAiKeyInput');
+    if (wKeyInput) wKeyInput.value = '';
+
+    if (data.mode === 'ephemeral') {
+      if (welcomeAiKey) {
+        userAiState = {
+          apiKey: welcomeAiKey,
+          provider: welcomeAiProvider,
+          model: welcomeAiModel,
+          baseUrl: welcomeAiBaseUrl,
+          apiKeyMasked: window.TripPlannerAI?.maskKeyPreview(welcomeAiKey) || '',
+          hasKey: true,
+        };
+        await window.TripPlannerAI?.saveEphemeralAiConfig(userAiState);
+      } else {
+        userAiState = { apiKey: '', provider: 'auto', model: '', baseUrl: '', apiKeyMasked: '', hasKey: false };
+        window.TripPlannerAI?.clearEphemeralAiConfig();
+      }
     }
 
     hideWelcomeGate();
@@ -3101,8 +5057,8 @@ async function handleWelcomeSubmit(e) {
       data.mode === 'ephemeral'
         ? `Welcome, ${data.user.displayName}! Zero-DB Private Session active.`
         : data.returningUser
-          ? `Welcome back, ${data.user.displayName}! Your encrypted trips are synced.`
-          : `Welcome, ${data.user.displayName}! Profile encrypted & stored safely in MongoDB (tripusers).`
+          ? `Welcome back, ${data.user.displayName}! Password verified & trips unlocked.`
+          : `Welcome, ${data.user.displayName}! Password vault created in MongoDB (tripusers).`
     );
   } catch {
     if (errBox) {
@@ -3128,6 +5084,19 @@ async function hydrateUserSession() {
     }
 
     if (data.authenticated && data.user) {
+      if (data.user.mode === 'ephemeral' && window.TripPlannerAI) {
+        const ephemAi = await window.TripPlannerAI.loadEphemeralAiConfig();
+        if (ephemAi?.apiKey) {
+          userAiState = {
+            apiKey: ephemAi.apiKey,
+            provider: ephemAi.provider || 'auto',
+            model: ephemAi.model || '',
+            baseUrl: ephemAi.baseUrl || '',
+            apiKeyMasked: ephemAi.apiKeyMasked || window.TripPlannerAI.maskKeyPreview(ephemAi.apiKey),
+            hasKey: true,
+          };
+        }
+      }
       hideWelcomeGate();
       applyUserSessionToUI(data.user, { hydrateTrips: true });
     } else {
@@ -3150,14 +5119,26 @@ async function logoutTripSession() {
     // Ignore
   }
   currentUserSession = null;
+  userAiState = { apiKey: '', provider: 'auto', model: '', baseUrl: '', apiKeyMasked: '', hasKey: false };
+  window.TripPlannerAI?.clearEphemeralAiConfig();
   document.querySelectorAll('.db-synced-trip').forEach((el) => el.remove());
+  document.querySelectorAll('.saved-card').forEach((el) => el.remove());
+  Object.keys(savedPlanCatalog).forEach((k) => delete savedPlanCatalog[k]);
+  supportTicketsList = [];
+  renderSupportTickets();
   refreshTripCounts();
+  refreshSavedCounts();
   applyTripFilters();
+  updateAiStatusUI();
+  latestPaymentReceipt = null;
+  activePaymentOrder = null;
+  updateSubscriptionStatusUI();
   applyProfileToHeader('Guest Traveler');
   document.getElementById('welcomeForm')?.reset();
-  setWelcomeStorageMode('db');
+  toggleWelcomeAiOptional(false);
+  setWelcomeAuthMode('login');
   startWelcomeCinematicIntro();
-  showToast('Signed out cleanly. Choose a profile or enter Zero-DB Private Mode.');
+  showToast('Signed out cleanly. Log in with your password or enter Zero-DB Private Mode.');
 }
 
 async function deleteMyMongoAccount() {
@@ -3172,12 +5153,29 @@ async function deleteMyMongoAccount() {
     // Ignore
   }
   currentUserSession = null;
+  userAiState = { apiKey: '', provider: 'auto', model: '', baseUrl: '', apiKeyMasked: '', hasKey: false };
+  window.TripPlannerAI?.clearEphemeralAiConfig();
   document.querySelectorAll('.db-synced-trip').forEach((el) => el.remove());
+  document.querySelectorAll('.saved-card').forEach((el) => el.remove());
+  Object.keys(savedPlanCatalog).forEach((k) => delete savedPlanCatalog[k]);
+  supportTicketsList = [];
+  renderSupportTickets();
+  try {
+    localStorage.removeItem('tripplanner_tickets_v1');
+  } catch {
+    // Ignore
+  }
   refreshTripCounts();
+  refreshSavedCounts();
   applyTripFilters();
+  updateAiStatusUI();
+  latestPaymentReceipt = null;
+  activePaymentOrder = null;
+  updateSubscriptionStatusUI();
   applyProfileToHeader('Guest Traveler');
   document.getElementById('welcomeForm')?.reset();
-  setWelcomeStorageMode('db');
+  toggleWelcomeAiOptional(false);
+  setWelcomeAuthMode('signup');
   startWelcomeCinematicIntro();
   showToast('Your MongoDB profile and saved trips have been permanently erased.');
 }
@@ -3199,39 +5197,86 @@ async function saveAllSettings() {
   const homeCity = document.getElementById('settingHomeCity')?.value.trim() || '';
   const travelStyle = document.getElementById('settingTravelStyle')?.value || 'Balanced Explorer';
   const saveTripsToDb = Boolean(document.getElementById('settingSaveTripsToggle')?.checked);
-  const twoFactorEnabled = Boolean(document.getElementById('setting2faToggle')?.checked);
+  const agentPreferences = readAgentPreferencesFromDOM();
+  const currentPassword = document.getElementById('settingCurrentPassword')?.value || '';
+  const newPassword = document.getElementById('settingNewPassword')?.value || '';
+  const typedAiKey = document.getElementById('settingAiKeyInput')?.value.trim() || '';
+  const aiProvider = document.getElementById('settingAiProviderSelect')?.value || 'auto';
+  const aiModel = document.getElementById('settingAiModelSelect')?.value || '';
+  const aiBaseUrl = document.getElementById('settingAiBaseUrlInput')?.value.trim() || '';
+  const effectiveAiKey = typedAiKey || userAiState.apiKey || '';
+  const resolvedAiProv = effectiveAiKey && aiProvider === 'auto'
+    ? window.TripPlannerAI?.resolveProviderId('auto', effectiveAiKey) || 'auto'
+    : aiProvider;
+
+  if (effectiveAiKey) {
+    userAiState = {
+      apiKey: effectiveAiKey,
+      provider: resolvedAiProv,
+      model: aiModel || userAiState.model || '',
+      baseUrl: aiBaseUrl,
+      apiKeyMasked: window.TripPlannerAI?.maskKeyPreview(effectiveAiKey) || userAiState.apiKeyMasked,
+      hasKey: true,
+    };
+  } else {
+    userAiState.provider = resolvedAiProv;
+    userAiState.model = aiModel;
+    userAiState.baseUrl = aiBaseUrl;
+  }
 
   applyProfileToHeader(displayName);
   try {
-    localStorage.setItem('tripplanner_settings_v1', JSON.stringify({ name: displayName, homeCity, tfa: twoFactorEnabled }));
+    localStorage.setItem('tripplanner_settings_v1', JSON.stringify({ name: displayName, homeCity, travelStyle, agentPreferences }));
   } catch {
     // Ignore quota limits
   }
 
+  if (currentUserSession?.mode === 'ephemeral' && window.TripPlannerAI) {
+    await window.TripPlannerAI.saveEphemeralAiConfig(userAiState);
+  }
+
   try {
+    const reqBody = {
+      displayName,
+      email,
+      mobile,
+      homeCity,
+      currentPassword,
+      newPassword,
+      preferences: {
+        theme: document.body.classList.contains('theme-cosmic') ? 'cosmic' : 'daylight',
+        saveTripsToDb,
+        travelStyle,
+        agentPreferences,
+      },
+    };
+    if (currentUserSession?.mode === 'db') {
+      reqBody.aiConfig = {
+        provider: resolvedAiProv,
+        model: userAiState.model,
+        baseUrl: aiBaseUrl,
+      };
+      if (typedAiKey) reqBody.aiConfig.apiKey = typedAiKey;
+    }
+
     const resp = await fetch('/api/user/profile', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        displayName,
-        email,
-        mobile,
-        homeCity,
-        preferences: {
-          theme: document.body.classList.contains('theme-cosmic') ? 'cosmic' : 'daylight',
-          saveTripsToDb,
-          twoFactorEnabled,
-          travelStyle,
-        },
-      }),
+      body: JSON.stringify(reqBody),
     });
     const data = await resp.json();
     if (resp.ok && data?.user) {
+      const curPwEl = document.getElementById('settingCurrentPassword');
+      const newPwEl = document.getElementById('settingNewPassword');
+      const aiKeyEl = document.getElementById('settingAiKeyInput');
+      if (curPwEl) curPwEl.value = '';
+      if (newPwEl) newPwEl.value = '';
+      if (aiKeyEl) aiKeyEl.value = '';
       applyUserSessionToUI(data.user, { hydrateTrips: false });
       showToast(
         data.mode === 'db'
-          ? `Settings saved & encrypted in MongoDB for ${displayName}!`
-          : `Saved preferences for ${displayName} (Zero-DB session).`
+          ? `Profile & encrypted AI settings saved in MongoDB for ${displayName}!`
+          : `Saved preferences & encrypted browser AI key for ${displayName}.`
       );
       return;
     }
@@ -3249,14 +5294,52 @@ async function saveAllSettings() {
 function loadSavedSettings() {
   try {
     const raw = localStorage.getItem('tripplanner_settings_v1');
-    if (!raw) return;
-    const data = JSON.parse(raw);
-    if (data.name && !currentUserSession) {
-      applyProfileToHeader(data.name);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data.name && !currentUserSession) applyProfileToHeader(data.name);
+      if (data.agentPreferences) applyAgentPreferencesToDOM(data.agentPreferences);
     }
   } catch {
     // Ignore storage issues
   }
+  loadSavedTicketsFromLocal();
+  renderSupportTickets();
+}
+
+function loadSavedTicketsFromLocal() {
+  try {
+    const raw = localStorage.getItem('tripplanner_tickets_v1');
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed) && !supportTicketsList.length) {
+      supportTicketsList = parsed;
+    }
+  } catch {
+    // Ignore
+  }
+}
+
+function renderSupportTickets() {
+  const listEl = document.getElementById('submittedTicketsList');
+  if (!listEl) return;
+  if (!supportTicketsList.length) {
+    listEl.innerHTML = '';
+    listEl.classList.add('hidden');
+    return;
+  }
+  listEl.classList.remove('hidden');
+  listEl.innerHTML = supportTicketsList
+    .map(
+      (t) => `
+      <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs flex items-start justify-between gap-2">
+        <div>
+          <div class="font-extrabold text-slate-900">#${escapeHTML(t.ticketId)} — ${escapeHTML(t.subject)}</div>
+          <div class="text-[11px] font-semibold text-indigo-600 mt-0.5">${escapeHTML(t.category || 'Support')} • ${escapeHTML(t.tripLabel || 'General Inquiry')}</div>
+          <div class="text-slate-600 mt-0.5">${escapeHTML(t.description || '')}</div>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold shrink-0">${escapeHTML(t.status || 'Open')}</span>
+      </div>`
+    )
+    .join('');
 }
 
 /* ==================== HELP & SUPPORT PAGE ==================== */
@@ -3316,32 +5399,34 @@ function appendChat(text, sender) {
 }
 
 async function sendQuickPrompt(prompt) {
+  if (!requireUserAiKey('Help AI Assistant')) return;
   appendChat(prompt, 'user');
   try {
-    const resp = await fetch('/api/ai-plan', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt,
-        from: getCity(activeOriginKey)?.name || '',
-        to: getCity(activeDestKey)?.name || '',
-        days: getActivePlannerInputs().days,
-        travelers: getActivePlannerInputs().travelers,
-        budget: getActivePlannerInputs().budgetCap,
-      }),
+    const data = await window.TripPlannerAI.planTripWithBrowserAi({
+      userConfig: userAiState,
+      prompt,
+      fromName: getCity(activeOriginKey)?.name || '',
+      toName: getCity(activeDestKey)?.name || '',
+      days: getActivePlannerInputs().days,
+      travelers: getActivePlannerInputs().travelers,
+      budgetCap: getActivePlannerInputs().budgetCap,
+      agentPreferences: readAgentPreferencesFromDOM(),
     });
-    if (resp.ok) {
-      const data = await resp.json();
-      if (data?.reply) {
-        appendChat(data.reply, 'ai');
-        return;
-      }
+    if (data?.ok && data?.reply) {
+      appendChat(data.reply, 'ai');
+      return;
     }
+    if (data?.authFailed || data?.missingKey) {
+      openProfileAiKeySection({ highlight: true, reason: data.error });
+      return;
+    }
+    appendChat(data?.error || 'Could not reach your AI provider from browser.', 'ai');
+    return;
   } catch {
-    // Fallback reply below
+    // Fallback below
   }
   appendChat(
-    'Open the floating AI Orb or Right-Side Trip Inspector to explore custom routes, Transport timings, Hotels, and Sightseeing!',
+    'Open Profile Settings to verify your AI API key or use the 3D Explorer controls on Home!',
     'ai'
   );
 }
@@ -3355,40 +5440,177 @@ function handleChatSubmit(e) {
   sendQuickPrompt(val);
 }
 
-function submitTicket(e) {
+async function submitTicket(e) {
   e.preventDefault();
+  const catEl = document.getElementById('ticketCategorySelect');
+  const tripEl = document.getElementById('ticketTripSelect');
   const subjectEl = document.getElementById('ticketSubjectInput');
   const descEl = document.getElementById('ticketDescInput');
-  const listEl = document.getElementById('submittedTicketsList');
 
+  const category = catEl?.value || 'Booking Help';
+  const tripRef = tripEl?.value || 'general';
+  const tripLabel = tripEl?.options?.[tripEl.selectedIndex]?.text || 'General Inquiry';
   const subject = subjectEl?.value.trim() || 'Trip Support Request';
-  const desc = descEl?.value.trim() || '';
+  const description = descEl?.value.trim() || '';
   const ticketId = `TP-${Math.floor(4000 + Math.random() * 5999)}`;
 
-  if (listEl) {
-    listEl.classList.remove('hidden');
-    listEl.insertAdjacentHTML(
-      'afterbegin',
-      `<div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs flex items-start justify-between gap-2">
-        <div>
-          <div class="font-extrabold text-slate-900">#${ticketId} — ${escapeHTML(subject)}</div>
-          <div class="text-slate-600 mt-0.5">${escapeHTML(desc)}</div>
-        </div>
-        <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold shrink-0">Open</span>
-      </div>`
-    );
+  const ticket = {
+    ticketId,
+    category,
+    tripRef,
+    tripLabel,
+    subject,
+    description,
+    status: 'Open',
+    createdAt: new Date().toISOString(),
+  };
+
+  supportTicketsList.unshift(ticket);
+  if (supportTicketsList.length > 30) supportTicketsList.length = 30;
+  renderSupportTickets();
+  try {
+    localStorage.setItem('tripplanner_tickets_v1', JSON.stringify(supportTicketsList));
+  } catch {
+    // Ignore storage issues
   }
+
+  let savedToDb = false;
+  try {
+    const resp = await fetch('/api/user/tickets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(ticket),
+    });
+    const resJson = await resp.json().catch(() => null);
+    if (resp.ok && resJson?.savedToDb) savedToDb = true;
+  } catch {
+    // Offline/session fallback already saved
+  }
+
   e.target.reset();
-  showToast(`Support ticket #${ticketId} logged! We will reply within 2 hours.`);
+  showToast(
+    savedToDb
+      ? `Support ticket #${ticketId} saved to MongoDB! Reply within 2 hours.`
+      : `Support ticket #${ticketId} logged! We will reply within 2 hours.`
+  );
 }
 
-/* ==================== PREMIUM MODAL ==================== */
+/* ==================== PREMIUM & DUAL-MODE PAYMENT FLOW ==================== */
+let selectedPaymentPlanCode = 'pro_monthly';
+let selectedSandboxPayMethod = 'upi';
+let activePaymentOrder = null;
+let latestPaymentReceipt = null;
+
+function isActiveProSubscription() {
+  const sub = currentUserSession?.subscription;
+  if (!sub || sub.plan !== 'pro' || sub.status !== 'active') return false;
+  if (sub.expiresAt && Date.parse(sub.expiresAt) <= Date.now()) return false;
+  return true;
+}
+
+function updateSubscriptionStatusUI() {
+  const sub = currentUserSession?.subscription;
+  const isPro = isActiveProSubscription();
+
+  const sideTitle = document.getElementById('sidebarProTitle');
+  const sideSub = document.getElementById('sidebarProSubtitle');
+  const sideBtnText = document.getElementById('sidebarProBtnText');
+  if (sideTitle && sideSub && sideBtnText) {
+    if (isPro) {
+      sideTitle.innerText = 'Pro 3D Voyager ✓';
+      const expText = sub.expiresAt ? new Date(sub.expiresAt).toLocaleDateString('en-IN') : 'Active';
+      sideSub.innerText = `${sub.gateway === 'razorpay' ? 'Razorpay' : 'Verified'} Pro • Valid till ${expText}`;
+      sideBtnText.innerText = 'View Active Plan';
+    } else {
+      sideTitle.innerText = 'Go Premium';
+      sideSub.innerText = 'Unlock advanced AI agents & 3D trip previews!';
+      sideBtnText.innerText = 'Upgrade';
+    }
+  }
+
+  const purchaseWrap = document.getElementById('premiumPlanPurchaseWrap');
+  if (purchaseWrap) {
+    purchaseWrap.classList.toggle('hidden', isPro);
+  }
+
+  const banner = document.getElementById('premiumActiveBanner');
+  const bannerTitle = document.getElementById('premiumActiveTitle');
+  const bannerMeta = document.getElementById('premiumActiveMeta');
+  if (banner) {
+    banner.classList.toggle('hidden', !isPro);
+    if (isPro && bannerTitle && bannerMeta) {
+      const expText = sub.expiresAt ? new Date(sub.expiresAt).toLocaleDateString('en-IN') : 'Active';
+      bannerTitle.innerText = `${sub.planLabel || 'Pro 3D Voyager'} Active`;
+      bannerMeta.innerText = `Order ${sub.lastOrderId || 'Verified'} • ${sub.lastPaymentIdMasked || 'Receipt Ready'} • Valid till ${expText}`;
+    }
+  }
+}
+
+async function refreshPaymentGatewayConfig() {
+  try {
+    const resp = await fetch('/api/payments/config');
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const badge = document.getElementById('paymentGatewayBadge');
+    if (badge) {
+      badge.innerText =
+        data.activeGateway === 'razorpay'
+          ? 'Razorpay Gateway Connected'
+          : 'Free Sandbox Checkout Ready (₹0)';
+    }
+  } catch {
+    // Keep default label
+  }
+}
+
+function selectBillingCycle(planCode) {
+  selectedPaymentPlanCode = planCode === 'pro_yearly' ? 'pro_yearly' : 'pro_monthly';
+  const isYearly = selectedPaymentPlanCode === 'pro_yearly';
+  const mBtn = document.getElementById('billMonthlyBtn');
+  const yBtn = document.getElementById('billYearlyBtn');
+  if (mBtn) {
+    mBtn.className = !isYearly
+      ? 'px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition'
+      : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+  }
+  if (yBtn) {
+    yBtn.className = isYearly
+      ? 'px-3 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition'
+      : 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+  }
+  const priceEl = document.getElementById('proPlanPriceText');
+  const perEl = document.getElementById('proPlanPeriodText');
+  const btnText = document.getElementById('proceedToPayText');
+  if (priceEl) priceEl.innerText = isYearly ? '₹999' : '₹99';
+  if (perEl) perEl.innerText = isYearly ? '/ year' : '/ month';
+  if (btnText) btnText.innerText = isYearly ? 'Proceed to Pay ₹999' : 'Proceed to Pay ₹99';
+}
+
+function showPremiumStep(step) {
+  document.getElementById('premiumPlansView')?.classList.toggle('hidden', step !== 'plans');
+  document.getElementById('premiumCheckoutView')?.classList.toggle('hidden', step !== 'checkout');
+  document.getElementById('premiumReceiptView')?.classList.toggle('hidden', step !== 'receipt');
+}
+
 function openPremiumModal() {
   const modal = document.getElementById('premiumModal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
+  if (!modal) return;
+  document.getElementById('premiumPlanError')?.classList.add('hidden');
+  document.getElementById('payCheckoutError')?.classList.add('hidden');
+  updateSubscriptionStatusUI();
+  if (isActiveProSubscription()) {
+    const titleEl = document.getElementById('premiumReceiptTitle');
+    const subEl = document.getElementById('premiumReceiptSubtitle');
+    if (titleEl) titleEl.innerText = 'Pro 3D Voyager Plan Active ✓';
+    if (subEl) subEl.innerText = 'You already own an active Pro subscription — purchase options are locked to prevent double payment.';
+    showLatestPaymentReceipt();
+  } else {
+    selectBillingCycle(selectedPaymentPlanCode);
+    showPremiumStep('plans');
   }
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  refreshPaymentGatewayConfig();
 }
 
 function closePremiumModal() {
@@ -3399,15 +5621,296 @@ function closePremiumModal() {
   }
 }
 
-function activateProPreview() {
-  closePremiumModal();
-  const upgradeBtn = document.querySelector('button[onclick="openPremiumModal()"]');
-  if (upgradeBtn) upgradeBtn.innerHTML = '<i class="fa-solid fa-crown text-[10px] text-amber-300"></i> Pro Trial Active';
-  showToast('7-Day TripPlanner Pro AI trial activated!');
+function loadRazorpayCheckoutScript() {
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.async = true;
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}
+
+async function startUpgradePayment() {
+  if (isActiveProSubscription()) {
+    showLatestPaymentReceipt();
+    showToast('Your Pro 3D Voyager plan is already active!');
+    return;
+  }
+  const errEl = document.getElementById('premiumPlanError');
+  const btn = document.getElementById('proceedToPayBtn');
+  if (errEl) errEl.classList.add('hidden');
+  if (btn) btn.disabled = true;
+
+  try {
+    const resp = await fetch('/api/payments/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ planCode: selectedPaymentPlanCode }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data?.orderId) {
+      if (errEl) {
+        errEl.innerText = data?.error || 'Could not initialize payment order.';
+        errEl.classList.remove('hidden');
+      }
+      return;
+    }
+
+    activePaymentOrder = data;
+
+    if (data.gateway === 'razorpay') {
+      const loaded = await loadRazorpayCheckoutScript();
+      if (!loaded || !window.Razorpay) {
+        if (errEl) {
+          errEl.innerText = 'Could not load Razorpay Checkout script. Check internet access.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      const rzp = new window.Razorpay({
+        key: data.keyId,
+        amount: data.amountPaise,
+        currency: data.currency || 'INR',
+        name: 'TripPlanner 3D',
+        description: data.plan?.label || 'Pro 3D Voyager',
+        order_id: data.orderId,
+        prefill: {
+          name: currentUserSession?.displayName || '',
+          email: currentUserSession?.email || '',
+          contact: currentUserSession?.mobileNumber || '',
+        },
+        theme: { color: '#4f46e5' },
+        handler: async (rzpRes) => {
+          await verifyPaymentWithServer({
+            gateway: 'razorpay',
+            orderId: data.orderId,
+            razorpay_order_id: rzpRes.razorpay_order_id,
+            razorpay_payment_id: rzpRes.razorpay_payment_id,
+            razorpay_signature: rzpRes.razorpay_signature,
+          });
+        },
+      });
+      rzp.on('payment.failed', (failRes) => {
+        if (errEl) {
+          errEl.innerText = failRes?.error?.description || 'Razorpay payment was cancelled or failed.';
+          errEl.classList.remove('hidden');
+        }
+      });
+      rzp.open();
+      return;
+    }
+
+    const orderLabel = document.getElementById('payOrderIdLabel');
+    const amtLabel = document.getElementById('payAmountDisplay');
+    const confirmText = document.getElementById('confirmSandboxPayText');
+    if (orderLabel) orderLabel.innerText = data.orderId;
+    if (amtLabel) amtLabel.innerText = formatINR(data.amountInr);
+    if (confirmText) confirmText.innerText = `Verify & Pay ${formatINR(data.amountInr)}`;
+    document.getElementById('payCheckoutError')?.classList.add('hidden');
+    selectSandboxPayMethod('upi');
+    showPremiumStep('checkout');
+  } catch {
+    if (errEl) {
+      errEl.innerText = 'Network error connecting to payment server.';
+      errEl.classList.remove('hidden');
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function selectSandboxPayMethod(method) {
+  selectedSandboxPayMethod = ['card', 'netbanking'].includes(method) ? method : 'upi';
+  const tabs = [
+    ['upi', 'payTabUpi', 'payMethodUpi'],
+    ['card', 'payTabCard', 'payMethodCard'],
+    ['netbanking', 'payTabNet', 'payMethodNet'],
+  ];
+  tabs.forEach(([key, tabId, panelId]) => {
+    const active = selectedSandboxPayMethod === key;
+    const t = document.getElementById(tabId);
+    const p = document.getElementById(panelId);
+    if (t) {
+      t.className = active
+        ? 'py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 text-xs font-bold flex items-center justify-center gap-1.5 transition'
+        : 'py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+    }
+    if (p) p.classList.toggle('hidden', !active);
+  });
+}
+
+function fillDemoPaymentData(type) {
+  if (type === 'upi') {
+    const upiEl = document.getElementById('payUpiInput');
+    if (upiEl) upiEl.value = 'success@tripplanner';
+  } else if (type === 'card') {
+    const numEl = document.getElementById('payCardNumber');
+    const expEl = document.getElementById('payCardExpiry');
+    const cvvEl = document.getElementById('payCardCvv');
+    if (numEl) numEl.value = '4111 1111 1111 1111';
+    if (expEl) expEl.value = '12/29';
+    if (cvvEl) cvvEl.value = '123';
+  }
+}
+
+async function submitSandboxPayment(e) {
+  e.preventDefault();
+  const errEl = document.getElementById('payCheckoutError');
+  const btn = document.getElementById('confirmSandboxPayBtn');
+  if (errEl) errEl.classList.add('hidden');
+  if (!activePaymentOrder?.orderId) {
+    if (errEl) {
+      errEl.innerText = 'Session order expired. Go back and click Proceed to Pay again.';
+      errEl.classList.remove('hidden');
+    }
+    return;
+  }
+
+  const details =
+    selectedSandboxPayMethod === 'upi'
+      ? { upiId: document.getElementById('payUpiInput')?.value.trim() || '' }
+      : selectedSandboxPayMethod === 'card'
+        ? {
+            cardNumber: document.getElementById('payCardNumber')?.value.trim() || '',
+            expiry: document.getElementById('payCardExpiry')?.value.trim() || '',
+            cvv: document.getElementById('payCardCvv')?.value.trim() || '',
+          }
+        : { bank: document.getElementById('payBankSelect')?.value || 'HDFC Bank' };
+
+  if (btn) btn.disabled = true;
+  try {
+    await verifyPaymentWithServer({
+      gateway: 'sandbox',
+      orderId: activePaymentOrder.orderId,
+      orderToken: activePaymentOrder.orderToken,
+      method: selectedSandboxPayMethod,
+      details,
+    });
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function verifyPaymentWithServer(payload) {
+  const errTarget =
+    payload.gateway === 'razorpay'
+      ? document.getElementById('premiumPlanError')
+      : document.getElementById('payCheckoutError');
+  try {
+    const resp = await fetch('/api/payments/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data?.verified) {
+      if (errTarget) {
+        errTarget.innerText = data?.error || 'Payment verification failed.';
+        errTarget.classList.remove('hidden');
+      }
+      return;
+    }
+
+    activePaymentOrder = null;
+    latestPaymentReceipt = data.receipt;
+    if (data.user) {
+      currentUserSession = data.user;
+    }
+    updateSubscriptionStatusUI();
+    const titleEl = document.getElementById('premiumReceiptTitle');
+    const subEl = document.getElementById('premiumReceiptSubtitle');
+    if (titleEl) titleEl.innerText = 'Payment Verified! Pro Unlocked';
+    if (subEl) subEl.innerText = 'Your server-signed receipt has been saved cleanly to your account.';
+    renderPaymentReceiptView(data.receipt);
+    showToast(`Payment verified! ${data.receipt?.planLabel || 'Pro'} is now active.`);
+  } catch {
+    if (errTarget) {
+      errTarget.innerText = 'Network error verifying payment with server.';
+      errTarget.classList.remove('hidden');
+    }
+  }
+}
+
+function renderPaymentReceiptView(rec) {
+  if (!rec) return;
+  const planEl = document.getElementById('recPlanLabel');
+  const amtEl = document.getElementById('recAmount');
+  const ordEl = document.getElementById('recOrderId');
+  const payEl = document.getElementById('recPaymentId');
+  const methEl = document.getElementById('recMethod');
+  const expEl = document.getElementById('recExpires');
+  if (planEl) planEl.innerText = rec.planLabel || 'Pro 3D Voyager';
+  if (amtEl) amtEl.innerText = `${formatINR(rec.amountInr)} INR`;
+  if (ordEl) ordEl.innerText = rec.orderId || '-';
+  if (payEl) payEl.innerText = rec.paymentIdMasked || rec.paymentId || '-';
+  if (methEl) methEl.innerText = `${rec.gateway === 'razorpay' ? 'Razorpay' : 'Sandbox'} • ${rec.method || 'Verified'}`;
+  if (expEl) expEl.innerText = rec.expiresAt ? new Date(rec.expiresAt).toLocaleDateString('en-IN') : '-';
+  showPremiumStep('receipt');
+}
+
+function showLatestPaymentReceipt() {
+  const hist = currentUserSession?.subscription?.paymentHistory?.[0];
+  const sub = currentUserSession?.subscription;
+  const rec =
+    latestPaymentReceipt ||
+    (sub && sub.plan === 'pro'
+      ? {
+          planLabel: sub.planLabel || 'Pro 3D Voyager',
+          amountInr: sub.amountPaidInr || hist?.amountInr || 99,
+          orderId: sub.lastOrderId || hist?.orderId || '-',
+          paymentIdMasked: sub.lastPaymentIdMasked || hist?.paymentIdMasked || '-',
+          gateway: sub.gateway || hist?.gateway || 'sandbox',
+          method: hist?.method || 'Verified',
+          expiresAt: sub.expiresAt,
+        }
+      : null);
+  if (!rec) {
+    showToast('No verified payment receipt found yet.');
+    return;
+  }
+  renderPaymentReceiptView(rec);
+}
+
+function downloadLatestPaymentReceipt() {
+  const sub = currentUserSession?.subscription;
+  const hist = sub?.paymentHistory?.[0];
+  const rec = latestPaymentReceipt || {
+    planLabel: sub?.planLabel || 'Pro 3D Voyager',
+    amountInr: sub?.amountPaidInr || hist?.amountInr || 99,
+    orderId: sub?.lastOrderId || hist?.orderId || '-',
+    paymentIdMasked: sub?.lastPaymentIdMasked || hist?.paymentIdMasked || '-',
+    gateway: sub?.gateway || hist?.gateway || 'sandbox',
+    method: hist?.method || 'Verified',
+    paidAt: sub?.activatedAt || hist?.paidAt || new Date().toISOString(),
+    expiresAt: sub?.expiresAt || '',
+  };
+  const lines = [
+    'TripPlanner 3D — Verified Subscription Receipt',
+    '================================================',
+    `Account Holder : ${currentUserSession?.displayName || 'Traveler'}`,
+    `Plan           : ${rec.planLabel}`,
+    `Amount Paid    : INR ${rec.amountInr}`,
+    `Order ID       : ${rec.orderId}`,
+    `Payment Ref    : ${rec.paymentIdMasked || rec.paymentId}`,
+    `Gateway/Method : ${rec.gateway} (${rec.method})`,
+    `Paid At        : ${rec.paidAt}`,
+    `Valid Until    : ${rec.expiresAt}`,
+  ].join('\n');
+  const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `TripPlanner-Receipt-${rec.orderId || 'PRO'}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Payment receipt downloaded!');
 }
 
 /* ==================== BOOTSTRAP ==================== */
 document.addEventListener('DOMContentLoaded', () => {
+  initDefaultUpcomingDates();
   populateCityDatalist();
   syncCityInputValues();
   highlightHeroPills();
@@ -3415,6 +5918,7 @@ document.addEventListener('DOMContentLoaded', () => {
   hydrateUserSession();
   updatePlannerCalculations();
   refreshTripCounts();
+  refreshSavedCounts();
   applyTripFilters();
   bindSavedCardClicks();
   initFloatingAiDrag();
@@ -3424,9 +5928,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.addEventListener('tripplanner3d:ready', () => {
   syncActiveRouteTo3DGlobe();
-  if (welcomeIntroPending) {
-    startWelcomeCinematicIntro();
-  }
 });
 
 document.addEventListener('keydown', (event) => {

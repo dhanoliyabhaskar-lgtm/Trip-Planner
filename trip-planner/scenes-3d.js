@@ -11,29 +11,37 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
    ========================================================================== */
 
 const DESTINATIONS = {
-  patna: { name: 'Patna', lat: 25.5941, lon: 85.1376, color: 0x38bdf8, isOrigin: true, tier: 'core' },
-  manali: { name: 'Manali', lat: 32.2432, lon: 77.1892, color: 0xfbbf24, days: '5 Days', budget: '₹27,000', tag: 'Best Pick', tier: 'core' },
-  rishikesh: { name: 'Rishikesh', lat: 30.0869, lon: 78.2676, color: 0x60a5fa, days: '3 Days', budget: '₹18,400', tag: 'Adventure', tier: 'detail' },
-  goa: { name: 'Goa', lat: 15.2993, lon: 74.124, color: 0x22d3ee, days: '6 Days', budget: '₹42,000', tag: 'Coastal', tier: 'core' },
+  // Balanced Indian hubs (non-overlapping on Full Earth zoom; any other Indian city auto-pins when searched)
+  delhi: { name: 'Delhi', lat: 28.6139, lon: 77.209, color: 0x60a5fa, days: '3 Days', budget: '₹18,000', tag: 'Capital', tier: 'core' },
+  indore: { name: 'Indore', lat: 22.7196, lon: 75.8577, color: 0x38bdf8, days: '2 Days', budget: '₹9,500', tag: 'Central Hub', tier: 'core' },
+  manali: { name: 'Manali', lat: 32.2432, lon: 77.1892, color: 0xfbbf24, days: '5 Days', budget: '₹27,000', tag: 'Himalayas', tier: 'detail' },
   jaipur: { name: 'Jaipur', lat: 26.9124, lon: 75.7873, color: 0xf472b6, days: '4 Days', budget: '₹21,600', tag: 'Heritage', tier: 'detail' },
-  darjeeling: { name: 'Darjeeling', lat: 27.041, lon: 88.2663, color: 0x34d399, days: '5 Days', budget: '₹22,500', tag: 'Himalayan', tier: 'detail' },
-  udaipur: { name: 'Udaipur', lat: 24.5854, lon: 73.7125, color: 0xa78bfa, days: '4 Days', budget: '₹28,000', tag: 'Royal', tier: 'detail' },
-  meghalaya: { name: 'Meghalaya', lat: 25.467, lon: 91.3662, color: 0x2dd4bf, days: '6 Days', budget: '₹34,500', tag: 'Eco Tour', tier: 'detail' },
-  varanasi: { name: 'Varanasi', lat: 25.3176, lon: 82.9739, color: 0xfb923c, days: '2 Days', budget: '₹9,800', tag: 'Spiritual', tier: 'detail' },
-  leh: { name: 'Leh Ladakh', lat: 34.1526, lon: 77.5771, color: 0x93c5fd, days: '7 Days', budget: '₹38,000', tag: 'High Passes', tier: 'detail' },
-  srinagar: { name: 'Kashmir', lat: 34.0837, lon: 74.7973, color: 0xc4b5fd, days: '6 Days', budget: '₹35,000', tag: 'Valley', tier: 'detail' },
-  mumbai: { name: 'Mumbai', lat: 19.076, lon: 72.8777, color: 0x38bdf8, days: '3 Days', budget: '₹24,000', tag: 'Metro', tier: 'detail' },
-  kerala: { name: 'Kerala', lat: 10.0889, lon: 77.0595, color: 0x10b981, days: '5 Days', budget: '₹29,500', tag: 'Backwaters', tier: 'core' },
-  andaman: { name: 'Andaman', lat: 11.6234, lon: 92.7265, color: 0x06b6d4, days: '5 Days', budget: '₹44,000', tag: 'Islands', tier: 'core' },
-  kutch: { name: 'Rann of Kutch', lat: 23.7337, lon: 69.8597, color: 0xfde047, days: '4 Days', budget: '₹23,000', tag: 'White Desert', tier: 'detail' },
-  kathmandu: { name: 'Kathmandu', lat: 27.7172, lon: 85.324, color: 0xf97316, days: '4 Days', budget: '₹26,000', tag: 'Nepal', tier: 'detail' },
-  dubai: { name: 'Dubai', lat: 25.2048, lon: 55.2708, color: 0xfbbf24, days: '5 Days', budget: '₹68,000', tag: 'International', tier: 'global' },
-  singapore: { name: 'Singapore', lat: 1.3521, lon: 103.8198, color: 0x34d399, days: '5 Days', budget: '₹72,000', tag: 'International', tier: 'global' },
+  mumbai: { name: 'Mumbai', lat: 19.076, lon: 72.8777, color: 0x22d3ee, days: '3 Days', budget: '₹24,000', tag: 'West Coast', tier: 'core' },
+  goa: { name: 'Goa', lat: 15.2993, lon: 74.124, color: 0x34d399, days: '5 Days', budget: '₹32,000', tag: 'Coastal', tier: 'detail' },
+  kerala: { name: 'Kerala', lat: 10.0889, lon: 77.0595, color: 0x10b981, days: '5 Days', budget: '₹29,500', tag: 'Backwaters', tier: 'detail' },
+
+  // Global Cities across all continents
+  dubai: { name: 'Dubai', lat: 25.2048, lon: 55.2708, color: 0xfbbf24, days: '5 Days', budget: '₹68,000', tag: 'UAE Skyline', tier: 'global' },
+  istanbul: { name: 'Istanbul', lat: 41.0082, lon: 28.9784, color: 0xf97316, days: '5 Days', budget: '₹78,000', tag: 'Eurasia', tier: 'global' },
+  cairo: { name: 'Cairo', lat: 30.0444, lon: 31.2357, color: 0xfde047, days: '5 Days', budget: '₹74,000', tag: 'Pyramids', tier: 'global' },
+  capetown: { name: 'Cape Town', lat: -33.9249, lon: 18.4241, color: 0x2dd4bf, days: '6 Days', budget: '₹95,000', tag: 'Africa Coast', tier: 'global' },
+  london: { name: 'London', lat: 51.5072, lon: -0.1276, color: 0xa78bfa, days: '6 Days', budget: '₹1,30,000', tag: 'UK • Thames', tier: 'global' },
+  paris: { name: 'Paris', lat: 48.8566, lon: 2.3522, color: 0xf472b6, days: '5 Days', budget: '₹1,20,000', tag: 'Eiffel Tower', tier: 'global' },
+  rome: { name: 'Rome', lat: 41.9028, lon: 12.4964, color: 0xfb923c, days: '5 Days', budget: '₹1,12,000', tag: 'Colosseum', tier: 'global' },
+  zurich: { name: 'Zurich', lat: 47.3769, lon: 8.5417, color: 0x93c5fd, days: '5 Days', budget: '₹1,35,000', tag: 'Swiss Alps', tier: 'global' },
+  newyork: { name: 'New York', lat: 40.7128, lon: -74.006, color: 0x38bdf8, days: '6 Days', budget: '₹1,45,000', tag: 'USA East', tier: 'global' },
+  sanfrancisco: { name: 'San Francisco', lat: 37.7749, lon: -122.4194, color: 0x818cf8, days: '6 Days', budget: '₹1,50,000', tag: 'USA West', tier: 'global' },
+  toronto: { name: 'Toronto', lat: 43.6532, lon: -79.3832, color: 0x22d3ee, days: '5 Days', budget: '₹1,28,000', tag: 'Canada', tier: 'global' },
+  rio: { name: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729, color: 0x34d399, days: '6 Days', budget: '₹1,40,000', tag: 'Brazil', tier: 'global' },
+  cusco: { name: 'Cusco', lat: -13.5319, lon: -71.9675, color: 0xfde047, days: '6 Days', budget: '₹1,48,000', tag: 'Andes', tier: 'global' },
+  singapore: { name: 'Singapore', lat: 1.3521, lon: 103.8198, color: 0x34d399, days: '5 Days', budget: '₹72,000', tag: 'Asia Hub', tier: 'global' },
+  bangkok: { name: 'Bangkok', lat: 13.7563, lon: 100.5018, color: 0xfb923c, days: '4 Days', budget: '₹48,000', tag: 'Thailand', tier: 'global' },
   bali: { name: 'Bali', lat: -8.3405, lon: 115.092, color: 0x2dd4bf, days: '6 Days', budget: '₹64,000', tag: 'Tropical', tier: 'global' },
-  maldives: { name: 'Maldives', lat: 3.2028, lon: 73.2207, color: 0x22d3ee, days: '4 Days', budget: '₹75,000', tag: 'Overwater', tier: 'global' },
-  tokyo: { name: 'Tokyo', lat: 35.6762, lon: 139.6503, color: 0xf472b6, days: '7 Days', budget: '₹1,25,000', tag: 'International', tier: 'global' },
-  london: { name: 'London', lat: 51.5072, lon: -0.1276, color: 0xa78bfa, days: '6 Days', budget: '₹1,30,000', tag: 'Europe', tier: 'global' },
-  paris: { name: 'Paris', lat: 48.8566, lon: 2.3522, color: 0xfbbf24, days: '6 Days', budget: '₹1,20,000', tag: 'Eiffel Tower', tier: 'global' },
+  maldives: { name: 'Maldives', lat: 3.2028, lon: 73.2207, color: 0x22d3ee, days: '4 Days', budget: '₹75,000', tag: 'Atolls', tier: 'global' },
+  tokyo: { name: 'Tokyo', lat: 35.6762, lon: 139.6503, color: 0xf472b6, days: '7 Days', budget: '₹1,25,000', tag: 'Japan', tier: 'global' },
+  seoul: { name: 'Seoul', lat: 37.5665, lon: 126.978, color: 0xa78bfa, days: '5 Days', budget: '₹98,000', tag: 'Korea', tier: 'global' },
+  sydney: { name: 'Sydney', lat: -33.8688, lon: 151.2093, color: 0x38bdf8, days: '7 Days', budget: '₹1,38,000', tag: 'Australia', tier: 'global' },
+  auckland: { name: 'Auckland', lat: -36.8485, lon: 174.7633, color: 0x10b981, days: '7 Days', budget: '₹1,45,000', tag: 'New Zealand', tier: 'global' },
 };
 
 const LANDMARK_SUBTITLES = {
@@ -61,27 +69,51 @@ function getLandmarkForDestination(destKey, customTripData) {
   if (ALL_LANDMARKS.has(explicit)) return explicit;
 
   const key = String(destKey || '').toLowerCase();
-  const titleHint = `${customTripData?.title || ''} ${customTripData?.tag || ''} ${customTripData?.summary || ''}`.toLowerCase();
-  if (key === 'paris' || /paris|eiffel/.test(titleHint)) return 'eiffel';
-  if (key === 'london' || /london|big ben|thames/.test(titleHint)) return 'london';
-  if (/waterfall|falls|dudhsagar|chitrakoot|athirapally|jog|niagara|nohkali|meghalaya|cherrapunji/.test(`${key} ${titleHint}`)) return 'waterfall';
-  if (/jaisalmer|desert|dunes|thar|pushkar|bikaner|kutch|sahara/.test(`${key} ${titleHint}`)) return 'desert';
-  if (/corbett|kaziranga|ranthambore|kanha|bandhavgarh|gir|safari|jungle|wildlife/.test(`${key} ${titleHint}`)) return 'jungle';
-  if (/agra|taj|india gate|delhi|hampi|rome|colosseum|ajanta|ellora|sanchi|konark|monument/.test(`${key} ${titleHint}`)) return 'monument';
-  if (/nainital|bhimtal|pokhara|dal lake|shikara|emerald lake/.test(`${key} ${titleHint}`)) return 'lake';
-  if (/munnar|darjeeling|gangtok|ooty|kodaikanal|coorg|pachmarhi|mussoorie|tea|hill|mount abu/.test(`${key} ${titleHint}`)) return 'hilltown';
-  if (/ujjain|varanasi|rishikesh|ayodhya|omkareshwar|dwarka|somnath|puri|tirupati|madurai|rameswaram|haridwar|prayagraj|vrindavan|mathura|khajuraho|kathmandu|amritsar|shirdi|kedarnath|badrinath|mahakal|temple|mandir|jyotirlinga/.test(`${key} ${titleHint}`)) return 'temple';
-  if (/manali|leh|srinagar|spiti|gulmarg|pahalgam|shimla|dharamshala|kasol|alps|snow|glacier|himalaya/.test(`${key} ${titleHint}`)) return 'alpine';
-  if (/dubai|singapore|tokyo|mumbai|bangkok|bengaluru|bangalore|new york|hong kong|skyline|burj|marina bay/.test(`${key} ${titleHint}`)) return 'skyline';
-  if (/goa|kerala|kochi|alleppey|andaman|bali|maldives|pondicherry|chennai|kanyakumari|diu|surat|beach|coast|coral|island/.test(`${key} ${titleHint}`)) return 'coastal';
-  if (/jaipur|udaipur|indore|jodhpur|gwalior|lucknow|mysuru|orchha|mandu|palace|fort|haveli/.test(`${key} ${titleHint}`)) return 'palace';
-  if (/bhopal|patna|kolkata|guwahati|maheshwar|ahmedabad|river|ghat|narmada|ganga|sabarmati/.test(`${key} ${titleHint}`)) return 'riverfront';
+  const rawTitle = String(customTripData?.title || '');
+  const destTitlePart = rawTitle.includes('→')
+    ? rawTitle.split('→').pop()
+    : rawTitle.includes('->')
+      ? rawTitle.split('->').pop()
+      : rawTitle;
+  const destNameOnly = `${key} ${String(customTripData?.to?.name || destTitlePart || '')}`.toLowerCase();
+  const tagOnly = String(customTripData?.tag || '').toLowerCase();
+
+  // 1. Named cities & iconic monuments FIRST (so descriptions/tags never hijack e.g. Dubai)
+  if (/\b(paris|eiffel|france)\b/.test(destNameOnly)) return 'eiffel';
+  if (/\b(london|westminster|big ben)\b/.test(destNameOnly)) return 'london';
+  if (/\b(dubai|burj|singapore|marina bay|tokyo|mumbai|bengaluru|bangalore|newyork|new york|nyc|toronto|seoul|hong kong)\b/.test(destNameOnly)) return 'skyline';
+  if (/\b(corbett|jim corbett|kaziranga|ranthambore|kanha|bandhavgarh|gir|tadoba|sundarban)\b/.test(destNameOnly)) return 'jungle';
+  if (/\b(jaisalmer|pushkar|bikaner|kutch|rann|cairo|giza|sahara)\b/.test(destNameOnly)) return 'desert';
+  if (/\b(agra|taj|taj mahal|delhi|new delhi|hampi|rome|colosseum|ajanta|ellora|sanchi|konark)\b/.test(destNameOnly)) return 'monument';
+  if (/\b(nainital|bhimtal|pokhara|dal lake|srinagar|kashmir|bhopal|zurich|auckland)\b/.test(destNameOnly)) return 'lake';
+  if (/\b(munnar|darjeeling|gangtok|ooty|kodaikanal|coorg|mussoorie|cusco|machu picchu|mount abu|lonavala|mahabaleshwar)\b/.test(destNameOnly)) return 'hilltown';
+  if (/\b(meghalaya|cherrapunji|shillong|pachmarhi|dudhsagar|chitrakoot|athirapally|jog falls|niagara|nohkali)\b/.test(destNameOnly)) return 'waterfall';
+  if (/\b(ujjain|varanasi|rishikesh|ayodhya|omkareshwar|dwarka|somnath|puri|tirupati|madurai|rameswaram|haridwar|prayagraj|vrindavan|mathura|khajuraho|kathmandu|amritsar|shirdi|kedarnath|badrinath|bangkok|mahakal)\b/.test(destNameOnly)) return 'temple';
+  if (/\b(manali|leh|ladakh|spiti|gulmarg|pahalgam|shimla|dharamshala|kasol)\b/.test(destNameOnly)) return 'alpine';
+  if (/\b(goa|kerala|kochi|alleppey|andaman|bali|maldives|pondicherry|chennai|kanyakumari|diu|surat|phuket|capetown|cape town|sanfrancisco|san francisco|rio|rio de janeiro|sydney)\b/.test(destNameOnly)) return 'coastal';
+  if (/\b(jaipur|udaipur|indore|jodhpur|gwalior|lucknow|mysuru|orchha|mandu|istanbul|hyderabad)\b/.test(destNameOnly)) return 'palace';
+  if (/\b(patna|kolkata|guwahati|maheshwar|ahmedabad)\b/.test(destNameOnly)) return 'riverfront';
+
+  // 2. Fallback keyword inference for custom/unknown towns (destination name + tag only)
+  const fallbackText = `${destNameOnly} ${tagOnly}`;
+  if (/waterfall|falls/.test(fallbackText)) return 'waterfall';
+  if (/safari|jungle|wildlife|national park|tiger reserve/.test(fallbackText)) return 'jungle';
+  if (/desert|dunes|thar|pyramid/.test(fallbackText)) return 'desert';
+  if (/temple|mandir|jyotirlinga|stupa|shrine/.test(fallbackText)) return 'temple';
+  if (/lake|shikara|backwater/.test(fallbackText)) return 'lake';
+  if (/tea|hill station|mountain/.test(fallbackText)) return 'hilltown';
+  if (/snow|glacier|alps|himalaya/.test(fallbackText)) return 'alpine';
+  if (/skyline|metropolis|neon towers/.test(fallbackText)) return 'skyline';
+  if (/beach|coast|coral|island/.test(fallbackText)) return 'coastal';
+  if (/palace|fort|haveli/.test(fallbackText)) return 'palace';
+  if (/monument|memorial|colosseum/.test(fallbackText)) return 'monument';
+  if (/river|ghat|sabarmati|ganga|narmada/.test(fallbackText)) return 'riverfront';
   return 'plain';
 }
 
 const TERRAIN_TRIPS = {
   manali: {
-    title: 'Patna → Manali • 3D Himalayan Route',
+    title: 'Manali • 3D Himalayan Route',
     subtitle: 'Drag to orbit 3D alpine peaks • Scroll to zoom • Click any Day beacon',
     preset: 'alpine',
     days: [
@@ -93,7 +125,7 @@ const TERRAIN_TRIPS = {
     ],
   },
   rishikesh: {
-    title: 'Patna → Rishikesh • 3D Ganga Canyon Route',
+    title: 'Rishikesh • 3D Ganga Canyon Route',
     subtitle: 'Shivalik foothills, turquoise rapids & spiritual ghats',
     preset: 'canyon',
     days: [
@@ -103,7 +135,7 @@ const TERRAIN_TRIPS = {
     ],
   },
   goa: {
-    title: 'Patna → Goa • 3D Coastal Horizon Route',
+    title: 'Goa • 3D Coastal Horizon Route',
     subtitle: 'Western Ghats headlands meeting Arabian Sea waves',
     preset: 'coastal',
     days: [
@@ -113,7 +145,7 @@ const TERRAIN_TRIPS = {
     ],
   },
   jaipur: {
-    title: 'Patna → Jaipur • 3D Aravalli Heritage Route',
+    title: 'Jaipur • 3D Aravalli Heritage Route',
     subtitle: 'Sandstone ridges, hilltop forts & Pink City skyline',
     preset: 'desert',
     days: [
@@ -345,6 +377,23 @@ function createEarthTexture() {
   return tex;
 }
 
+function normalizeTravelMode(rawMode) {
+  const m = String(rawMode || '').toLowerCase();
+  if (/train|rail|express|shatabdi|rajdhani|vande/.test(m)) return 'train';
+  if (/bus|volvo|coach|sleeper/.test(m)) return 'bus';
+  if (/car|cab|taxi|suv|road|drive/.test(m)) return 'car';
+  if (/flight|air|plane|jet/.test(m)) return 'flight';
+  return 'flight';
+}
+
+function formatModeLabel(mode) {
+  const m = normalizeTravelMode(mode);
+  if (m === 'train') return 'Train';
+  if (m === 'bus') return 'Bus';
+  if (m === 'car') return 'Cab';
+  return 'Flight';
+}
+
 /**
  * Builds a sleek procedural 3D stylized Airplane mesh facing +Z.
  */
@@ -401,6 +450,210 @@ function create3DAirplaneMesh(scale = 0.085) {
 
   plane.scale.setScalar(scale);
   return plane;
+}
+
+/**
+ * Builds a sleek 3D Volvo / Tour Bus mesh facing +Z.
+ */
+function create3DBusMesh(scale = 0.095) {
+  const bus = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    emissive: 0x0e7490,
+    emissiveIntensity: 0.25,
+    metalness: 0.35,
+    roughness: 0.28,
+  });
+  const stripeMat = new THREE.MeshStandardMaterial({
+    color: 0x10b981,
+    emissive: 0x059669,
+    emissiveIntensity: 0.85,
+  });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0.42,
+    roughness: 0.15,
+    metalness: 0.8,
+  });
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+  const headlightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+  // Main coach cabin
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.56, 1.75), bodyMat);
+  cabin.position.set(0, 0.34, 0);
+  bus.add(cabin);
+
+  // Emerald-cyan side livery band
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.12, 1.76), stripeMat);
+  band.position.set(0, 0.24, 0);
+  bus.add(band);
+
+  // Panoramic front windshield (+Z) + side window strips
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.28, 0.06), glassMat);
+  windshield.position.set(0, 0.42, 0.86);
+  windshield.rotation.x = -0.14;
+  bus.add(windshield);
+
+  const sideWindows = new THREE.Mesh(new THREE.BoxGeometry(0.745, 0.2, 1.38), glassMat);
+  sideWindows.position.set(0, 0.43, -0.05);
+  bus.add(sideWindows);
+
+  // Rooftop AC pod
+  const acPod = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.09, 0.65), stripeMat);
+  acPod.position.set(0, 0.66, -0.05);
+  bus.add(acPod);
+
+  // Glowing LED Headlights (+Z)
+  [-0.22, 0.22].forEach((hx) => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.05), headlightMat);
+    hl.position.set(hx, 0.17, 0.88);
+    bus.add(hl);
+  });
+
+  // 4 Wheels
+  const wheelGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.12, 12);
+  wheelGeo.rotateZ(Math.PI / 2);
+  [
+    [-0.36, 0.14, 0.54],
+    [0.36, 0.14, 0.54],
+    [-0.36, 0.14, -0.54],
+    [0.36, 0.14, -0.54],
+  ].forEach(([wx, wy, wz]) => {
+    const w = new THREE.Mesh(wheelGeo, tireMat);
+    w.position.set(wx, wy, wz);
+    bus.add(w);
+  });
+
+  bus.scale.setScalar(scale);
+  return bus;
+}
+
+/**
+ * Builds a sleek 3D Express Bullet Train (locomotive + linked coach) facing +Z.
+ */
+function create3DTrainMesh(scale = 0.095) {
+  const train = new THREE.Group();
+  const shellMat = new THREE.MeshStandardMaterial({
+    color: 0xf1f5f9,
+    emissive: 0x312e81,
+    emissiveIntensity: 0.28,
+    metalness: 0.48,
+    roughness: 0.22,
+  });
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x6366f1,
+    emissiveIntensity: 0.9,
+  });
+  const cockpitMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    emissive: 0x22d3ee,
+    emissiveIntensity: 0.5,
+  });
+  const lampMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+  const railWheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7 });
+
+  // Front locomotive + aerodynamic sloped nose (+Z)
+  const loco = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.48, 1.05), shellMat);
+  loco.position.set(0, 0.3, 0.35);
+  train.add(loco);
+
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.55, 8), shellMat);
+  nose.rotation.x = Math.PI / 2;
+  nose.position.set(0, 0.24, 1.1);
+  train.add(nose);
+
+  const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.24), cockpitMat);
+  cabGlass.position.set(0, 0.44, 0.78);
+  cabGlass.rotation.x = -0.35;
+  train.add(cabGlass);
+
+  const headlamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), lampMat);
+  headlamp.position.set(0, 0.24, 1.36);
+  train.add(headlamp);
+
+  // Articulated rear coach car
+  const coach = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.46, 1.05), shellMat);
+  coach.position.set(0, 0.3, -0.82);
+  train.add(coach);
+
+  // Continuous glowing express stripe along both cars
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.08, 2.15), accentMat);
+  stripe.position.set(0, 0.26, -0.18);
+  train.add(stripe);
+
+  // Rooftop Pantograph frame
+  const panto = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.22), accentMat);
+  panto.position.set(0, 0.6, 0.15);
+  train.add(panto);
+
+  // Bogie wheels
+  [-0.95, -0.5, 0.15, 0.68].forEach((wz) => {
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.6, 8), railWheelMat);
+    axle.rotation.z = Math.PI / 2;
+    axle.position.set(0, 0.08, wz);
+    train.add(axle);
+  });
+
+  train.scale.setScalar(scale);
+  return train;
+}
+
+/**
+ * Builds a sleek 3D Highway SUV / Intercity Cab facing +Z.
+ */
+function create3DCarMesh(scale = 0.095) {
+  const car = new THREE.Group();
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: 0xfacc15,
+    emissive: 0xd97706,
+    emissiveIntensity: 0.3,
+    metalness: 0.45,
+    roughness: 0.25,
+  });
+  const cabinMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0.45,
+  });
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.28, 1.32), bodyMat);
+  chassis.position.set(0, 0.2, 0);
+  car.add(chassis);
+
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.72), cabinMat);
+  roof.position.set(0, 0.44, -0.08);
+  car.add(roof);
+
+  const hl = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.07, 0.04), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+  hl.position.set(0, 0.21, 0.67);
+  car.add(hl);
+
+  const wGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.1, 10);
+  wGeo.rotateZ(Math.PI / 2);
+  [
+    [-0.35, 0.13, 0.42],
+    [0.35, 0.13, 0.42],
+    [-0.35, 0.13, -0.42],
+    [0.35, 0.13, -0.42],
+  ].forEach(([x, y, z]) => {
+    const w = new THREE.Mesh(wGeo, tireMat);
+    w.position.set(x, y, z);
+    car.add(w);
+  });
+
+  car.scale.setScalar(scale);
+  return car;
+}
+
+function createVehicleMeshForMode(mode, scale = 0.095) {
+  const m = normalizeTravelMode(mode);
+  if (m === 'bus') return create3DBusMesh(scale);
+  if (m === 'train') return create3DTrainMesh(scale);
+  if (m === 'car') return create3DCarMesh(scale);
+  return create3DAirplaneMesh(scale);
 }
 
 /* ==========================================================================
@@ -703,8 +956,11 @@ function createHeroGlobe() {
   let activeOriginKey = null;
   let activeRouteKey = null;
   let pinSelectMode = 'to'; // 'to' or 'from'
-  let activeCurve = null;
-  let activeTubeMesh = null;
+  let activeRouteMeta = null;
+  let activeRouteSegments = [];
+  let activeRouteHubPins = [];
+  const activeRouteGroup = new THREE.Group();
+  globeGroup.add(activeRouteGroup);
 
   const ambientFlightsGroup = new THREE.Group();
   globeGroup.add(ambientFlightsGroup);
@@ -722,12 +978,14 @@ function createHeroGlobe() {
     ]);
   }
 
-  // 4 ambient 3D airplanes cruising global corridors when no user route is selected
+  // 6 ambient 3D airplanes cruising global corridors across continents when no route is selected
   const ambientCorridorSpecs = [
-    { fromLat: 19.076, fromLon: 72.8777, toLat: 25.2048, toLon: 55.2708, speed: 0.14, offset: 0.12, color: 0x38bdf8 },
-    { fromLat: 28.6139, fromLon: 77.209, toLat: 51.5074, toLon: -0.1278, speed: 0.11, offset: 0.42, color: 0x818cf8 },
-    { fromLat: 25.5941, fromLon: 85.1376, toLat: 15.2993, toLon: 74.124, speed: 0.16, offset: 0.68, color: 0x22d3ee },
-    { fromLat: 12.9716, fromLon: 77.5946, toLat: 1.3521, toLon: 103.8198, speed: 0.13, offset: 0.88, color: 0xa78bfa },
+    { fromLat: 40.7128, fromLon: -74.006, toLat: 51.5072, toLon: -0.1276, speed: 0.11, offset: 0.08, color: 0x38bdf8 },
+    { fromLat: 48.8566, fromLon: 2.3522, toLat: 25.2048, toLon: 55.2708, speed: 0.12, offset: 0.28, color: 0x818cf8 },
+    { fromLat: 28.6139, fromLon: 77.209, toLat: 1.3521, toLon: 103.8198, speed: 0.13, offset: 0.46, color: 0x22d3ee },
+    { fromLat: 35.6762, fromLon: 139.6503, toLat: -33.8688, toLon: 151.2093, speed: 0.11, offset: 0.64, color: 0xf472b6 },
+    { fromLat: 30.0444, fromLon: 31.2357, toLat: -22.9068, toLon: -43.1729, speed: 0.1, offset: 0.8, color: 0x34d399 },
+    { fromLat: 19.076, fromLon: 72.8777, toLat: 25.2048, toLon: 55.2708, speed: 0.15, offset: 0.92, color: 0xfbbf24 },
   ];
 
   const ambientFlights = ambientCorridorSpecs.map((spec) => {
@@ -831,10 +1089,7 @@ function createHeroGlobe() {
     return key;
   }
 
-  // Active Highlighted Route Tube + Flying 3D Airplane
-  const airplane = create3DAirplaneMesh(0.088);
-  globeGroup.add(airplane);
-
+  // Active Route Pulse Orb (mode-matched vehicles live in activeRouteGroup)
   const pulseOrb = new THREE.Mesh(
     new THREE.SphereGeometry(0.028, 12, 12),
     new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
@@ -843,29 +1098,48 @@ function createHeroGlobe() {
 
   let targetCamPos = null;
 
-  function setRoute(fromKey, toKey, keepZoomDist = false) {
+  function clearActiveRouteVisuals() {
+    while (activeRouteGroup.children.length > 0) {
+      const child = activeRouteGroup.children[0];
+      activeRouteGroup.remove(child);
+      child.traverse?.((node) => {
+        if (node.geometry) node.geometry.dispose();
+        if (node.material) node.material.dispose();
+      });
+    }
+    activeRouteHubPins.forEach((h) => h.el?.remove());
+    activeRouteHubPins = [];
+    activeRouteSegments = [];
+  }
+
+  function setRoute(fromKey, toKey, keepZoomDistOrMeta = false, routeMetaOpt = null) {
     const validFrom = fromKey === null ? null : DESTINATIONS[fromKey] ? fromKey : activeOriginKey;
     let validTo = toKey === null ? null : DESTINATIONS[toKey] ? toKey : activeRouteKey;
     if (validFrom && validTo && validFrom === validTo) {
       validTo = null;
     }
 
+    let keepZoomDist = false;
+    if (keepZoomDistOrMeta && typeof keepZoomDistOrMeta === 'object') {
+      keepZoomDist = Boolean(keepZoomDistOrMeta.keepZoomDist);
+      activeRouteMeta = keepZoomDistOrMeta;
+    } else {
+      keepZoomDist = Boolean(keepZoomDistOrMeta);
+      if (routeMetaOpt && typeof routeMetaOpt === 'object') {
+        activeRouteMeta = routeMetaOpt;
+      } else if (validFrom !== activeOriginKey || validTo !== activeRouteKey) {
+        activeRouteMeta = null;
+      }
+    }
+
     activeOriginKey = validFrom;
     activeRouteKey = validTo;
 
     rebuildAmbientArcs();
-
-    if (activeTubeMesh) {
-      globeGroup.remove(activeTubeMesh);
-      activeTubeMesh.geometry.dispose();
-      activeTubeMesh.material.dispose();
-      activeTubeMesh = null;
-    }
-    activeCurve = null;
+    clearActiveRouteVisuals();
 
     const hasFullRoute = Boolean(activeOriginKey && activeRouteKey && DESTINATIONS[activeOriginKey] && DESTINATIONS[activeRouteKey]);
     ambientFlightsGroup.visible = !hasFullRoute;
-    airplane.visible = hasFullRoute;
     pulseOrb.visible = hasFullRoute;
 
     if (hasFullRoute) {
@@ -873,22 +1147,82 @@ function createHeroGlobe() {
       const toObj = DESTINATIONS[activeRouteKey];
       const startPos = latLonToVector3(fromObj.lat, fromObj.lon, R + 0.02);
       const endPos = latLonToVector3(toObj.lat, toObj.lon, R + 0.02);
-      activeCurve = buildRouteCurve(startPos, endPos, 0.28);
+      const span = startPos.distanceTo(endPos);
 
-      activeTubeMesh = new THREE.Mesh(
-        new THREE.TubeGeometry(activeCurve, 52, 0.013, 8, false),
-        new THREE.MeshBasicMaterial({
-          color: 0x38bdf8,
-          transparent: true,
-          opacity: 0.96,
-        })
-      );
-      globeGroup.add(activeTubeMesh);
+      const legs = activeRouteMeta?.hybridRoute?.recommended && Array.isArray(activeRouteMeta.hybridRoute.legs) && activeRouteMeta.hybridRoute.legs.length >= 2
+        ? activeRouteMeta.hybridRoute.legs.filter((l) => !Number.isNaN(Number(l.fromLat)) && !Number.isNaN(Number(l.toLat)))
+        : null;
+
+      if (legs && legs.length >= 2) {
+        const legCount = legs.length;
+        const modeColors = { flight: 0x38bdf8, train: 0xfbbf24, bus: 0x10b981, car: 0xf472b6 };
+        legs.forEach((leg, idx) => {
+          const pA = latLonToVector3(Number(leg.fromLat), Number(leg.fromLon), R + 0.02);
+          const pB = latLonToVector3(Number(leg.toLat), Number(leg.toLon), R + 0.02);
+          const legMode = normalizeTravelMode(leg.mode);
+          const curve = buildRouteCurve(pA, pB, legMode === 'flight' ? 0.26 : 0.09);
+          const tube = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, 44, 0.013, 8, false),
+            new THREE.MeshBasicMaterial({
+              color: modeColors[legMode] || 0x38bdf8,
+              transparent: true,
+              opacity: 0.96,
+            })
+          );
+          activeRouteGroup.add(tube);
+
+          const vehicleMesh = createVehicleMeshForMode(legMode, legMode === 'flight' ? 0.088 : 0.11);
+          vehicleMesh.visible = idx === 0;
+          activeRouteGroup.add(vehicleMesh);
+
+          activeRouteSegments.push({
+            curve,
+            startU: idx / legCount,
+            endU: (idx + 1) / legCount,
+            mode: legMode,
+            mesh: vehicleMesh,
+          });
+
+          // Place Transit Hub marker at each intermediate connection point
+          if (idx < legCount - 1) {
+            const hubMesh = new THREE.Mesh(
+              new THREE.SphereGeometry(0.044, 14, 14),
+              new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+            );
+            hubMesh.position.copy(latLonToVector3(Number(leg.toLat), Number(leg.toLon), R + 0.025));
+            activeRouteGroup.add(hubMesh);
+
+            const hubEl = document.createElement('div');
+            hubEl.className = 'globe-pin globe-pin-expanded';
+            hubEl.innerHTML = `<span class="globe-pin-dot" style="background:#fbbf24;color:#fbbf24;"></span><span class="globe-pin-name">via ${leg.to} • ${formatModeLabel(leg.mode)} ⇄ ${formatModeLabel(legs[idx + 1]?.mode)}</span>`;
+            pinLayer.appendChild(hubEl);
+            activeRouteHubPins.push({ mesh: hubMesh, el: hubEl });
+          }
+        });
+      } else {
+        const directMode = normalizeTravelMode(
+          activeRouteMeta?.activeMode || (span > 1.05 || toObj.tier === 'global' || fromObj.tier === 'global' ? 'flight' : 'train')
+        );
+        const modeColors = { flight: 0x38bdf8, train: 0x818cf8, bus: 0x10b981, car: 0xfacc15 };
+        const curve = buildRouteCurve(startPos, endPos, directMode === 'flight' ? 0.28 : 0.08);
+        const tube = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 52, 0.013, 8, false),
+          new THREE.MeshBasicMaterial({
+            color: modeColors[directMode] || 0x38bdf8,
+            transparent: true,
+            opacity: 0.96,
+          })
+        );
+        activeRouteGroup.add(tube);
+
+        const vehicleMesh = createVehicleMeshForMode(directMode, directMode === 'flight' ? 0.088 : 0.115);
+        activeRouteGroup.add(vehicleMesh);
+        activeRouteSegments.push({ curve, startU: 0, endU: 1, mode: directMode, mesh: vehicleMesh });
+      }
 
       if (!keepZoomDist) {
         userInteracted = false;
         const midVec = startPos.clone().add(endPos).normalize();
-        const span = startPos.distanceTo(endPos);
         const dist = span > 2.1 ? 6.4 : toObj.tier === 'global' || fromObj.tier === 'global' ? 6.2 : ROUTE_VIEW_DIST;
         targetCamPos = midVec.multiplyScalar(dist);
       }
@@ -992,19 +1326,32 @@ function createHeroGlobe() {
       orbitRing.rotation.z = t * 0.12;
       cloudShell.rotation.y = t * 0.018;
       if (!userInteracted) {
-        globeGroup.rotation.y = Math.sin(t * 0.35) * 0.055;
+        if (!activeOriginKey && !activeRouteKey) {
+          globeGroup.rotation.y = t * 0.055;
+        } else {
+          globeGroup.rotation.y = Math.sin(t * 0.35) * 0.055;
+        }
       }
 
-      if (activeCurve) {
-        const u = (t * 0.22) % 1;
-        const uNext = Math.min(u + 0.02, 1);
-        activeCurve.getPointAt(u, planePos);
-        activeCurve.getPointAt(uNext, planeNext);
-        airplane.position.copy(planePos);
-        airplane.lookAt(planeNext);
+      if (activeRouteSegments.length > 0) {
+        const uGlobal = (t * 0.18) % 1;
+        let currentSeg = activeRouteSegments[activeRouteSegments.length - 1];
+        activeRouteSegments.forEach((seg) => {
+          const isCur = uGlobal >= seg.startU && uGlobal <= seg.endU + 0.0001;
+          seg.mesh.visible = isCur;
+          if (isCur) currentSeg = seg;
+        });
+        if (!currentSeg.mesh.visible) currentSeg.mesh.visible = true;
+        const spanU = Math.max(0.01, currentSeg.endU - currentSeg.startU);
+        const uLocal = THREE.MathUtils.clamp((uGlobal - currentSeg.startU) / spanU, 0, 0.99);
+        const uNext = Math.min(uLocal + 0.025, 1);
+        currentSeg.curve.getPointAt(uLocal, planePos);
+        currentSeg.curve.getPointAt(uNext, planeNext);
+        currentSeg.mesh.position.copy(planePos);
+        currentSeg.mesh.lookAt(planeNext);
 
-        const uPulse = (u + 0.5) % 1;
-        activeCurve.getPointAt(uPulse, tempV);
+        const uPulse = (uLocal + 0.5) % 1;
+        currentSeg.curve.getPointAt(uPulse, tempV);
         pulseOrb.position.copy(tempV);
       } else {
         ambientFlights.forEach((fl) => {
@@ -1033,9 +1380,10 @@ function createHeroGlobe() {
       else zoomBadge.innerText = 'State View (Max Zoom)';
     }
 
-    const showDetailLabels = camDist <= 4.15;
-    const showGlobalLabels = camDist >= 5.6;
+    const showDetailLabels = camDist <= 4.35;
+    const showGlobalLabels = camDist >= 5.0;
 
+    const visibleExpandedPins = [];
     pinItems.forEach((item) => {
       item.mesh.getWorldPosition(tempV);
       normalVec.copy(tempV).normalize();
@@ -1059,7 +1407,7 @@ function createHeroGlobe() {
         item.key === activeRouteKey ||
         item.key === activeOriginKey ||
         (showDetailLabels && (tier === 'core' || tier === 'detail')) ||
-        (showGlobalLabels && tier === 'global');
+        (showGlobalLabels && (tier === 'global' || item.key === 'delhi' || item.key === 'mumbai'));
       item.el.classList.toggle('globe-pin-expanded', expandByZoom);
 
       const x = (tempV.x * 0.5 + 0.5) * width;
@@ -1067,6 +1415,31 @@ function createHeroGlobe() {
       item.el.style.opacity = String(Math.min(1, (dot - 0.18) * 3));
       item.el.style.pointerEvents = 'auto';
       item.el.style.transform = `translate(-50%, -120%) translate(${x}px, ${y}px)`;
+      if (expandByZoom) {
+        visibleExpandedPins.push({ x, y });
+      }
+    });
+
+    activeRouteHubPins.forEach((hub) => {
+      hub.mesh.getWorldPosition(tempV);
+      normalVec.copy(tempV).normalize();
+      const dot = normalVec.dot(camDir);
+      if (dot < 0.28) {
+        hub.el.style.opacity = '0';
+        return;
+      }
+      tempV.project(camera);
+      if (Math.abs(tempV.z) > 1) {
+        hub.el.style.opacity = '0';
+        return;
+      }
+      const x = (tempV.x * 0.5 + 0.5) * width;
+      const y = (tempV.y * -0.5 + 0.5) * height;
+      const nearCityAbove = visibleExpandedPins.some((p) => Math.abs(p.x - x) < 115 && Math.abs((p.y - 18) - (y - 26)) < 36);
+      hub.el.style.opacity = String(Math.min(1, (dot - 0.18) * 3));
+      hub.el.style.transform = nearCityAbove
+        ? `translate(-50%, 42%) translate(${x}px, ${y}px)`
+        : `translate(-50%, -145%) translate(${x}px, ${y}px)`;
     });
 
     renderer.render(scene, camera);
@@ -1318,14 +1691,19 @@ function createTerrainExplorer() {
   scene.add(snowPoints);
 
   let activeTripData = null;
+  let activeContext = { tripKey: 'manali', customTitle: '', customTripData: null };
+  let viewMode = 'route'; // 'route' (Step 1: From -> To corridor) | 'destination' (Step 2: Landmark & Day Beacons)
+  const layerState = { terrain: true, weather: true, fx: true, elevation: true };
+  let routeCorridorMeshes = { terrainMesh: null, gridMesh: null, rawHeights: null, corridorGeo: null };
   let routeCurve = null;
-  let droneMesh = create3DAirplaneMesh(0.88);
+  let routeVehicleSegments = [];
   let waterMesh = null;
   let beacons = [];
   let pinItems = [];
   let isOpen = false;
   let tweenTargetCam = null;
   let tweenTargetLook = null;
+  let routeFetchNonce = 0;
 
   // Deterministic 2D value noise + 5-octave Ridged Multifractal for sharp alpine peaks
   function hash2(ix, iz) {
@@ -2111,15 +2489,22 @@ function createTerrainExplorer() {
     return root;
   }
 
-  function buildTerrainScene(tripKey, customTitle, customTripData) {
+  function clearTerrainGroup() {
     while (terrainGroup.children.length > 0) {
       const child = terrainGroup.children[0];
       terrainGroup.remove(child);
       child.traverse?.((node) => {
         if (node.geometry) node.geometry.dispose();
         if (node.material) {
-          if (Array.isArray(node.material)) node.material.forEach((m) => m.dispose());
-          else node.material.dispose();
+          if (Array.isArray(node.material)) {
+            node.material.forEach((m) => {
+              if (m.map) m.map.dispose();
+              m.dispose();
+            });
+          } else {
+            if (node.material.map) node.material.map.dispose();
+            node.material.dispose();
+          }
         }
       });
     }
@@ -2128,15 +2513,661 @@ function createTerrainExplorer() {
     pinItems = [];
     animatedLandmarks = [];
     waterMesh = null;
+    routeCurve = null;
+    routeVehicleSegments = [];
+    routeCorridorMeshes = { terrainMesh: null, gridMesh: null, rawHeights: null, corridorGeo: null };
+  }
+
+  function createCorridorRoadTexture(landmarkType) {
+    const W = 1024;
+    const H = 1024;
+    const cvs = document.createElement('canvas');
+    cvs.width = W;
+    cvs.height = H;
+    const ctx = cvs.getContext('2d');
+
+    // Gradual gradient from foreground valley roads/plains -> elevated scenic destination horizon
+    const bgGrad = ctx.createLinearGradient(0, H, 0, 0);
+    if (landmarkType === 'coastal') {
+      bgGrad.addColorStop(0, '#142238');
+      bgGrad.addColorStop(0.58, '#19354d');
+      bgGrad.addColorStop(0.82, '#0d4f6b');
+      bgGrad.addColorStop(1, '#082f49');
+    } else if (landmarkType === 'desert' || landmarkType === 'temple' || landmarkType === 'palace') {
+      bgGrad.addColorStop(0, '#172033');
+      bgGrad.addColorStop(0.55, '#2b2938');
+      bgGrad.addColorStop(0.82, '#5c3c24');
+      bgGrad.addColorStop(1, '#784824');
+    } else {
+      bgGrad.addColorStop(0, '#162133');
+      bgGrad.addColorStop(0.5, '#1d2d44');
+      bgGrad.addColorStop(0.75, '#3b4d68');
+      bgGrad.addColorStop(1, '#94a3b8');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle regional highway grid & district borders across foreground plains (bottom 65%)
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.17)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 42; i++) {
+      const yBase = H * (0.42 + (i / 42) * 0.58);
+      ctx.beginPath();
+      ctx.moveTo(0, yBase + Math.sin(i * 1.9) * 38);
+      ctx.bezierCurveTo(W * 0.3, yBase - Math.cos(i) * 45, W * 0.7, yBase + Math.sin(i * 0.7) * 52, W, yBase - Math.sin(i) * 30);
+      ctx.stroke();
+    }
+    for (let j = 0; j < 26; j++) {
+      const xBase = W * (j / 26);
+      ctx.beginPath();
+      ctx.moveTo(xBase + Math.cos(j) * 28, H * 0.42);
+      ctx.bezierCurveTo(xBase - 35, H * 0.65, xBase + 40, H * 0.85, xBase - 18, H);
+      ctx.stroke();
+    }
+
+    // Highlighted regional border contour line
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.62);
+    ctx.bezierCurveTo(W * 0.28, H * 0.54, W * 0.66, H * 0.68, W, H * 0.56);
+    ctx.stroke();
+
+    const tex = new THREE.CanvasTexture(cvs);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function sampleCorridorRelief(x, z, landmarkType) {
+    // Smooth transition: rolling valley plains near Origin (z > 2), dramatic terrain rising near Destination (z < -1.5)
+    const riseBlend = THREE.MathUtils.smoothstep(-z, -1.0, 14.5);
+    const plainRipple = noise2(x * 0.16 + 2.1, z * 0.16 - 1.3) * 0.42;
+    let peakBoost = 0;
+    if (landmarkType === 'alpine' || landmarkType === 'waterfall' || landmarkType === 'hilltown') {
+      const ridge = ridgedFbm(x * 0.17 + 4.3, z * 0.17 - 2.2, 5) * 6.4;
+      const saddle = Math.exp(-((x - 1.8) * (x - 1.8) + (z + 6.4) * (z + 6.4)) / 18);
+      peakBoost = ridge * (1 - saddle * 0.58) + 1.1;
+    } else if (landmarkType === 'coastal') {
+      peakBoost = z < -9.5 ? 0.15 : ridgedFbm(x * 0.16, z * 0.16, 3) * 2.2;
+    } else if (landmarkType === 'desert') {
+      peakBoost = Math.sin(x * 0.25 + z * 0.15) * 0.95 + ridgedFbm(x * 0.13, z * 0.13, 3) * 2.4;
+    } else {
+      peakBoost = ridgedFbm(x * 0.15 + 1.2, z * 0.15, 3) * 3.1;
+    }
+    return 0.22 + plainRipple * (1 - riseBlend * 0.65) + peakBoost * riseBlend;
+  }
+
+  function projectGeoPointsToCorridor(geoPoints, fromCoord, toCoord, originPt, destPt) {
+    if (!Array.isArray(geoPoints) || geoPoints.length < 2) {
+      return [
+        [originPt.x, originPt.z],
+        [originPt.x + 2.6, 5.4],
+        [originPt.x - 1.6, 1.4],
+        [destPt.x + 1.8, -2.5],
+        [destPt.x, destPt.z],
+      ];
+    }
+    const dLat = toCoord.lat - fromCoord.lat || 0.001;
+    const dLon = toCoord.lon - fromCoord.lon || 0.001;
+    const scaleLen = Math.hypot(dLon, dLat) || 0.01;
+    const ux = dLon / scaleLen;
+    const uy = dLat / scaleLen;
+    const vx = -uy;
+    const vy = ux;
+
+    return geoPoints.map(([lat, lon], idx) => {
+      if (idx === 0) return [originPt.x, originPt.z];
+      if (idx === geoPoints.length - 1) return [destPt.x, destPt.z];
+      const rx = lon - fromCoord.lon;
+      const ry = lat - fromCoord.lat;
+      const along = Math.max(0, Math.min(1, (rx * ux + ry * uy) / scaleLen));
+      const perpNorm = (rx * vx + ry * vy) / scaleLen;
+      const lateralClamp = Math.max(-7.5, Math.min(7.5, perpNorm * 14.0));
+      const x = THREE.MathUtils.lerp(originPt.x, destPt.x, along) + lateralClamp;
+      const z = THREE.MathUtils.lerp(originPt.z, destPt.z, along);
+      return [x, z];
+    });
+  }
+
+  function syncTerrainStepControlsUI() {
+    const isRoute = viewMode === 'route';
+    document.getElementById('terrainRouteSidebar')?.classList.toggle('hidden', !isRoute);
+    document.getElementById('terrainRouteSidebar')?.classList.toggle('sm:flex', isRoute);
+    document.getElementById('terrainRouteStatsPill')?.classList.toggle('hidden', !isRoute);
+    document.getElementById('terrainRouteRightHud')?.classList.toggle('hidden', !isRoute);
+    document.getElementById('terrainFloatingNextWrap')?.classList.toggle('hidden', !isRoute);
+    document.getElementById('terrainDayButtons')?.classList.toggle('hidden', isRoute);
+    document.getElementById('terrainDayButtons')?.classList.toggle('flex', !isRoute);
+    document.getElementById('terrainDayHudCard')?.classList.toggle('hidden', isRoute);
+
+    const step1Btn = document.getElementById('terrainStep1Btn');
+    const nextBtn = document.getElementById('terrainNextStepBtn');
+    const nextLabel = document.getElementById('terrainNextStepLabel');
+    if (step1Btn) {
+      step1Btn.className = isRoute
+        ? 'px-3 py-1.5 rounded-xl bg-cyan-500/25 border border-cyan-400/60 text-cyan-200 text-xs font-bold flex items-center gap-1.5 transition'
+        : 'px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition';
+    }
+    if (nextBtn && nextLabel) {
+      nextLabel.innerText = isRoute ? 'Next: Destination 3D' : '2. Destination 3D ✓';
+      nextBtn.className = isRoute
+        ? 'btn-gradient px-3.5 py-1.5 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 shadow-lg transition'
+        : 'px-3.5 py-1.5 rounded-xl bg-indigo-600/80 border border-cyan-400/50 text-white text-xs font-bold flex items-center gap-1.5 transition';
+    }
+  }
+
+  function applyCorridorLayerStates() {
+    if (viewMode !== 'route') return;
+    const { terrainMesh, gridMesh, rawHeights, corridorGeo } = routeCorridorMeshes;
+    if (corridorGeo && rawHeights) {
+      const pos = corridorGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        pos.setY(i, layerState.terrain ? rawHeights[i] : 0.22);
+      }
+      pos.needsUpdate = true;
+      corridorGeo.computeVertexNormals();
+      if (terrainMesh) terrainMesh.geometry.computeVertexNormals();
+    }
+    if (gridMesh) {
+      gridMesh.visible = Boolean(layerState.elevation);
+      if (gridMesh.geometry && rawHeights) {
+        const gPos = gridMesh.geometry.attributes.position;
+        for (let i = 0; i < gPos.count; i++) {
+          gPos.setY(i, (layerState.terrain ? rawHeights[i] : 0.22) + 0.04);
+        }
+        gPos.needsUpdate = true;
+      }
+    }
+    snowPoints.visible = Boolean(layerState.fx);
+    pinItems.forEach((p) => {
+      if (p.kind === 'weather') {
+        p.el.dataset.layerHidden = layerState.weather ? '0' : '1';
+      }
+    });
+  }
+
+  function buildJourneyRouteScene(tripKey, customTitle, customTripData) {
+    clearTerrainGroup();
+    viewMode = 'route';
+    syncTerrainStepControlsUI();
+
+    const destKey = customTripData?.to?.key || tripKey || 'manali';
+    const destObj = customTripData?.to || DESTINATIONS[destKey] || DESTINATIONS.manali || { name: 'Manali', lat: 32.2432, lon: 77.1892 };
+    const fromObj =
+      customTripData?.from && customTripData.from.name && customTripData.from.name !== 'Your City'
+        ? customTripData.from
+        : { key: 'origin', name: 'New Delhi', lat: 28.6139, lon: 77.209 };
+
+    const landmarkType = getLandmarkForDestination(destKey, customTripData);
+    const destLabel = destObj.name || 'Destination';
+    const originLabel = fromObj.name || 'Origin';
+
+    const titleEl = document.getElementById('terrainModalTitle');
+    const subEl = document.getElementById('terrainModalSub');
+    if (titleEl) titleEl.innerText = customTitle || `${originLabel} → ${destLabel} • Live 3D Journey Route`;
+    if (subEl) subEl.innerText = `Step 1: ${originLabel} → ${destLabel} Corridor • Drag to orbit • Click "Next" for ${destLabel} 3D Landmark`;
+
+    const originSidebarEl = document.getElementById('terrainRouteOriginText');
+    const destSidebarEl = document.getElementById('terrainRouteDestText');
+    if (originSidebarEl) originSidebarEl.innerText = originLabel;
+    if (destSidebarEl) destSidebarEl.innerText = destLabel;
+
+    const estKm = Number(customTripData?.distanceKm || 680);
+    const hybrid =
+      customTripData?.hybridRoute?.recommended &&
+      Array.isArray(customTripData.hybridRoute.legs) &&
+      customTripData.hybridRoute.legs.length >= 2
+        ? customTripData.hybridRoute
+        : null;
+    const legs = hybrid ? hybrid.legs.slice(0, 3) : null;
+    const directMode = normalizeTravelMode(
+      customTripData?.activeMode ||
+        customTripData?.preferredMode ||
+        (estKm > 2200 || customTripData?.isInternational ? 'flight' : estKm < 220 ? 'bus' : 'train')
+    );
+
+    const estHoursText =
+      hybrid?.totalDuration ||
+      customTripData?.transport?.[directMode]?.duration ||
+      customTripData?.transport?.train?.duration ||
+      customTripData?.transport?.bus?.duration ||
+      `${Math.max(1, Math.round(estKm / 55))}h`;
+    const distTitleEl = document.getElementById('terrainRouteDistTitle');
+    const distSubEl = document.getElementById('terrainRouteDistSub');
+    if (distTitleEl) distTitleEl.innerText = `${estHoursText} • ${estKm.toLocaleString('en-IN')} km`;
+    if (distSubEl) {
+      distSubEl.innerText = legs
+        ? `Hybrid: ${legs.map((l) => formatModeLabel(l.mode)).join(' ⇄ ')}`
+        : directMode === 'flight'
+          ? 'Direct Flight Corridor'
+          : directMode === 'bus'
+            ? 'Direct Express Bus Corridor'
+            : directMode === 'car'
+              ? 'Direct Highway Cab Route'
+              : 'Direct Express Rail Corridor';
+    }
+
+    const hubBlock = document.getElementById('terrainRouteHubBlock');
+    const hubTextEl = document.getElementById('terrainRouteHubText');
+    if (hubBlock && hubTextEl) {
+      if (legs && legs.length >= 2) {
+        const hubNames = legs.slice(0, -1).map((l, idx) => `${l.to} (${formatModeLabel(l.mode)} ⇄ ${formatModeLabel(legs[idx + 1]?.mode)})`);
+        hubTextEl.innerText = `via ${hubNames.join(' → ')}`;
+        hubBlock.classList.remove('hidden');
+      } else {
+        hubBlock.classList.add('hidden');
+      }
+    }
+
+    const vehPill = document.getElementById('terrainRouteVehiclePill');
+    const vehIcon = document.getElementById('terrainRouteVehicleIcon');
+    const vehText = document.getElementById('terrainRouteVehicleText');
+    if (vehPill && vehIcon && vehText) {
+      if (legs && legs.length >= 2) {
+        vehIcon.className = 'fa-solid fa-shuffle text-amber-300';
+        vehText.innerText = `3D Multi-Leg: ${legs.map((l) => formatModeLabel(l.mode)).join(' + ')}`;
+      } else if (directMode === 'bus') {
+        vehIcon.className = 'fa-solid fa-bus text-emerald-300';
+        vehText.innerText = '3D Bus Moving on Route';
+      } else if (directMode === 'train') {
+        vehIcon.className = 'fa-solid fa-train text-indigo-300';
+        vehText.innerText = '3D Express Train on Track';
+      } else if (directMode === 'car') {
+        vehIcon.className = 'fa-solid fa-car-side text-amber-300';
+        vehText.innerText = '3D Highway Cab on Route';
+      } else {
+        vehIcon.className = 'fa-solid fa-plane-departure text-cyan-300';
+        vehText.innerText = '3D Flight on Sky Corridor';
+      }
+    }
+
+    // Sync checkboxes with current layer state
+    const tChk = document.getElementById('layerToggleTerrain');
+    const wChk = document.getElementById('layerToggleWeather');
+    const fChk = document.getElementById('layerToggleFx');
+    const eChk = document.getElementById('layerToggleElevation');
+    if (tChk) tChk.checked = layerState.terrain;
+    if (wChk) wChk.checked = layerState.weather;
+    if (fChk) fChk.checked = layerState.fx;
+    if (eChk) eChk.checked = layerState.elevation;
+
+    // 1. Build 36x36 Corridor Relief Mesh with road/region texture + snow/mountain ridges
+    const corridorGeo = new THREE.PlaneGeometry(36, 36, 96, 96);
+    corridorGeo.rotateX(-Math.PI / 2);
+    const pos = corridorGeo.attributes.position;
+    const rawHeights = new Float32Array(pos.count);
+    const colors = new Float32Array(pos.count * 3);
+
+    const cLow = new THREE.Color(0xdbeafe);
+    const cValley = new THREE.Color(0x94a3b8);
+    const cPeak = new THREE.Color(0xf8fafc);
+    const tmpCol = new THREE.Color();
+
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const y = sampleCorridorRelief(x, z, landmarkType);
+      rawHeights[i] = y;
+      pos.setY(i, layerState.terrain ? y : 0.22);
+
+      const hNorm = Math.min(1, Math.max(0, (y - 0.5) / 5.4));
+      if (hNorm < 0.45) tmpCol.copy(cLow).lerp(cValley, hNorm / 0.45);
+      else tmpCol.copy(cValley).lerp(cPeak, (hNorm - 0.45) / 0.55);
+      colors[i * 3] = tmpCol.r;
+      colors[i * 3 + 1] = tmpCol.g;
+      colors[i * 3 + 2] = tmpCol.b;
+    }
+    corridorGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    corridorGeo.computeVertexNormals();
+
+    const mapTex = createCorridorRoadTexture(landmarkType);
+    const terrainMesh = new THREE.Mesh(
+      corridorGeo,
+      new THREE.MeshStandardMaterial({
+        map: mapTex,
+        vertexColors: true,
+        roughness: 0.78,
+        metalness: 0.14,
+        flatShading: true,
+      })
+    );
+    terrainGroup.add(terrainMesh);
+
+    // Subtle elevation wireframe overlay toggled by Elevation switch
+    const gridGeo = corridorGeo.clone();
+    const gridMesh = new THREE.Mesh(
+      gridGeo,
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.12,
+      })
+    );
+    gridMesh.visible = Boolean(layerState.elevation);
+    terrainGroup.add(gridMesh);
+
+    routeCorridorMeshes = { terrainMesh, gridMesh, rawHeights, corridorGeo };
+
+    // 2. Origin Beacon (Foreground) + Destination Beacon & Miniature Silhouette (Background)
+    const originPt = { x: -1.4, z: 9.8 };
+    const destPt = { x: 1.8, z: -6.4 };
+    const origY = layerState.terrain ? sampleCorridorRelief(originPt.x, originPt.z, landmarkType) : 0.22;
+    const destY = layerState.terrain ? sampleCorridorRelief(destPt.x, destPt.z, landmarkType) : 0.22;
+
+    const makeTeardropBeacon = (x, y, z, colHex) => {
+      const grp = new THREE.Group();
+      grp.position.set(x, y, z);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.45, 0.72, 24),
+        new THREE.MeshBasicMaterial({ color: colHex, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.06;
+      grp.add(ring);
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.06, 1.35, 8),
+        new THREE.MeshBasicMaterial({ color: colHex })
+      );
+      stem.position.y = 0.68;
+      grp.add(stem);
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 16, 16),
+        new THREE.MeshStandardMaterial({ color: colHex, emissive: colHex, emissiveIntensity: 1.1 })
+      );
+      head.position.y = 1.45;
+      head.userData = { pulseBeacon: true };
+      animatedLandmarks.push(head);
+      grp.add(head);
+      terrainGroup.add(grp);
+      return head;
+    };
+
+    const origBeacon = makeTeardropBeacon(originPt.x, origY, originPt.z, 0x22d3ee);
+    const destBeacon = makeTeardropBeacon(destPt.x, destY, destPt.z, 0x38bdf8);
+
+    // Anchors for Floating Live Weather & Elevation Callout Cards
+    const wAnchor = new THREE.Object3D();
+    wAnchor.position.set(destPt.x - 3.6, destY + 3.1, destPt.z - 0.8);
+    terrainGroup.add(wAnchor);
+
+    const windAnchor = new THREE.Object3D();
+    windAnchor.position.set(destPt.x + 4.3, destY + 1.75, destPt.z + 0.7);
+    terrainGroup.add(windAnchor);
+
+    // Projected HTML Callouts
+    const origEl = document.createElement('div');
+    origEl.className = 'route-city-badge';
+    origEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-300"></span><span>${escapeBadgeText(originLabel)}</span>`;
+    pinOverlay.appendChild(origEl);
+
+    const destEl = document.createElement('div');
+    destEl.className = 'route-city-badge';
+    destEl.innerHTML = `<i class="fa-solid fa-location-dot text-cyan-300"></i><span>${escapeBadgeText(destLabel)}</span>`;
+    pinOverlay.appendChild(destEl);
+
+    const w = customTripData?.weather;
+    const wTemp = w ? `${w.tempC}°C ${w.condition || ''}` : landmarkType === 'alpine' ? 'Crisp Alpine Air' : 'Live Clear Skies';
+    const wEmoji = w?.emoji || (landmarkType === 'alpine' ? '❄️' : '⛅');
+    const wSub = w ? `Feels like ${w.feelsLikeC ?? w.tempC}°C • Humidity ${w.humidity ?? 45}%` : 'Open-Meteo Weather Ready';
+
+    const wEl = document.createElement('div');
+    wEl.className = 'route-callout-pin';
+    wEl.innerHTML = `
+      <span class="text-lg leading-none">${escapeBadgeText(wEmoji)}</span>
+      <div>
+        <div class="text-xs font-extrabold text-white">${escapeBadgeText(destLabel)}: ${escapeBadgeText(wTemp)}</div>
+        <div class="text-[10px] text-cyan-300">${escapeBadgeText(wSub)}</div>
+      </div>`;
+    pinOverlay.appendChild(wEl);
+
+    const windKmh = w?.windKmh ?? 12;
+    const elevM = w?.elevation ?? (landmarkType === 'alpine' ? 2050 : 420);
+    const windEl = document.createElement('div');
+    windEl.className = 'route-callout-pin';
+    windEl.innerHTML = `
+      <i class="fa-solid fa-wind text-cyan-300 text-base"></i>
+      <div>
+        <div class="text-xs font-extrabold text-white">${escapeBadgeText(destLabel)} Ridge: ${windKmh} km/h Wind</div>
+        <div class="text-[10px] text-slate-300">Elevation • ${Number(elevM).toLocaleString('en-IN')}m</div>
+      </div>`;
+    pinOverlay.appendChild(windEl);
+
+    pinItems.push(
+      { crystal: origBeacon, el: origEl, kind: 'city' },
+      { crystal: destBeacon, el: destEl, kind: 'city' },
+      { crystal: wAnchor, el: wEl, kind: 'weather' },
+      { crystal: windAnchor, el: windEl, kind: 'weather' }
+    );
+
+    // 3. Route Tube + Outer Neon Halo + Mode-Matched 3D Vehicle(s) + Multi-Leg Hubs
+    const hubAnchors = [];
+    if (legs && legs.length >= 2) {
+      for (let i = 0; i < legs.length - 1; i++) {
+        const frac = (i + 1) / legs.length;
+        const hx = THREE.MathUtils.lerp(originPt.x, destPt.x, frac) + (i % 2 === 0 ? -1.4 : 1.5);
+        const hz = THREE.MathUtils.lerp(originPt.z, destPt.z, frac);
+        const hy = layerState.terrain ? sampleCorridorRelief(hx, hz, landmarkType) : 0.22;
+        hubAnchors.push({ x: hx, y: hy, z: hz, leg: legs[i], nextLeg: legs[i + 1] });
+        const hubBeacon = makeTeardropBeacon(hx, hy, hz, 0xfbbf24);
+        const hubEl = document.createElement('div');
+        hubEl.className = 'route-callout-pin';
+        hubEl.innerHTML = `
+          <i class="fa-solid fa-repeat text-amber-300 text-sm"></i>
+          <div>
+            <div class="text-xs font-extrabold text-white">via ${escapeBadgeText(legs[i].to)}</div>
+            <div class="text-[10px] text-amber-300">${escapeBadgeText(formatModeLabel(legs[i].mode))} ⇄ ${escapeBadgeText(formatModeLabel(legs[i + 1].mode))} • ${escapeBadgeText(legs[i + 1].duration || '')}</div>
+          </div>`;
+        pinOverlay.appendChild(hubEl);
+        pinItems.push({ crystal: hubBeacon, el: hubEl, kind: 'weather' });
+      }
+    }
+
+    const waypoints = [originPt, ...hubAnchors.map((h) => ({ x: h.x, z: h.z })), destPt];
+    const legModes = legs ? legs.map((l) => normalizeTravelMode(l.mode)) : [directMode];
+    routeVehicleSegments = legModes.map((m, idx) => {
+      const sc = m === 'flight' ? 0.78 : 0.9;
+      const mesh = createVehicleMeshForMode(m, sc);
+      mesh.visible = idx === 0;
+      terrainGroup.add(mesh);
+      return {
+        startU: idx / legModes.length,
+        endU: (idx + 1) / legModes.length,
+        mode: m,
+        mesh,
+        yOffset: m === 'flight' ? 0.68 : 0.26,
+      };
+    });
+
+    let routeTubeMesh = null;
+    let routeHaloMesh = null;
+
+    const renderCorridorSpline = (geoLegsList) => {
+      if (routeTubeMesh) {
+        terrainGroup.remove(routeTubeMesh);
+        routeTubeMesh.geometry.dispose();
+        routeTubeMesh.material.dispose();
+      }
+      if (routeHaloMesh) {
+        terrainGroup.remove(routeHaloMesh);
+        routeHaloMesh.geometry.dispose();
+        routeHaloMesh.material.dispose();
+      }
+
+      let mapped2D = [];
+      if (legs && legs.length >= 2) {
+        for (let i = 0; i < legs.length; i++) {
+          const pStart = waypoints[i];
+          const pEnd = waypoints[i + 1];
+          const lFrom = { lat: Number(legs[i].fromLat) || fromObj.lat, lon: Number(legs[i].fromLon) || fromObj.lon };
+          const lTo = { lat: Number(legs[i].toLat) || destObj.lat, lon: Number(legs[i].toLon) || destObj.lon };
+          const rawPts = Array.isArray(geoLegsList) ? geoLegsList[i] : null;
+          let seg2D;
+          if (Array.isArray(rawPts) && rawPts.length >= 2) {
+            seg2D = projectGeoPointsToCorridor(rawPts, lFrom, lTo, pStart, pEnd);
+          } else {
+            const mx = (pStart.x + pEnd.x) * 0.5 + (i % 2 === 0 ? 1.4 : -1.2);
+            const mz = (pStart.z + pEnd.z) * 0.5;
+            seg2D = [
+              [pStart.x, pStart.z],
+              [mx, mz],
+              [pEnd.x, pEnd.z],
+            ];
+          }
+          if (i > 0 && seg2D.length > 0) seg2D = seg2D.slice(1);
+          mapped2D.push(...seg2D);
+        }
+      } else {
+        const singlePts = Array.isArray(geoLegsList) ? geoLegsList[0] : geoLegsList;
+        mapped2D = projectGeoPointsToCorridor(singlePts, fromObj, destObj, originPt, destPt);
+      }
+
+      const pts3D = mapped2D.map(([px, pz]) => {
+        const py = (layerState.terrain ? sampleCorridorRelief(px, pz, landmarkType) : 0.22) + 0.26;
+        return new THREE.Vector3(px, py, pz);
+      });
+      routeCurve = new THREE.CatmullRomCurve3(pts3D);
+
+      const segs = 120;
+      const mainGeo = new THREE.TubeGeometry(routeCurve, segs, 0.16, 10, false);
+      // Gradient vertex colors along route: Cyan (Origin) -> Amber/Blue (Hub) -> Violet (Destination)
+      const gPos = mainGeo.attributes.position;
+      const gCols = new Float32Array(gPos.count * 3);
+      const cStart = new THREE.Color(0x22d3ee);
+      const cMid = new THREE.Color(legs ? 0xfbbf24 : 0x38bdf8);
+      const cEnd = new THREE.Color(0xa855f7);
+      const mixC = new THREE.Color();
+      for (let i = 0; i < gPos.count; i++) {
+        const t = THREE.MathUtils.clamp((originPt.z - gPos.getZ(i)) / Math.max(1, originPt.z - destPt.z), 0, 1);
+        if (t < 0.5) mixC.copy(cStart).lerp(cMid, t * 2);
+        else mixC.copy(cMid).lerp(cEnd, (t - 0.5) * 2);
+        gCols[i * 3] = mixC.r;
+        gCols[i * 3 + 1] = mixC.g;
+        gCols[i * 3 + 2] = mixC.b;
+      }
+      mainGeo.setAttribute('color', new THREE.BufferAttribute(gCols, 3));
+
+      routeTubeMesh = new THREE.Mesh(
+        mainGeo,
+        new THREE.MeshBasicMaterial({ vertexColors: true })
+      );
+      terrainGroup.add(routeTubeMesh);
+
+      const haloGeo = new THREE.TubeGeometry(routeCurve, 96, 0.34, 8, false);
+      routeHaloMesh = new THREE.Mesh(
+        haloGeo,
+        new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.28,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      terrainGroup.add(routeHaloMesh);
+    };
+
+    renderCorridorSpline(null);
+
+    // Fetch live OSRM road route asynchronously per leg without blocking 3D open
+    const myNonce = ++routeFetchNonce;
+    const osrmBadge = document.getElementById('terrainOsrmBadge');
+    const geoQueries = legs
+      ? legs.map((l) => ({
+          fromLat: Number(l.fromLat) || fromObj.lat,
+          fromLon: Number(l.fromLon) || fromObj.lon,
+          toLat: Number(l.toLat) || destObj.lat,
+          toLon: Number(l.toLon) || destObj.lon,
+        }))
+      : [{ fromLat: fromObj.lat, fromLon: fromObj.lon, toLat: destObj.lat, toLon: destObj.lon }];
+
+    const hasValidCoords = geoQueries.every((q) => q.fromLat && q.toLat && Math.hypot(q.fromLat - q.toLat, q.fromLon - q.toLon) > 0.05);
+    if (hasValidCoords) {
+      Promise.all(
+        geoQueries.map((q) =>
+          fetch(`/api/route-geo?fromLat=${encodeURIComponent(q.fromLat)}&fromLon=${encodeURIComponent(q.fromLon)}&toLat=${encodeURIComponent(q.toLat)}&toLon=${encodeURIComponent(q.toLon)}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+        )
+      )
+        .then((results) => {
+          if (!isOpen || viewMode !== 'route' || myNonce !== routeFetchNonce) return;
+          const legPts = results.map((r) => r?.points || null);
+          if (legPts.some(Boolean)) renderCorridorSpline(legPts);
+          const totalKm = results.reduce((sum, r) => sum + (Number(r?.distanceKm) || 0), 0);
+          const totalMin = results.reduce((sum, r) => sum + (Number(r?.durationMin) || 0), 0);
+          if (!legs && distTitleEl && totalKm && totalMin) {
+            const hrs = Math.floor(totalMin / 60);
+            const mins = totalMin % 60;
+            const durStr = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+            distTitleEl.innerText = `${durStr} • ${Number(totalKm).toLocaleString('en-IN')} km`;
+          }
+          if (distSubEl && !legs) {
+            const first = results[0];
+            if (first?.source === 'osrm-live') {
+              distSubEl.innerText =
+                directMode === 'bus'
+                  ? 'Live OSRM Highway • Express Bus'
+                  : directMode === 'train'
+                    ? 'Live Rail & OSRM Corridor'
+                    : directMode === 'car'
+                      ? 'Live OSRM Road Route'
+                      : 'Live OSRM + Air Corridor';
+            }
+          }
+          if (osrmBadge) {
+            const anyOsrm = results.some((r) => r?.source === 'osrm-live');
+            osrmBadge.innerHTML = anyOsrm
+              ? '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>OSRM Live • Connected</span>'
+              : '<span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span><span>Corridor Live • Connected</span>';
+          }
+        })
+        .catch(() => {
+          // Graceful fallback spline remains rendered
+        });
+    }
+
+    snowPoints.visible = Boolean(layerState.fx);
+    camera.position.set(0.4, 13.8, 22.8);
+    controls.target.set(0, 1.4, 1.5);
+    controls.update();
+    tweenTargetCam = null;
+    tweenTargetLook = null;
+  }
+
+  function escapeBadgeText(txt) {
+    return String(txt || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildTerrainScene(tripKey, customTitle, customTripData) {
+    clearTerrainGroup();
+    viewMode = 'destination';
+    syncTerrainStepControlsUI();
+    const lastLegMode =
+      customTripData?.hybridRoute?.recommended &&
+      Array.isArray(customTripData.hybridRoute.legs) &&
+      customTripData.hybridRoute.legs.length
+        ? customTripData.hybridRoute.legs[customTripData.hybridRoute.legs.length - 1].mode
+        : customTripData?.activeMode || customTripData?.preferredMode || (customTripData?.isInternational ? 'flight' : 'train');
+    const arrivalMode = normalizeTravelMode(lastLegMode);
+    const arrivalMesh = createVehicleMeshForMode(arrivalMode, arrivalMode === 'flight' ? 0.88 : 0.98);
+    routeVehicleSegments = [{ startU: 0, endU: 1, mode: arrivalMode, mesh: arrivalMesh, yOffset: arrivalMode === 'flight' ? 0.62 : 0.28 }];
 
     const palette = [0x38bdf8, 0x818cf8, 0x22d3ee, 0xf472b6, 0x34d399];
     const slotCoords = [
-      { x: -9.5, z: 7.4 },
-      { x: -6.2, z: 3.4 },
-      { x: -0.2, z: -7.8 },
-      { x: 6.4, z: -0.8 },
-      { x: 9.6, z: 6.8 },
+      { x: -11.2, z: 7.6 },
+      { x: -7.0, z: 2.2 },
+      { x: -0.4, z: -8.6 },
+      { x: 7.2, z: -1.4 },
+      { x: 11.2, z: 7.0 },
     ];
+    const baseSpline = new THREE.CatmullRomCurve3(
+      slotCoords.map((c) => new THREE.Vector3(c.x, 0, c.z))
+    );
 
     const landmarkType = getLandmarkForDestination(tripKey, customTripData);
     const subtitleText = customTripData?.landmarkLabel
@@ -2145,15 +3176,25 @@ function createTerrainExplorer() {
 
     if (customTripData && Array.isArray(customTripData.itinerary) && customTripData.itinerary.length > 0) {
       const preset = customTripData.terrainPreset || getPresetForDestination(tripKey);
-      const sliced = customTripData.itinerary.slice(0, 5);
+      const fullDays = customTripData.itinerary;
       activeTripData = {
         title: customTitle || customTripData.title || 'AI 3D Route Explorer',
         subtitle: subtitleText,
         preset,
         landmarkType,
-        days: sliced.map((d, idx) => {
-          const coordIdx = sliced.length <= 2 ? (idx === 0 ? 0 : 4) : Math.min(4, Math.round((idx / (sliced.length - 1)) * 4));
-          const coord = slotCoords[coordIdx] || slotCoords[idx % slotCoords.length];
+        days: fullDays.map((d, idx) => {
+          let coord;
+          if (fullDays.length === 1) {
+            coord = baseSpline.getPoint(0.5);
+          } else if (fullDays.length <= slotCoords.length) {
+            const coordIdx = Math.min(4, Math.round((idx / (fullDays.length - 1)) * 4));
+            coord = slotCoords[coordIdx] || baseSpline.getPoint(idx / (fullDays.length - 1));
+          } else {
+            const t = idx / (fullDays.length - 1);
+            const pt = baseSpline.getPoint(t);
+            const stagger = (idx % 2 === 0 ? 1 : -1) * 0.65;
+            coord = { x: pt.x, z: pt.z + stagger };
+          }
           const shortTitle = String(d.t || `Day ${idx + 1}`).length > 34
             ? `${String(d.t).slice(0, 32)}…`
             : String(d.t || `Day ${idx + 1}`);
@@ -2373,7 +3414,7 @@ function createTerrainExplorer() {
       roughness: 0.2,
     });
     terrainGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
-    terrainGroup.add(droneMesh);
+    routeVehicleSegments.forEach((s) => terrainGroup.add(s.mesh));
 
     const titleEl = document.getElementById('terrainModalTitle');
     const subEl = document.getElementById('terrainModalSub');
@@ -2384,7 +3425,7 @@ function createTerrainExplorer() {
       dayBar.innerHTML = activeTripData.days
         .map(
           (d, idx) =>
-            `<button type="button" data-day-idx="${idx}" class="terrain-day-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+            `<button type="button" data-day-idx="${idx}" class="terrain-day-btn px-2.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition ${
               idx === 0 ? 'bg-indigo-600 text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }">${d.day}</button>`
         )
@@ -2426,6 +3467,7 @@ function createTerrainExplorer() {
       b.classList.toggle('text-white', active);
       b.classList.toggle('bg-white/10', !active);
       b.classList.toggle('text-slate-200', !active);
+      if (active) b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     });
 
     pinItems.forEach((p) => p.el.classList.toggle('terrain-pin-active', p.idx === idx));
@@ -2504,13 +3546,20 @@ function createTerrainExplorer() {
         }
       });
 
-      if (routeCurve) {
+      if (routeCurve && routeVehicleSegments.length > 0) {
         const u = (t * 0.12) % 1;
         const uNext = Math.min(u + 0.02, 1);
         routeCurve.getPointAt(u, dronePos);
         routeCurve.getPointAt(uNext, droneNext);
-        droneMesh.position.copy(dronePos).add(new THREE.Vector3(0, 0.55, 0));
-        droneMesh.lookAt(droneNext.clone().add(new THREE.Vector3(0, 0.55, 0)));
+        let activeSeg = routeVehicleSegments[routeVehicleSegments.length - 1];
+        routeVehicleSegments.forEach((seg) => {
+          const isCur = u >= seg.startU && u <= seg.endU + 0.0001;
+          seg.mesh.visible = isCur;
+          if (isCur) activeSeg = seg;
+        });
+        if (!activeSeg.mesh.visible) activeSeg.mesh.visible = true;
+        activeSeg.mesh.position.copy(dronePos).add(new THREE.Vector3(0, activeSeg.yOffset, 0));
+        activeSeg.mesh.lookAt(droneNext.clone().add(new THREE.Vector3(0, activeSeg.yOffset, 0)));
       }
     }
 
@@ -2519,7 +3568,11 @@ function createTerrainExplorer() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const placedPins = [];
-    pinItems.forEach(({ crystal, el }) => {
+    pinItems.forEach(({ crystal, el, kind }) => {
+      if (el.dataset.layerHidden === '1') {
+        el.style.opacity = '0';
+        return;
+      }
       crystal.getWorldPosition(tempV);
       tempV.project(camera);
       if (Math.abs(tempV.z) > 1) {
@@ -2528,27 +3581,33 @@ function createTerrainExplorer() {
       }
       const w = el.offsetWidth || 156;
       const h = el.offsetHeight || 30;
-      const halfW = Math.min(130, w * 0.5 + 14);
+      const halfW = Math.min(140, w * 0.5 + 14);
       const rawX = (tempV.x * 0.5 + 0.5) * width;
       const rawY = (tempV.y * -0.5 + 0.5) * height;
       const x = Math.min(Math.max(rawX, halfW), Math.max(halfW, width - halfW));
-      let y = Math.min(Math.max(rawY, 46), Math.max(46, height - 16));
+      const anchorTopOffset = kind === 'city' ? Math.ceil(h * 1.1) : Math.ceil(h * 1.35);
+      const minSafeY = viewMode === 'route' ? anchorTopOffset + 68 : anchorTopOffset + 18;
+      const maxSafeY = viewMode === 'route' ? Math.max(minSafeY, height - 62) : Math.max(minSafeY, height - 18);
+      let y = Math.min(Math.max(rawY, minSafeY), maxSafeY);
 
       for (let pass = 0; pass < 3; pass++) {
         for (const prev of placedPins) {
           const dx = Math.abs(x - prev.x);
           const dy = Math.abs(y - prev.y);
-          const minDx = (w + prev.w) * 0.5 + 8;
-          const minDy = (h + prev.h) * 0.5 + 8;
+          const minDx = (w + prev.w) * 0.5 + 10;
+          const minDy = (h + prev.h) * 0.5 + 10;
           if (dx < minDx && dy < minDy) {
-            y = prev.y - minDy >= 44 ? prev.y - minDy : prev.y + minDy;
+            y = prev.y - minDy >= minSafeY ? prev.y - minDy : Math.min(maxSafeY, prev.y + minDy);
           }
         }
       }
 
       placedPins.push({ x, y, w, h });
       el.style.opacity = '1';
-      el.style.transform = `translate(-50%, -135%) translate(${x}px, ${y}px)`;
+      el.style.transform =
+        kind === 'city'
+          ? `translate(-50%, -110%) translate(${x}px, ${y}px)`
+          : `translate(-50%, -135%) translate(${x}px, ${y}px)`;
     });
 
     renderer.render(scene, camera);
@@ -2556,17 +3615,46 @@ function createTerrainExplorer() {
 
   renderer.setAnimationLoop(render);
 
+  function setViewMode(mode) {
+    const next = mode === 'destination' ? 'destination' : 'route';
+    if (next === 'route') {
+      buildJourneyRouteScene(activeContext.tripKey, activeContext.customTitle, activeContext.customTripData);
+    } else {
+      buildTerrainScene(activeContext.tripKey, activeContext.customTitle, activeContext.customTripData);
+    }
+  }
+
   return {
     open(tripKey = 'manali', customTitle, customTripData) {
       isOpen = true;
+      activeContext = { tripKey: tripKey || 'manali', customTitle: customTitle || '', customTripData: customTripData || null };
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      buildTerrainScene(tripKey, customTitle, customTripData);
+      buildJourneyRouteScene(activeContext.tripKey, activeContext.customTitle, activeContext.customTripData);
     },
     close() {
       isOpen = false;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    },
+    setViewMode,
+    setLayer(layerName, enabled) {
+      if (Object.prototype.hasOwnProperty.call(layerState, layerName)) {
+        layerState[layerName] = Boolean(enabled);
+        applyCorridorLayerStates();
+      }
+    },
+    zoom(delta) {
+      const dir = camera.position.clone().sub(controls.target);
+      const len = dir.length();
+      const nextLen = Math.max(9, Math.min(40, len + delta));
+      dir.normalize().multiplyScalar(nextLen);
+      tweenTargetCam = controls.target.clone().add(dir);
+      tweenTargetLook = controls.target.clone();
+    },
+    resetView() {
+      tweenTargetCam = viewMode === 'route' ? new THREE.Vector3(0.4, 13.8, 22.8) : new THREE.Vector3(0, 15.5, 26.5);
+      tweenTargetLook = viewMode === 'route' ? new THREE.Vector3(0, 1.4, 1.5) : new THREE.Vector3(0, 2.5, 0.2);
     },
     focusDay,
   };
@@ -3031,8 +4119,8 @@ function boot3DEngine() {
       setHeroRoute(destKey) {
         heroGlobe?.selectRoute(destKey);
       },
-      setRoute(fromKey, toKey) {
-        heroGlobe?.setRoute(fromKey, toKey);
+      setRoute(fromKey, toKey, routeMetaOrKeepZoom) {
+        heroGlobe?.setRoute(fromKey, toKey, routeMetaOrKeepZoom);
       },
       setPinMode(mode) {
         heroGlobe?.setPinMode(mode);
@@ -3063,6 +4151,18 @@ function boot3DEngine() {
       },
       closeTerrain() {
         terrainExplorer?.close();
+      },
+      setTerrainViewMode(mode) {
+        terrainExplorer?.setViewMode(mode);
+      },
+      setTerrainLayer(layerName, enabled) {
+        terrainExplorer?.setLayer(layerName, enabled);
+      },
+      zoomTerrain(delta) {
+        terrainExplorer?.zoom(delta);
+      },
+      resetTerrainView() {
+        terrainExplorer?.resetView();
       },
       setCosmic(isCosmic) {
         ambient?.setCosmic(isCosmic);

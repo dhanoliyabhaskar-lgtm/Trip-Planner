@@ -1,6 +1,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const mongoose = require('mongoose');
 const TripUser = require('./models/TripUser');
 const privacy = require('./lib/privacy');
@@ -69,6 +70,8 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
 };
 
 const KNOWN_CITIES = {
@@ -169,6 +172,23 @@ const KNOWN_CITIES = {
   tokyo: { name: 'Tokyo', lat: 35.6762, lon: 139.6503, tag: 'Neon & Shrines', terrainPreset: 'alpine' },
   london: { name: 'London', lat: 51.5072, lon: -0.1276, tag: 'Historic Thames', terrainPreset: 'coastal' },
   paris: { name: 'Paris', lat: 48.8566, lon: 2.3522, tag: 'Seine & Landmarks', terrainPreset: 'canyon' },
+  rome: { name: 'Rome', lat: 41.9028, lon: 12.4964, tag: 'Colosseum & Heritage', terrainPreset: 'desert' },
+  zurich: { name: 'Zurich', lat: 47.3769, lon: 8.5417, tag: 'Swiss Alps & Lake', terrainPreset: 'alpine' },
+  istanbul: { name: 'Istanbul', lat: 41.0082, lon: 28.9784, tag: 'Bosphorus Domes', terrainPreset: 'coastal' },
+  cairo: { name: 'Cairo', lat: 30.0444, lon: 31.2357, tag: 'Pyramids & Nile', terrainPreset: 'desert' },
+  capetown: { name: 'Cape Town', lat: -33.9249, lon: 18.4241, tag: 'Table Mountain Coast', terrainPreset: 'coastal' },
+  'cape town': { name: 'Cape Town', lat: -33.9249, lon: 18.4241, tag: 'Table Mountain Coast', terrainPreset: 'coastal' },
+  newyork: { name: 'New York', lat: 40.7128, lon: -74.006, tag: 'Manhattan Skyline', terrainPreset: 'coastal' },
+  'new york': { name: 'New York', lat: 40.7128, lon: -74.006, tag: 'Manhattan Skyline', terrainPreset: 'coastal' },
+  sanfrancisco: { name: 'San Francisco', lat: 37.7749, lon: -122.4194, tag: 'Golden Gate Bay', terrainPreset: 'coastal' },
+  'san francisco': { name: 'San Francisco', lat: 37.7749, lon: -122.4194, tag: 'Golden Gate Bay', terrainPreset: 'coastal' },
+  toronto: { name: 'Toronto', lat: 43.6532, lon: -79.3832, tag: 'CN Tower & Lake Ontario', terrainPreset: 'coastal' },
+  rio: { name: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729, tag: 'Sugarloaf & Copacabana', terrainPreset: 'coastal' },
+  'rio de janeiro': { name: 'Rio de Janeiro', lat: -22.9068, lon: -43.1729, tag: 'Sugarloaf & Copacabana', terrainPreset: 'coastal' },
+  cusco: { name: 'Cusco', lat: -13.5319, lon: -71.9675, tag: 'Andes & Machu Picchu', terrainPreset: 'alpine' },
+  seoul: { name: 'Seoul', lat: 37.5665, lon: 126.978, tag: 'Bukchon & Namsan Skyline', terrainPreset: 'canyon' },
+  sydney: { name: 'Sydney', lat: -33.8688, lon: 151.2093, tag: 'Harbour Bridge & Opera', terrainPreset: 'coastal' },
+  auckland: { name: 'Auckland', lat: -36.8485, lon: 174.7633, tag: 'Volcanic Bays & Fjords', terrainPreset: 'coastal' },
 };
 
 function slugCity(name) {
@@ -188,23 +208,46 @@ function titleCase(str) {
     .join(' ');
 }
 
-function haversineKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return Math.max(25, Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))));
-}
+function inferLandmarkType(cityName, tag = '', fallbackPreset = 'plain', elevationMeters = null) {
+  const c = String(cityName || '').toLowerCase();
+  const n = `${c} ${String(tag || '').toLowerCase()}`;
+  // 1. Named city anchors first so tag/summary words never hijack iconic cities
+  if (/\b(paris|eiffel|france)\b/.test(c)) return 'eiffel';
+  if (/\b(london|westminster|big ben)\b/.test(c)) return 'london';
+  if (/\b(dubai|singapore|tokyo|mumbai|bengaluru|bangalore|new york|toronto|seoul|hong kong)\b/.test(c)) return 'skyline';
+  if (/\b(corbett|kaziranga|ranthambore|kanha|bandhavgarh|gir|tadoba|sundarban)\b/.test(c)) return 'jungle';
+  if (/\b(jaisalmer|bikaner|kutch|rann|pushkar|cairo|giza)\b/.test(c)) return 'desert';
+  if (/\b(agra|delhi|new delhi|hampi|rome|aurangabad|ajanta|ellora|sanchi|konark)\b/.test(c)) return 'monument';
+  if (/\b(nainital|bhimtal|pokhara|dal lake|srinagar|kashmir|bhopal|zurich|auckland)\b/.test(c)) return 'lake';
+  if (/\b(munnar|darjeeling|gangtok|ooty|kodaikanal|coorg|mussoorie|cusco|mount abu|lonavala|mahabaleshwar)\b/.test(c)) return 'hilltown';
+  if (/\b(meghalaya|cherrapunji|shillong|pachmarhi|dudhsagar|chitrakoot|athirapally|jog falls|niagara|nohkali)\b/.test(c)) return 'waterfall';
+  if (/\b(ujjain|varanasi|ayodhya|rishikesh|haridwar|dwarka|somnath|omkareshwar|puri|tirupati|madurai|rameswaram|prayagraj|vrindavan|mathura|khajuraho|shirdi|kedarnath|badrinath|kathmandu|amritsar|bangkok)\b/.test(c)) return 'temple';
+  if (/\b(manali|leh|ladakh|spiti|gulmarg|pahalgam|shimla|dharamshala|kasol)\b/.test(c)) return 'alpine';
+  if (/\b(goa|kerala|kochi|alleppey|andaman|bali|maldives|pondicherry|chennai|kanyakumari|diu|phuket|rio|rio de janeiro|cape town|san francisco|sydney)\b/.test(c)) return 'coastal';
+  if (/\b(jaipur|udaipur|jodhpur|gwalior|indore|lucknow|mysuru|orchha|mandu|istanbul|hyderabad)\b/.test(c)) return 'palace';
+  if (/\b(patna|kolkata|guwahati|maheshwar|ahmedabad)\b/.test(c)) return 'riverfront';
 
-function formatDurationHours(hours) {
-  const totalMins = Math.max(25, Math.round(hours * 60));
-  const h = Math.floor(totalMins / 60);
-  const m = totalMins % 60;
-  if (h === 0) return `${m}m`;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+  // 2. Tag / terrain fallback for unknown custom destinations
+  if (/(waterfall|falls)/.test(n)) return 'waterfall';
+  if (/(safari|jungle|forest|wildlife)/.test(n)) return 'jungle';
+  if (/(desert|dunes|thar|pyramid)/.test(n)) return 'desert';
+  if (/(monument|taj|colosseum)/.test(n)) return 'monument';
+  if (/(lake|boathouse|shikara)/.test(n)) return 'lake';
+  if (/(tea|coffee|hill)/.test(n)) return 'hilltown';
+  if (/(temple|mandir|jyotirlinga|shrine)/.test(n)) return 'temple';
+  if (/(snow|glacier|andes|alps)/.test(n)) return 'alpine';
+  if (/(skyline|neon|burj|marina bay|metropolis)/.test(n)) return 'skyline';
+  if (/(beach|coast|coral|island|sea|backwater)/.test(n)) return 'coastal';
+  if (/(palace|fort|haveli|royal)/.test(n)) return 'palace';
+  if (/(river|ghat|sabarmati|ganga|narmada)/.test(n)) return 'riverfront';
+
+  if (typeof elevationMeters === 'number') {
+    if (elevationMeters > 1500) return 'alpine';
+    if (elevationMeters >= 680) return 'hilltown';
+  }
+  if (fallbackPreset === 'coastal') return 'coastal';
+  if (fallbackPreset === 'alpine') return 'alpine';
+  return 'plain';
 }
 
 async function geocodeCityOnline(cityName) {
@@ -270,170 +313,6 @@ async function geocodeCityOnline(cityName) {
     lon: Number(lon.toFixed(4)),
     tag: 'Custom Destination',
     terrainPreset: 'canyon',
-  };
-}
-
-function buildFallbackTrip({ prompt, fromCity, toCity, days, explicitDays, travelers, budgetCap }) {
-  const distKm = haversineKm(fromCity.lat, fromCity.lon, toCity.lat, toCity.lon);
-  const roadKm = Math.round(distKm * 1.18);
-  const transitOnly = Boolean(prompt && /\b(?:by\s+bus|by\s+train|bus\s+se|train\s+se|fare|ticket|kitna\s+paisa|estimate)\b/i.test(prompt));
-  const finalDays = !explicitDays && roadKm < 190 && transitOnly ? 1 : days;
-  const isIntl = distKm > 2400;
-  const hasDirectTrain = !isIntl && roadKm >= 30;
-  const hasDirectFlight = distKm >= 240;
-
-  const trainHours = roadKm / 58;
-  const busHours = roadKm / 44;
-  const flightHours = distKm / 680 + 1.4;
-
-  const trainMin = Math.round((70 + roadKm * 0.72) / 10) * 10;
-  const trainMax = Math.round((150 + roadKm * 1.55) / 10) * 10;
-  const busMin = Math.round((60 + roadKm * 0.85) / 10) * 10;
-  const busMax = Math.round((120 + roadKm * 1.5) / 10) * 10;
-  const flightMin = Math.round((2800 + distKm * 2.5) / 100) * 100;
-  const flightMax = Math.round((4600 + distKm * 4.4) / 100) * 100;
-
-  const busSelected = Boolean(prompt && /\b(?:bus|volvo)\b/i.test(prompt));
-  const transportNumeric = busSelected
-    ? Math.round((busMin + busMax) * 0.5)
-    : hasDirectFlight
-      ? Math.round((flightMin + trainMin) * 0.5)
-      : Math.round((trainMin + trainMax) * 0.5);
-  const nights = finalDays <= 1 ? 0 : Math.max(1, finalDays - 1);
-  const perNight = isIntl ? 4400 : roadKm < 250 ? 1250 : 1850;
-  const rooms = nights === 0 ? 0 : Math.max(1, Math.ceil(travelers / 2));
-  const estTotal = Math.round(
-    transportNumeric * travelers + perNight * nights * rooms + (finalDays <= 1 ? 250 : 620) * finalDays * travelers
-  );
-
-  const presetHotels = {
-    ujjain: [
-      { name: 'Hotel Shipra Residency', tier: 'Mid-Range', area: 'Near Mahakal Corridor', rating: '4.4', pricePerNight: 1850, highlight: '10 mins walk to Mahakal Lok' },
-      { name: 'Anjushree Resort & Spa', tier: 'Premium', area: 'Indore Road Highway', rating: '4.6', pricePerNight: 4200, highlight: 'Family resort, pool & pure-veg dining' },
-      { name: 'Meghdoot Yatri Niwas', tier: 'Budget', area: 'Railway Station Road', rating: '4.1', pricePerNight: 950, highlight: 'Clean budget AC rooms near station' },
-    ],
-    indore: [
-      { name: 'Sayaji Hotel Indore', tier: 'Premium', area: 'Vijay Nagar', rating: '4.7', pricePerNight: 5200, highlight: 'Luxury dining & central hub' },
-      { name: 'Lemon Tree Hotel', tier: 'Mid-Range', area: 'RNT Marg', rating: '4.4', pricePerNight: 2800, highlight: 'Near Rajwada & Sarafa Market' },
-      { name: 'Hotel Sarovar Stay', tier: 'Budget', area: 'Palasia Square', rating: '4.1', pricePerNight: 1200, highlight: 'Ideal for transit & food walks' },
-    ],
-    manali: [
-      { name: 'Old Manali Mountain Homestay', tier: 'Budget', area: 'Old Manali', rating: '4.5', pricePerNight: 1350, highlight: 'Beas riverside wood balconies' },
-      { name: 'Snow Valley Resorts', tier: 'Mid-Range', area: 'Log Huts Area', rating: '4.6', pricePerNight: 2900, highlight: 'Panoramic snow peak view' },
-      { name: 'Span Resort & Spa', tier: 'Premium', area: 'Kullu–Manali Riverfront', rating: '4.8', pricePerNight: 6400, highlight: 'Private cottages on riverbanks' },
-    ],
-  };
-
-  const presetPlaces = {
-    ujjain: [
-      { name: 'Mahakaleshwar Jyotirlinga & Mahakal Lok', category: 'Sacred Jyotirlinga', bestTime: 'Dawn / Evening', tip: 'Book Sheeghra Darshan or Bhasma Aarti slot in advance.' },
-      { name: 'Kal Bhairav Temple', category: 'Historic Shrine', bestTime: 'Morning', tip: 'Ancient temple located right on the Shipra riverbank.' },
-      { name: 'Ram Ghat (Shipra River)', category: 'Ghat & Aarti', bestTime: 'Sunset (6–7 PM)', tip: 'Evening aarti lamps and peaceful river steps.' },
-      { name: 'Sandipani Ashram & Mangalnath', category: 'Heritage', bestTime: 'Late Morning', tip: 'Historic gurukul site and panoramic river overlook.' },
-    ],
-    indore: [
-      { name: 'Rajwada Palace & Lal Bagh', category: 'Holkar Heritage', bestTime: 'Morning', tip: 'Grand Holkar dynasty architecture in central Indore.' },
-      { name: 'Sarafa Night Food Bazaar', category: 'Street Food', bestTime: 'After 8:30 PM', tip: 'Try Bhutte Ka Kees, Garadu, and Malpua.' },
-      { name: 'Chappan Dukan (56 Shops)', category: 'Food & Cafe Hub', bestTime: 'Evening', tip: 'Iconic pedestrian food street.' },
-      { name: 'Ralamandal Wildlife Sanctuary', category: 'Hilltop View', bestTime: 'Morning', tip: 'Short nature trail overlooking the city.' },
-    ],
-  };
-
-  const toKey = toCity.key || slugCity(toCity.name);
-  const hotels = presetHotels[toKey] || [
-    { name: `${toCity.name} Central Heritage Stay`, tier: 'Mid-Range', area: 'City Center', rating: '4.4', pricePerNight: perNight, highlight: 'Walkable to key transit & eateries' },
-    { name: `Hotel ${toCity.name} Grand Palace`, tier: 'Premium', area: 'Scenic Promenade', rating: '4.7', pricePerNight: Math.round(perNight * 1.9), highlight: 'Rooftop dining & guided tours' },
-    { name: `${toCity.name} Traveller Inn`, tier: 'Budget', area: 'Station / Bus Hub', rating: '4.1', pricePerNight: Math.round(perNight * 0.6), highlight: 'Smart clean rooms under budget' },
-  ];
-
-  const places = presetPlaces[toKey] || [
-    { name: `${toCity.name} Historic Center & Main Monument`, category: 'Must Visit', bestTime: 'Morning', tip: 'Start early for cooler weather and fewer crowds.' },
-    { name: `${toCity.name} Scenic Viewpoint & Lakefront`, category: 'Nature & Sunset', bestTime: 'Sunset', tip: 'Best golden-hour photo spot.' },
-    { name: `${toCity.name} Cultural Bazaar & Local Cuisine Walk`, category: 'Food & Shopping', bestTime: 'Evening', tip: 'Sample signature regional dishes.' },
-    { name: `${toCity.name} Signature Heritage Shrine / Museum`, category: 'Culture', bestTime: 'Afternoon', tip: 'Check local visiting timings before heading out.' },
-  ];
-
-  const itinerary = [];
-  for (let i = 1; i <= finalDays; i++) {
-    if (i === 1 && finalDays === 1) {
-      itinerary.push({
-        d: 'Day 1 (Same Day / Transit)',
-        t: `${fromCity.name} → ${toCity.name} (~${roadKm} km)`,
-        desc: `Take Bus (~${formatDurationHours(busHours)}, ₹${busMin}–₹${busMax}/person) or Train (~${formatDurationHours(trainHours)}, ₹${trainMin}–₹${trainMax}) to reach ${toCity.name} and explore top local sights.`,
-      });
-    } else if (i === 1) {
-      itinerary.push({
-        d: 'Day 1',
-        t: `${fromCity.name} → ${toCity.name} Arrival & ${places[0].name}`,
-        desc: `Arrive in ${toCity.name} (~${roadKm} km), check-in at ${hotels[0].name}, and explore ${places[0].name} followed by ${places[1]?.name || 'local promenade'}.`,
-      });
-    } else if (i === finalDays) {
-      itinerary.push({
-        d: `Day ${finalDays}`,
-        t: `${places[Math.min(i - 1, places.length - 1)].name} & Return to ${fromCity.name}`,
-        desc: `Morning visit to ${places[Math.min(i - 1, places.length - 1)].name}, local food stop, and comfortable evening return journey back to ${fromCity.name}.`,
-      });
-    } else {
-      const spot = places[(i - 1) % places.length];
-      itinerary.push({
-        d: `Day ${i}`,
-        t: spot.name,
-        desc: `${spot.bestTime}: Visit ${spot.name} (${spot.category}) — ${spot.tip}`,
-      });
-    }
-  }
-
-  return {
-    reply: prompt
-      ? `Route estimate ready for ${fromCity.name} → ${toCity.name} (~${roadKm} km${finalDays > 1 ? `, ${finalDays} Days` : ', Same-Day'}). ${
-          busSelected
-            ? `By bus it takes ~${formatDurationHours(busHours)} with estimated fare ₹${busMin}–₹${busMax} per person (~₹${busMin * travelers}–₹${busMax * travelers} for ${travelers}).`
-            : hasDirectFlight
-              ? `Flight takes ~${formatDurationHours(flightHours)} (₹${flightMin.toLocaleString('en-IN')}+), Train ~${formatDurationHours(trainHours)}, and Bus ~${formatDurationHours(busHours)}.`
-              : `Train takes ~${formatDurationHours(trainHours)} (₹${trainMin}–₹${trainMax}) and AC/Express Bus ~${formatDurationHours(busHours)} (₹${busMin}–₹${busMax}); no direct flight for this distance.`
-        } Full details are now open in the Right Trip Inspector sidebar!`
-      : `${fromCity.name} → ${toCity.name} route loaded!`,
-    isTripPlan: true,
-    source: 'smart-engine',
-    trip: {
-      from: { key: fromCity.key, name: fromCity.name, lat: fromCity.lat, lon: fromCity.lon },
-      to: { key: toCity.key, name: toCity.name, lat: toCity.lat, lon: toCity.lon },
-      days: finalDays,
-      travelers,
-      budgetCap,
-      estimatedTotal: estTotal,
-      distanceKm: roadKm,
-      tag: toCity.tag || 'AI Planned Route',
-      summary: `${finalDays}-Day AI route covering ${places[0].name} and top highlights in ${toCity.name}.`,
-      terrainPreset: toCity.terrainPreset || 'canyon',
-      landmarkType: inferLandmarkType(toCity.name, toCity.tag, toCity.terrainPreset),
-      transport: {
-        train: {
-          available: hasDirectTrain,
-          duration: hasDirectTrain ? formatDurationHours(trainHours) : 'No Direct Rail',
-          priceRange: hasDirectTrain ? `₹${trainMin.toLocaleString('en-IN')} – ₹${trainMax.toLocaleString('en-IN')}` : 'Check Flight/Road',
-          bestOption: hasDirectTrain ? `Express / Intercity Rail (~${roadKm} km)` : 'Over-sea / International sector',
-          numericPerPerson: hasDirectTrain ? Math.round((trainMin + trainMax) * 0.5) : 0,
-        },
-        flight: {
-          available: hasDirectFlight,
-          duration: hasDirectFlight ? formatDurationHours(flightHours) : `No Direct Flight (~${roadKm} km)`,
-          priceRange: hasDirectFlight ? `₹${flightMin.toLocaleString('en-IN')} – ₹${flightMax.toLocaleString('en-IN')}` : 'Use Train / Road Cab',
-          bestOption: hasDirectFlight ? `Non-stop / 1-stop Economy Airfare` : `Short intercity corridor (${roadKm} km) — road/rail faster`,
-          numericPerPerson: hasDirectFlight ? flightMin : 0,
-        },
-        bus: {
-          available: !isIntl && roadKm < 1600,
-          duration: !isIntl && roadKm < 1600 ? formatDurationHours(busHours) : 'Too far by Bus',
-          priceRange: !isIntl && roadKm < 1600 ? `₹${busMin.toLocaleString('en-IN')} – ₹${busMax.toLocaleString('en-IN')}` : 'N/A',
-          bestOption: !isIntl && roadKm < 1600 ? `AC Volvo / Intercity Express Bus` : 'Prefer Flight or Train',
-          numericPerPerson: !isIntl && roadKm < 1600 ? Math.round((busMin + busMax) * 0.5) : 0,
-        },
-      },
-      hotels,
-      places,
-      itinerary,
-    },
   };
 }
 
@@ -517,371 +396,115 @@ async function fetchLiveWeather(lat, lon, cityName = '') {
   };
 }
 
-function extractJsonObject(rawText) {
-  const cleaned = String(rawText || '')
-    .trim()
-    .replace(/^```(?:json)?\s*/i, '')
-    .replace(/\s*```$/i, '')
-    .trim();
-  const firstBrace = cleaned.indexOf('{');
-  const lastBrace = cleaned.lastIndexOf('}');
-  if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) return null;
-  try {
-    return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-  } catch {
-    return null;
-  }
-}
-
-let lastGroqIssue = null;
-
-async function callGroqTripPlanner({ prompt, fromName, toName, days, travelers, budgetCap, history, weather }) {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
-    lastGroqIssue = 'missing_api_key';
-    return null;
-  }
-
-  const model = process.env.AI_MODEL || 'openai/gpt-oss-120b';
-  const systemPrompt = `You are TripPlanner 3D's Multi-Agent AI Assistant. ALWAYS respond strictly in clear, concise natural English (even if the user writes casually in Hinglish or another language, keep every word inside "reply", "hotels", "places", and "itinerary" in clean English).
-When the user asks about ANY trip, route, destination, hotels, transport, or itinerary (e.g. "Indore to Ujjain", "Bhopal to Pachmarhi", "Goa trip", or follow-up questions), ALWAYS respond ONLY with a single valid JSON object (no markdown fences) using this schema:
-{
-  "reply": "Concise helpful English answer (2-4 sentences) addressing the user's prompt directly.",
-  "isTripPlan": true or false,
-  "trip": {
-    "from": { "name": "Origin City Name", "lat": number, "lon": number },
-    "to": { "name": "Destination City Name", "lat": number, "lon": number },
-    "days": integer (1-21),
-    "travelers": integer (1-20),
-    "budgetCap": integer (INR),
-    "estimatedTotal": integer (realistic total INR for all travelers),
-    "tag": "Short 2-4 word vibe tag",
-    "summary": "1 sentence trip overview",
-    "terrainPreset": "alpine" | "coastal" | "desert" | "canyon",
-    "landmarkType": "temple" | "eiffel" | "london" | "skyline" | "palace" | "coastal" | "alpine" | "waterfall" | "desert" | "jungle" | "monument" | "lake" | "hilltown" | "riverfront" | "plain",
-    "landmarkLabel": "Short 2-4 word label e.g. Marble Taj Monument or Golden Sand Dunes",
-    "transport": {
-      "train": { "available": boolean, "duration": "e.g. 1h 15m or No Direct Train", "priceRange": "e.g. ₹140 – ₹450", "bestOption": "Real train line/name", "numericPerPerson": integer },
-      "flight": { "available": boolean, "duration": "e.g. 1h 40m or No Direct Flight (55 km)", "priceRange": "e.g. ₹4,200 – ₹6,500 or Use Train/Bus", "bestOption": "Airline / nearest airport tip", "numericPerPerson": integer },
-      "bus": { "available": boolean, "duration": "e.g. 1h 30m", "priceRange": "e.g. ₹110 – ₹280", "bestOption": "Real bus service e.g. AICTSL / Volvo", "numericPerPerson": integer }
-    },
-    "hotels": [
-      { "name": "Real or realistic hotel name", "tier": "Budget"|"Mid-Range"|"Premium", "area": "Neighborhood", "rating": "4.4", "pricePerNight": integer, "highlight": "Short key perk" }
-    ],
-    "places": [
-      { "name": "Famous attraction", "category": "Category", "bestTime": "Best time", "tip": "Practical tip" }
-    ],
-    "itinerary": [
-      { "d": "Day 1", "t": "Short day title", "desc": "Concrete plan for that day" }
-    ]
-  }
-}
-Important:
-- If it's just a general travel question not changing a route, set "isTripPlan": false and keep "trip" null (or omit) unless a route is clearly mentioned.
-- Provide accurate geographic coordinates (lat, lon) for both Origin and Destination so the 3D globe plots pins accurately!
-- Set "landmarkType" accurately from what the place is famous for OR its real geography:
-  "temple" (Ujjain, Varanasi, Ayodhya, Kedarnath, Golden Temple, Madurai, Rishikesh),
-  "eiffel" (Paris),
-  "london" (London),
-  "skyline" (Dubai, Singapore, Tokyo, Mumbai, New York),
-  "palace" (Jaipur, Udaipur, Indore, Jodhpur, Gwalior, Mysore),
-  "coastal" (Goa, Kerala backwaters/coast, Bali, Maldives, Pondicherry, Andaman),
-  "waterfall" (Chitrakoot, Dudhsagar, Jog Falls, Athirapally, Meghalaya/Cherrapunji, Niagara),
-  "desert" (Jaisalmer, Bikaner, Kutch salt flats, Thar, Pushkar, Sahara),
-  "jungle" (Jim Corbett, Kaziranga, Ranthambore, Bandhavgarh, Kanha, forest wildlife safari),
-  "monument" (Agra Taj Mahal, Delhi India Gate/Qutub, Rome Colosseum, Hampi, Aurangabad),
-  "lake" (Nainital, Dal Lake, Bhimtal, Pokhara, Como),
-  "hilltown" (Munnar, Darjeeling, Ooty, Kodaikanal, Coorg, Pachmarhi, Mussoorie),
-  "alpine" (Manali, Leh Ladakh, Spiti, Gulmarg snow peaks),
-  "riverfront" (towns mainly defined by a major river without a famous temple/palace landmark),
-  "plain" (normal flat inland towns/cities like Dewas, Rajod, Lucknow, Kanpur without mountains or beaches).
-- Provide realistic transport duration & Indian Rupee (₹) pricing. If cities are <220 km apart (like Indore to Ujjain), flight.available MUST be false and explain clearly.`;
-
-  const messages = [{ role: 'system', content: systemPrompt }];
-  if (Array.isArray(history)) {
-    for (const h of history.slice(-6)) {
-      if (h && (h.role === 'user' || h.role === 'assistant') && typeof h.content === 'string') {
-        messages.push({ role: h.role, content: h.content.slice(0, 600) });
-      }
-    }
-  }
-
-  const weatherNote = weather
-    ? `Live Weather in ${toName}: ${weather.tempC}°C (${weather.condition}), Humidity ${weather.humidity}%, Wind ${weather.windKmh} km/h.`
-    : '';
-  const userContext = prompt
-    ? `User message: "${prompt}"\nCurrent UI route context: From=${fromName}, To=${toName}, Days=${days}, Travelers=${travelers}, Budget=₹${budgetCap}. ${weatherNote} If the user's message names specific origin/destination cities, use those cities instead! Mention real temperature/weather tips naturally.`
-    : `Generate a complete realistic multi-modal trip plan from "${fromName}" to "${toName}" for ${days} days, ${travelers} travelers, budget cap ₹${budgetCap}. ${weatherNote}`;
-
-  messages.push({ role: 'user', content: userContext });
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 16000);
-
-  try {
-    const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.4,
-        max_completion_tokens: 2600,
-        reasoning_effort: 'low',
-        messages,
-      }),
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (!resp.ok) {
-      lastGroqIssue = resp.status === 401 ? 'expired_api_key' : `http_${resp.status}`;
-      return null;
-    }
-    lastGroqIssue = null;
-
-    const data = await resp.json();
-    const text = data?.choices?.[0]?.message?.content;
-    if (!text) return null;
-
-    const parsed = extractJsonObject(text);
-    if (!parsed || typeof parsed.reply !== 'string') return null;
-
-    if (parsed.isTripPlan && parsed.trip) {
-      const t = parsed.trip;
-      const fromResolved = await geocodeCityOnline(t.from?.name || fromName);
-      const toResolved = await geocodeCityOnline(t.to?.name || toName);
-      if (typeof t.from?.lat === 'number' && typeof t.from?.lon === 'number' && Math.abs(t.from.lat) > 0.1) {
-        fromResolved.lat = t.from.lat;
-        fromResolved.lon = t.from.lon;
-      }
-      if (typeof t.to?.lat === 'number' && typeof t.to?.lon === 'number' && Math.abs(t.to.lat) > 0.1) {
-        toResolved.lat = t.to.lat;
-        toResolved.lon = t.to.lon;
-      }
-
-      const safeDays = Math.min(21, Math.max(1, Number(t.days) || days || 3));
-      const safeTravelers = Math.min(20, Math.max(1, Number(t.travelers) || travelers || 2));
-      const safeBudget = Math.max(1500, Number(t.budgetCap) || budgetCap || 15000);
-      const distKm = haversineKm(fromResolved.lat, fromResolved.lon, toResolved.lat, toResolved.lon);
-
-      parsed.source = 'groq-ai';
-      parsed.model = model;
-      parsed.trip = {
-        ...t,
-        from: { key: fromResolved.key, name: t.from?.name || fromResolved.name, lat: fromResolved.lat, lon: fromResolved.lon },
-        to: { key: toResolved.key, name: t.to?.name || toResolved.name, lat: toResolved.lat, lon: toResolved.lon },
-        days: safeDays,
-        travelers: safeTravelers,
-        budgetCap: safeBudget,
-        estimatedTotal: Number(t.estimatedTotal) || safeBudget,
-        distanceKm: Math.round(distKm * 1.15),
-        hotels: Array.isArray(t.hotels) ? t.hotels.slice(0, 5) : [],
-        places: Array.isArray(t.places) ? t.places.slice(0, 6) : [],
-        itinerary: Array.isArray(t.itinerary) ? t.itinerary.slice(0, 10) : [],
-      };
-    } else {
-      parsed.source = 'groq-ai';
-      parsed.model = model;
-    }
-
-    return parsed;
-  } catch {
-    clearTimeout(timer);
-    return null;
-  }
-}
-
-const VALID_LANDMARKS = new Set([
-  'temple', 'eiffel', 'london', 'skyline', 'palace', 'coastal', 'alpine',
-  'waterfall', 'desert', 'jungle', 'monument', 'lake', 'hilltown', 'riverfront', 'plain',
-]);
-
-function inferLandmarkType(cityName, tag = '', fallbackPreset = 'plain', elevationMeters = null) {
-  const n = `${cityName} ${tag}`.toLowerCase();
-  if (/(paris|eiffel|france)/.test(n)) return 'eiffel';
-  if (/(london|thames|big ben)/.test(n)) return 'london';
-  if (/(waterfall|falls|dudhsagar|chitrakoot|athirapally|jog falls|niagara|nohkali|meghalaya|cherrapunji|shillong)/.test(n)) return 'waterfall';
-  if (/(desert|dunes|jaisalmer|bikaner|kutch|thar|pushkar|sahara|camel)/.test(n)) return 'desert';
-  if (/(safari|jungle|forest|corbett|kaziranga|ranthambore|kanha|bandhavgarh|gir|tadoba|sundarban|wildlife)/.test(n)) return 'jungle';
-  if (/(monument|agra|taj|india gate|delhi|new delhi|hampi|rome|colosseum|aurangabad|ellora|ajanta|sanchi|konark|chariot)/.test(n)) return 'monument';
-  if (/(lake|nainital|bhimtal|pokhara|dal lake|srinagar|boathouse|shikara)/.test(n)) return 'lake';
-  if (/(munnar|darjeeling|gangtok|ooty|kodaikanal|coorg|pachmarhi|mussoorie|tea|coffee|hill|mount abu|lonavala|mahabaleshwar)/.test(n)) return 'hilltown';
-  if (/(ujjain|varanasi|ayodhya|rishikesh|haridwar|dwarka|somnath|omkareshwar|puri|tirupati|madurai|rameswaram|prayagraj|vrindavan|mathura|khajuraho|shirdi|kedarnath|badrinath|kathmandu|amritsar|golden temple|temple|mandir|jyotirlinga|shrine)/.test(n)) return 'temple';
-  if (/(manali|leh|ladakh|spiti|gulmarg|pahalgam|shimla|dharamshala|kasol|alps|snow|glacier)/.test(n)) return 'alpine';
-  if (/(dubai|singapore|tokyo|mumbai|bangkok|bengaluru|bangalore|new york|nyc|hong kong|skyline|neon|burj|marina bay|metropolis)/.test(n)) return 'skyline';
-  if (/(goa|kerala|kochi|alleppey|andaman|bali|maldives|pondicherry|chennai|kanyakumari|diu|phuket|beach|coast|coral|island|sea|backwater)/.test(n)) return 'coastal';
-  if (/(jaipur|udaipur|jodhpur|gwalior|indore|lucknow|mysuru|orchha|mandu|palace|fort|haveli|royal)/.test(n)) return 'palace';
-  if (/(bhopal|patna|kolkata|guwahati|maheshwar|ahmedabad|sabarmati|ganga|narmada|shipra|hooghly|river|ghat)/.test(n)) return 'riverfront';
-
-  if (typeof elevationMeters === 'number') {
-    if (elevationMeters > 1500) return 'alpine';
-    if (elevationMeters >= 680) return 'hilltown';
-  }
-  if (fallbackPreset === 'coastal') return 'coastal';
-  if (fallbackPreset === 'alpine') return 'alpine';
-  return 'plain';
-}
-
-const AI_CITY_CLASS_CACHE = new Map();
-
-async function enrichUnknownCityWithAI(cityObj) {
+async function enrichCityGeoOnly(cityObj) {
   if (!cityObj || !cityObj.name) return cityObj;
-  const cacheKey = cityObj.name.toLowerCase();
-  if (AI_CITY_CLASS_CACHE.has(cacheKey)) {
-    return { ...cityObj, ...AI_CITY_CLASS_CACHE.get(cacheKey) };
-  }
-
   const weather = await fetchLiveWeather(cityObj.lat, cityObj.lon, cityObj.name);
-  const apiKey = process.env.GROQ_API_KEY;
-  if (apiKey) {
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7000);
-      const model = process.env.AI_MODEL || 'openai/gpt-oss-120b';
-      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model,
-          temperature: 0.2,
-          max_completion_tokens: 450,
-          reasoning_effort: 'low',
-          messages: [
-            {
-              role: 'system',
-              content:
-                'Return ONLY raw JSON: {"name":"Clean City Name","lat":number,"lon":number,"landmarkType":"temple|eiffel|london|skyline|palace|coastal|alpine|waterfall|desert|jungle|monument|lake|hilltown|riverfront|plain","landmarkLabel":"3-5 words describing signature landmark or geography","tag":"2-3 word vibe","places":"Spot 1, Spot 2, Spot 3","hotelName":"Realistic top hotel name"}. Use "plain", "riverfront", "hilltown", "alpine", or "coastal" if no iconic monument applies.',
-            },
-            {
-              role: 'user',
-              content: `Classify destination "${cityObj.name}" (approx coords ${cityObj.lat}, ${cityObj.lon}, elevation ${weather?.elevation ?? 300}m).`,
-            },
-          ],
-        }),
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-      if (resp.ok) {
-        const json = await resp.json();
-        const parsed = extractJsonObject(json?.choices?.[0]?.message?.content);
-        if (parsed && VALID_LANDMARKS.has(parsed.landmarkType)) {
-          const patch = {
-            name: parsed.name || cityObj.name,
-            lat: typeof parsed.lat === 'number' && Math.abs(parsed.lat) > 0.1 ? parsed.lat : cityObj.lat,
-            lon: typeof parsed.lon === 'number' && Math.abs(parsed.lon) > 0.1 ? parsed.lon : cityObj.lon,
-            landmarkType: parsed.landmarkType,
-            landmarkLabel: parsed.landmarkLabel || parsed.tag || cityObj.tag,
-            tag: parsed.tag || cityObj.tag,
-            places: parsed.places || undefined,
-            hotelName: parsed.hotelName || undefined,
-            aiClassified: true,
-          };
-          AI_CITY_CLASS_CACHE.set(cacheKey, patch);
-          return { ...cityObj, ...patch };
-        }
-      }
-    } catch {
-      // Fallback below
-    }
-  }
-
   const inferred = inferLandmarkType(cityObj.name, cityObj.tag, cityObj.terrainPreset, weather?.elevation);
   return {
     ...cityObj,
     landmarkType: cityObj.landmarkType || inferred,
     landmarkLabel: cityObj.landmarkLabel || `${cityObj.name} 3D Explorer`,
     elevation: weather?.elevation ?? null,
+    weather,
   };
 }
 
-function cleanExtractedCity(raw) {
-  return String(raw || '')
-    .replace(/\b(?:chalo|hey|hi|please|pls|mereko|mujhe|muze|humko|hame|plan|trip|tour|bana|banao|karo|from|in|mein|me|ka|ki|ke|package|holiday|vacation|family|solo|budget|under|for|with|and|or|jana|jaana|hai)\b/gi, ' ')
-    .replace(/[^a-zA-Z\s-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+const ROUTE_GEO_CACHE = new Map();
+
+function haversineDistKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const rad = (d) => (d * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLon = rad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return Math.max(12, Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))));
 }
 
-function parsePromptIntent(prompt, defaults) {
-  const text = String(prompt || '').trim();
-  const result = { ...defaults, explicitDays: false };
-  if (!text) return result;
+function buildFallbackRoutePoints(fromLat, fromLon, toLat, toLon, steps = 28) {
+  const pts = [];
+  const dLat = toLat - fromLat;
+  const dLon = toLon - fromLon;
+  const perpLat = -dLon * 0.14;
+  const perpLon = dLat * 0.14;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const wave = Math.sin(t * Math.PI) * Math.sin(t * Math.PI * 2.2) * 0.55 + Math.sin(t * Math.PI) * 0.45;
+    pts.push([fromLat + dLat * t + perpLat * wave, fromLon + dLon * t + perpLon * wave]);
+  }
+  return pts;
+}
 
-  const daysMatch = text.match(/\b(\d{1,2})\s*(?:din|days?|nights?)\b/i);
-  if (daysMatch) {
-    result.days = Math.min(21, Math.max(1, parseInt(daysMatch[1], 10)));
-    result.explicitDays = true;
+async function fetchRouteGeometry(fromLat, fromLon, toLat, toLon) {
+  const cacheKey = `${Number(fromLat).toFixed(2)},${Number(fromLon).toFixed(2)}->${Number(toLat).toFixed(2)},${Number(toLon).toFixed(2)}`;
+  const cached = ROUTE_GEO_CACHE.get(cacheKey);
+  if (cached && Date.now() - cached.ts < 1800000) {
+    return cached.data;
   }
 
-  const travMatch = text.match(/\b(\d{1,2})\s*(?:log|logo|people|person|persons|pax|members?|friends?)\b/i);
-  if (travMatch) {
-    result.travelers = Math.min(20, Math.max(1, parseInt(travMatch[1], 10)));
-  } else if (/\bfamily\b/i.test(text)) {
-    result.travelers = 4;
-  } else if (/\bsolo\b/i.test(text)) {
-    result.travelers = 1;
-  }
-
-  const kMatch = text.match(/\b(\d+(?:\.\d+)?)\s*k\b/i);
-  const numBudgetMatch = text.match(/(?:budget(?:\s+(?:of|is|mein|me|hai))?\s*|under\s+|within\s+|around\s+|₹\s*|rs\.?\s*)(\d[\d,]{2,6})/i)
-    || text.match(/\b(\d[\d,]{2,6})\s*(?:budget|rupees|rs|inr|mein|me)\b/i);
-  if (kMatch) {
-    result.budgetCap = Math.max(1500, Math.round(parseFloat(kMatch[1]) * 1000));
-  } else if (numBudgetMatch) {
-    result.budgetCap = Math.max(1500, parseInt(numBudgetMatch[1].replace(/,/g, ''), 10));
-  }
-
-  const routeRegexes = [
-    /\bfrom\s+([a-zA-Z][a-zA-Z\s-]{1,25}?)\s+to\s+([a-zA-Z][a-zA-Z-]{1,24}(?:\s+(?:valley|city|abu|delhi|kutch|pradesh|sahib|nager))?)(?=\s|$|[?,!.])/i,
-    /\b([a-zA-Z][a-zA-Z\s-]{1,25}?)\s+(?:se|to|->|→)\s+([a-zA-Z][a-zA-Z-]{1,24}(?:\s+(?:valley|city|abu|delhi|kutch|pradesh|sahib|nager))?)(?=\s|$|[?,!.])/i,
-  ];
-
-  let parsedFrom = '';
-  let parsedTo = '';
-  for (const re of routeRegexes) {
-    const m = text.match(re);
-    if (m) {
-      const f = cleanExtractedCity(m[1]).split(/\s+/).slice(-2).join(' ');
-      const t = cleanExtractedCity(m[2]).split(/\s+/).slice(0, 2).join(' ');
-      if (f && t && f.toLowerCase() !== t.toLowerCase()) {
-        parsedFrom = f;
-        parsedTo = t;
-        break;
+  const airKm = haversineDistKm(fromLat, fromLon, toLat, toLon);
+  if (airKm < 3200) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3800);
+      const url = `https://router.project-osrm.org/route/v1/driving/${encodeURIComponent(fromLon)},${encodeURIComponent(fromLat)};${encodeURIComponent(toLon)},${encodeURIComponent(toLat)}?overview=simplified&geometries=geojson`;
+      const resp = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+      if (resp.ok) {
+        const json = await resp.json();
+        const route = json?.routes?.[0];
+        const coords = route?.geometry?.coordinates;
+        if (Array.isArray(coords) && coords.length >= 2) {
+          const stride = Math.max(1, Math.floor(coords.length / 44));
+          const points = [];
+          for (let i = 0; i < coords.length; i += stride) {
+            points.push([coords[i][1], coords[i][0]]);
+          }
+          const lastCoord = coords[coords.length - 1];
+          if (points[points.length - 1][0] !== lastCoord[1] || points[points.length - 1][1] !== lastCoord[0]) {
+            points.push([lastCoord[1], lastCoord[0]]);
+          }
+          const distanceKm = Math.max(airKm, Math.round((route.distance || 0) / 1000));
+          const durationMin = Math.max(25, Math.round((route.duration || 0) / 60));
+          const out = {
+            source: 'osrm-live',
+            mode: 'driving',
+            distanceKm,
+            durationMin,
+            points,
+          };
+          ROUTE_GEO_CACHE.set(cacheKey, { ts: Date.now(), data: out });
+          return out;
+        }
       }
+    } catch {
+      // Fall back to clean curved corridor points
     }
   }
 
-  const lower = text.toLowerCase();
-  const hits = [];
-  const sortedKeys = Object.keys(KNOWN_CITIES).sort((a, b) => b.length - a.length);
-  for (const k of sortedKeys) {
-    const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const idx = lower.search(new RegExp(`\\b${esc}\\b`));
-    if (idx !== -1 && !hits.some((h) => h.name === KNOWN_CITIES[k].name)) {
-      hits.push({ idx, name: KNOWN_CITIES[k].name });
-    }
-  }
-  hits.sort((a, b) => a.idx - b.idx);
-  if (hits.length >= 2) {
-    parsedFrom = hits[0].name;
-    parsedTo = hits[1].name;
-  } else if (hits.length === 1 && !parsedTo) {
-    const currentFrom = (parsedFrom || result.fromName || '').toLowerCase();
-    if (hits[0].name.toLowerCase() !== currentFrom) {
-      parsedTo = hits[0].name;
-    }
-  }
-
-  if (parsedFrom) result.fromName = titleCase(parsedFrom);
-  if (parsedTo) result.toName = titleCase(parsedTo);
-  return result;
+  const isAir = airKm >= 900;
+  const durationMin = isAir ? Math.round((airKm / 680 + 1.4) * 60) : Math.round((airKm * 1.18 / 52) * 60);
+  const out = {
+    source: isAir ? 'air-corridor' : 'estimated-corridor',
+    mode: isAir ? 'flight' : 'highway',
+    distanceKm: isAir ? airKm : Math.round(airKm * 1.18),
+    durationMin,
+    points: buildFallbackRoutePoints(fromLat, fromLon, toLat, toLon),
+  };
+  ROUTE_GEO_CACHE.set(cacheKey, { ts: Date.now(), data: out });
+  return out;
 }
 
 function sanitizeTripUserForClient(doc, includeDecryptedForOwner = false) {
   if (!doc) return null;
   const obj = typeof doc.toObject === 'function' ? doc.toObject() : doc;
+  const hasAiKey = Boolean(obj.aiConfig?.apiKeyEncrypted);
+  const sub = obj.subscription || {};
+  const isProActive =
+    sub.plan === 'pro' &&
+    sub.status === 'active' &&
+    (!sub.expiresAt || new Date(sub.expiresAt).getTime() > Date.now());
   return {
     id: String(obj._id || ''),
     mode: 'db',
@@ -894,9 +517,31 @@ function sanitizeTripUserForClient(doc, includeDecryptedForOwner = false) {
     preferences: {
       theme: obj.preferences?.theme === 'cosmic' ? 'cosmic' : 'daylight',
       saveTripsToDb: obj.preferences?.saveTripsToDb !== false,
-      strictBudgetCap: obj.preferences?.strictBudgetCap !== false,
-      twoFactorEnabled: obj.preferences?.twoFactorEnabled !== false,
       travelStyle: obj.preferences?.travelStyle || 'Balanced Explorer',
+      agentPreferences: normalizeAgentPreferences(obj.preferences?.agentPreferences),
+    },
+    aiConfig: {
+      provider: obj.aiConfig?.provider || 'auto',
+      model: obj.aiConfig?.model || '',
+      baseUrl: obj.aiConfig?.baseUrl || '',
+      apiKey: includeDecryptedForOwner ? privacy.decryptField(obj.aiConfig?.apiKeyEncrypted) : '',
+      apiKeyMasked: obj.aiConfig?.apiKeyMasked || '',
+      hasKey: hasAiKey,
+      encryptedAtRest: hasAiKey,
+    },
+    subscription: {
+      plan: isProActive ? 'pro' : 'free',
+      planLabel: isProActive ? sub.planLabel || 'Pro 3D Voyager' : 'Explorer (Free)',
+      billingCycle: isProActive ? sub.billingCycle || 'monthly' : 'none',
+      gateway: sub.gateway || '',
+      status: isProActive ? 'active' : 'inactive',
+      lastOrderId: sub.lastOrderId || '',
+      lastPaymentIdMasked: sub.lastPaymentIdMasked || '',
+      amountPaidInr: Number(sub.amountPaidInr || 0),
+      currency: sub.currency || 'INR',
+      activatedAt: sub.activatedAt || null,
+      expiresAt: sub.expiresAt || null,
+      paymentHistory: Array.isArray(sub.paymentHistory) ? sub.paymentHistory.slice(0, 10) : [],
     },
     privacy: {
       consentAccepted: Boolean(obj.privacy?.consentAccepted),
@@ -906,11 +551,28 @@ function sanitizeTripUserForClient(doc, includeDecryptedForOwner = false) {
       zeroDbMode: false,
     },
     savedTrips: Array.isArray(obj.savedTrips) ? obj.savedTrips : [],
+    supportTickets: Array.isArray(obj.supportTickets) ? obj.supportTickets : [],
     lastActiveAt: obj.lastActiveAt || obj.updatedAt || null,
   };
 }
 
-function buildEphemeralUserObj(name, homeCity = '', theme = 'daylight') {
+function normalizeAgentPreferences(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const arr = (v, def) => (Array.isArray(v) ? v.map((x) => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 8) : def);
+  return {
+    transportModes: arr(src.transportModes, ['Train', 'Flight']),
+    priority: ['Cheapest', 'Fastest', 'Comfort'].includes(src.priority) ? src.priority : 'Cheapest',
+    hotelMinStars: String(src.hotelMinStars || '3 Star & above (Recommended)').slice(0, 60),
+    nearCityCenter: src.nearCityCenter !== false,
+    stayTypes: arr(src.stayTypes, ['Hotel', 'Homestay']),
+    pace: ['Relaxed', 'Balanced', 'Packed'].includes(src.pace) ? src.pace : 'Balanced',
+    interests: arr(src.interests, ['Nature', 'Adventure', 'Food']),
+  };
+}
+
+function buildEphemeralUserObj(name, homeCity = '', theme = 'daylight', subscription = null) {
+  const sub = subscription && subscription.plan === 'pro' ? subscription : null;
+  const isProActive = Boolean(sub && (!sub.expiresAt || new Date(sub.expiresAt).getTime() > Date.now()));
   return {
     id: 'ephemeral',
     mode: 'ephemeral',
@@ -923,10 +585,47 @@ function buildEphemeralUserObj(name, homeCity = '', theme = 'daylight') {
     preferences: {
       theme: theme === 'cosmic' ? 'cosmic' : 'daylight',
       saveTripsToDb: false,
-      strictBudgetCap: true,
-      twoFactorEnabled: false,
       travelStyle: 'Balanced Explorer',
+      agentPreferences: normalizeAgentPreferences(null),
     },
+    aiConfig: {
+      provider: 'auto',
+      model: '',
+      baseUrl: '',
+      apiKey: '',
+      apiKeyMasked: '',
+      hasKey: false,
+      encryptedAtRest: false,
+    },
+    subscription: isProActive
+      ? {
+          plan: 'pro',
+          planLabel: sub.planLabel || 'Pro 3D Voyager',
+          billingCycle: sub.billingCycle || 'monthly',
+          gateway: sub.gateway || 'sandbox',
+          status: 'active',
+          lastOrderId: sub.lastOrderId || '',
+          lastPaymentIdMasked: sub.lastPaymentIdMasked || '',
+          amountPaidInr: Number(sub.amountPaidInr || 99),
+          currency: 'INR',
+          activatedAt: sub.activatedAt || null,
+          expiresAt: sub.expiresAt || null,
+          paymentHistory: Array.isArray(sub.paymentHistory) ? sub.paymentHistory.slice(0, 5) : [],
+        }
+      : {
+          plan: 'free',
+          planLabel: 'Explorer (Free)',
+          billingCycle: 'none',
+          gateway: '',
+          status: 'inactive',
+          lastOrderId: '',
+          lastPaymentIdMasked: '',
+          amountPaidInr: 0,
+          currency: 'INR',
+          activatedAt: null,
+          expiresAt: null,
+          paymentHistory: [],
+        },
     privacy: {
       consentAccepted: true,
       consentTimestamp: new Date().toISOString(),
@@ -935,6 +634,7 @@ function buildEphemeralUserObj(name, homeCity = '', theme = 'daylight') {
       zeroDbMode: true,
     },
     savedTrips: [],
+    supportTickets: [],
   };
 }
 
@@ -947,6 +647,81 @@ function sendJson(res, statusCode, payload, extraHeaders = {}) {
     ...extraHeaders,
   });
   res.end(JSON.stringify(payload));
+}
+
+const PAYMENT_PLANS = {
+  pro_monthly: {
+    code: 'pro_monthly',
+    label: 'Pro 3D Voyager (Monthly)',
+    cycle: 'monthly',
+    amountInr: 99,
+    amountPaise: 9900,
+    days: 30,
+  },
+  pro_yearly: {
+    code: 'pro_yearly',
+    label: 'Pro 3D Voyager (Annual)',
+    cycle: 'yearly',
+    amountInr: 999,
+    amountPaise: 99900,
+    days: 365,
+  },
+};
+
+const PENDING_PAYMENT_ORDERS = new Map();
+
+function getRazorpayConfig() {
+  const keyId = String(process.env.RAZORPAY_KEY_ID || '').trim();
+  const keySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
+  return {
+    enabled: Boolean(keyId && keySecret),
+    keyId,
+    keySecret,
+  };
+}
+
+function getSessionUserKey(session) {
+  if (!session) return '';
+  return session.mode === 'db' ? `db:${session.userId}` : `ephem:${session.displayName || 'guest'}`;
+}
+
+function pruneExpiredOrders() {
+  const now = Date.now();
+  for (const [k, v] of PENDING_PAYMENT_ORDERS.entries()) {
+    if (!v || now > v.expiresAtMs) PENDING_PAYMENT_ORDERS.delete(k);
+  }
+}
+
+function validateSandboxMethodInput(method, details = {}) {
+  const cleanMethod = String(method || 'upi').toLowerCase();
+  if (cleanMethod === 'upi') {
+    const upiId = String(details.upiId || '').trim();
+    if (!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(upiId)) {
+      return { ok: false, error: 'Please enter a valid UPI ID (e.g. traveler@upi or success@tripplanner).' };
+    }
+    return { ok: true, methodLabel: `UPI (${upiId.split('@')[1]})` };
+  }
+  if (cleanMethod === 'card') {
+    const digits = String(details.cardNumber || '').replace(/\D/g, '');
+    const expiry = String(details.expiry || '').trim();
+    const cvv = String(details.cvv || '').trim();
+    if (digits.length < 12 || digits.length > 19) {
+      return { ok: false, error: 'Enter a valid 12-19 digit test card number (e.g. 4111 1111 1111 1111).' };
+    }
+    if (!/^(0[1-9]|1[0-2])\/(\d{2})$/.test(expiry)) {
+      return { ok: false, error: 'Enter card expiry in MM/YY format (e.g. 12/29).' };
+    }
+    if (!/^\d{3,4}$/.test(cvv)) {
+      return { ok: false, error: 'Enter a 3 or 4 digit security CVV.' };
+    }
+    return { ok: true, methodLabel: `Card •••• ${digits.slice(-4)}` };
+  }
+  if (cleanMethod === 'netbanking') {
+    const bank = String(details.bank || 'HDFC Bank').trim().slice(0, 40);
+    if (!bank) return { ok: false, error: 'Select a bank for NetBanking.' };
+    return { ok: true, methodLabel: `NetBanking (${bank})` };
+  }
+  return { ok: false, error: 'Unsupported payment method.' };
 }
 
 function readJsonBody(req) {
@@ -998,14 +773,16 @@ const server = http.createServer(async (req, res) => {
   const requestPath = (req.url || '/').split('?')[0];
 
   if (requestPath === '/api/health') {
+    const rzp = getRazorpayConfig();
     sendJson(res, 200, {
       status: 'ok',
       service: 'TripPlanner',
       database: dbConnected || mongoose.connection.readyState === 1 ? 'connected' : 'unavailable',
       collection: 'tripusers',
       privacyEncryption: 'AES-256-GCM',
-      aiConfigured: Boolean(process.env.GROQ_API_KEY),
-      aiModel: process.env.AI_MODEL || 'openai/gpt-oss-120b',
+      aiMode: 'browser-byok-only',
+      serverAiCalls: false,
+      paymentGateway: rzp.enabled ? 'razorpay' : 'sandbox',
       agentsOnline: 4,
       timestamp: new Date().toISOString(),
     });
@@ -1025,7 +802,7 @@ const server = http.createServer(async (req, res) => {
           authenticated: true,
           dbConnected: isMongoReady,
           mode: 'ephemeral',
-          user: buildEphemeralUserObj(session.displayName, session.homeCity, session.theme),
+          user: buildEphemeralUserObj(session.displayName, session.homeCity, session.theme, session.subscription),
         });
         return;
       }
@@ -1062,19 +839,20 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const displayName = String(body.name || '').trim().slice(0, 80);
       const mobileRaw = String(body.mobile || '').trim();
+      const passwordRaw = String(body.password || '');
       const emailRaw = String(body.email || '').trim().slice(0, 120);
       const homeCity = String(body.homeCity || '').trim().slice(0, 60);
       const mode = body.mode === 'ephemeral' ? 'ephemeral' : 'db';
+      const authAction = body.authAction === 'login' ? 'login' : 'signup';
       const consentAccepted = Boolean(body.consentAccepted);
       const saveTripsToDb = body.saveTripsToDb !== false;
       const travelStyle = String(body.travelStyle || 'Balanced Explorer').trim().slice(0, 60);
 
-      if (displayName.length < 2) {
-        sendJson(res, 400, { error: 'Please enter your name (at least 2 characters).' });
-        return;
-      }
-
       if (mode === 'ephemeral') {
+        if (displayName.length < 2) {
+          sendJson(res, 400, { error: 'Please enter a display name (at least 2 characters).' });
+          return;
+        }
         const token = privacy.signSessionToken({
           mode: 'ephemeral',
           displayName,
@@ -1095,16 +873,9 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      if (!consentAccepted) {
-        sendJson(res, 400, {
-          error: 'Please accept the encrypted storage privacy consent box, or switch to Private Session-Only mode.',
-        });
-        return;
-      }
-
       const normalizedMob = privacy.normalizeMobile(mobileRaw);
       if (!normalizedMob) {
-        sendJson(res, 400, { error: 'Please enter a valid 10-digit mobile number for encrypted profile sync.' });
+        sendJson(res, 400, { error: 'Please enter a valid 10-digit mobile number.' });
         return;
       }
 
@@ -1117,55 +888,106 @@ const server = http.createServer(async (req, res) => {
       }
 
       const mobileHash = privacy.blindHash(normalizedMob);
+
+      if (authAction === 'login') {
+        if (!passwordRaw) {
+          sendJson(res, 400, { error: 'Please enter your password to log in.' });
+          return;
+        }
+        const userDoc = await TripUser.findOne({ mobileHash });
+        if (!userDoc || !privacy.verifyPassword(passwordRaw, userDoc.passwordHash)) {
+          sendJson(res, 401, { error: 'Invalid mobile number or password. Please try again.' });
+          return;
+        }
+        userDoc.lastActiveAt = new Date();
+        await userDoc.save();
+
+        const token = privacy.signSessionToken({
+          mode: 'db',
+          userId: String(userDoc._id),
+        });
+        sendJson(
+          res,
+          200,
+          {
+            ok: true,
+            mode: 'db',
+            returningUser: true,
+            user: sanitizeTripUserForClient(userDoc, true),
+          },
+          { 'Set-Cookie': privacy.buildSessionCookieHeader(token) }
+        );
+        return;
+      }
+
+      if (displayName.length < 2) {
+        sendJson(res, 400, { error: 'Please enter your full name (at least 2 characters).' });
+        return;
+      }
+      if (passwordRaw.length < 6) {
+        sendJson(res, 400, { error: 'Please set a password (minimum 6 characters) to protect your account.' });
+        return;
+      }
+      if (!consentAccepted) {
+        sendJson(res, 400, {
+          error: 'Please accept the encrypted storage privacy consent box, or switch to Private Session-Only mode.',
+        });
+        return;
+      }
+
+      const existing = await TripUser.findOne({ mobileHash });
+      if (existing) {
+        sendJson(res, 409, {
+          error: 'This mobile number is already registered. Switch to "Log In" and enter your password.',
+        });
+        return;
+      }
+
       const mobileEncrypted = privacy.encryptField(mobileRaw);
       const mobileMasked = privacy.maskMobile(mobileRaw);
       const emailEncrypted = emailRaw ? privacy.encryptField(emailRaw) : '';
       const emailMasked = emailRaw ? privacy.maskEmail(emailRaw) : '';
+      const passwordHash = privacy.hashPassword(passwordRaw);
 
-      let userDoc = await TripUser.findOne({ mobileHash });
-      let returningUser = false;
+      const rawAi = body.aiConfig && typeof body.aiConfig === 'object' ? body.aiConfig : {};
+      const aiKeyRaw = String(rawAi.apiKey || '').trim();
+      const aiProvider = String(rawAi.provider || 'auto').trim().slice(0, 40) || 'auto';
+      const aiModel = String(rawAi.model || '').trim().slice(0, 120);
+      const aiBaseUrl = String(rawAi.baseUrl || '').trim().slice(0, 200);
+      const apiKeyEncrypted = aiKeyRaw ? privacy.encryptField(aiKeyRaw) : '';
+      const apiKeyMasked = aiKeyRaw ? privacy.maskApiKey(aiKeyRaw) : '';
 
-      if (userDoc) {
-        returningUser = true;
-        userDoc.displayName = displayName;
-        if (homeCity) userDoc.homeCity = homeCity;
-        userDoc.mobileEncrypted = mobileEncrypted;
-        userDoc.mobileMasked = mobileMasked;
-        if (emailRaw) {
-          userDoc.emailEncrypted = emailEncrypted;
-          userDoc.emailMasked = emailMasked;
-        }
-        userDoc.preferences.saveTripsToDb = saveTripsToDb;
-        userDoc.preferences.travelStyle = travelStyle || userDoc.preferences.travelStyle;
-        userDoc.privacy.consentAccepted = true;
-        userDoc.privacy.consentTimestamp = new Date();
-        userDoc.lastActiveAt = new Date();
-        await userDoc.save();
-      } else {
-        userDoc = await TripUser.create({
-          displayName,
-          mobileHash,
-          mobileEncrypted,
-          mobileMasked,
-          emailEncrypted,
-          emailMasked,
-          homeCity,
-          preferences: {
-            theme: 'daylight',
-            saveTripsToDb,
-            strictBudgetCap: true,
-            twoFactorEnabled: true,
-            travelStyle,
-          },
-          privacy: {
-            consentAccepted: true,
-            consentTimestamp: new Date(),
-            consentVersion: 'v1-aes256gcm',
-          },
-          savedTrips: [],
-          lastActiveAt: new Date(),
-        });
-      }
+      const userDoc = await TripUser.create({
+        displayName,
+        mobileHash,
+        passwordHash,
+        mobileEncrypted,
+        mobileMasked,
+        emailEncrypted,
+        emailMasked,
+        homeCity,
+        preferences: {
+          theme: 'daylight',
+          saveTripsToDb,
+          strictBudgetCap: true,
+          twoFactorEnabled: true,
+          travelStyle,
+        },
+        aiConfig: {
+          provider: aiProvider,
+          model: aiModel,
+          baseUrl: aiBaseUrl,
+          apiKeyEncrypted,
+          apiKeyMasked,
+        },
+        privacy: {
+          consentAccepted: true,
+          consentTimestamp: new Date(),
+          consentVersion: 'v1-aes256gcm-scrypt',
+        },
+        savedTrips: [],
+        lastActiveAt: new Date(),
+      });
 
       const token = privacy.signSessionToken({
         mode: 'db',
@@ -1178,13 +1000,13 @@ const server = http.createServer(async (req, res) => {
         {
           ok: true,
           mode: 'db',
-          returningUser,
+          returningUser: false,
           user: sanitizeTripUserForClient(userDoc, true),
         },
         { 'Set-Cookie': privacy.buildSessionCookieHeader(token) }
       );
     } catch (err) {
-      sendJson(res, 500, { error: 'Could not save encrypted profile', detail: err.message });
+      sendJson(res, 500, { error: 'Authentication failed', detail: err.message });
     }
     return;
   }
@@ -1208,11 +1030,16 @@ const server = http.createServer(async (req, res) => {
           displayName: nextName,
           homeCity,
           theme: nextTheme,
+          subscription: session.subscription || null,
         });
+        const ephemUser = buildEphemeralUserObj(nextName, homeCity, nextTheme, session.subscription);
+        if (body.preferences?.agentPreferences) {
+          ephemUser.preferences.agentPreferences = normalizeAgentPreferences(body.preferences.agentPreferences);
+        }
         sendJson(
           res,
           200,
-          { ok: true, mode: 'ephemeral', user: buildEphemeralUserObj(nextName, homeCity, nextTheme) },
+          { ok: true, mode: 'ephemeral', user: ephemUser },
           { 'Set-Cookie': privacy.buildSessionCookieHeader(token) }
         );
         return;
@@ -1254,14 +1081,49 @@ const server = http.createServer(async (req, res) => {
         if (typeof body.preferences.saveTripsToDb === 'boolean') {
           userDoc.preferences.saveTripsToDb = body.preferences.saveTripsToDb;
         }
-        if (typeof body.preferences.strictBudgetCap === 'boolean') {
-          userDoc.preferences.strictBudgetCap = body.preferences.strictBudgetCap;
-        }
-        if (typeof body.preferences.twoFactorEnabled === 'boolean') {
-          userDoc.preferences.twoFactorEnabled = body.preferences.twoFactorEnabled;
-        }
         if (typeof body.preferences.travelStyle === 'string' && body.preferences.travelStyle.trim()) {
           userDoc.preferences.travelStyle = body.preferences.travelStyle.trim().slice(0, 60);
+        }
+        if (body.preferences.agentPreferences && typeof body.preferences.agentPreferences === 'object') {
+          userDoc.preferences.agentPreferences = normalizeAgentPreferences(body.preferences.agentPreferences);
+        }
+      }
+
+      if (typeof body.newPassword === 'string' && body.newPassword.length > 0) {
+        if (!privacy.verifyPassword(String(body.currentPassword || ''), userDoc.passwordHash)) {
+          sendJson(res, 401, { error: 'Current password is incorrect.' });
+          return;
+        }
+        if (body.newPassword.length < 6) {
+          sendJson(res, 400, { error: 'New password must be at least 6 characters.' });
+          return;
+        }
+        userDoc.passwordHash = privacy.hashPassword(body.newPassword);
+      }
+
+      if (body.aiConfig && typeof body.aiConfig === 'object') {
+        if (!userDoc.aiConfig) userDoc.aiConfig = {};
+        if (body.aiConfig.clearKey === true) {
+          userDoc.aiConfig.apiKeyEncrypted = '';
+          userDoc.aiConfig.apiKeyMasked = '';
+          userDoc.aiConfig.model = '';
+          userDoc.aiConfig.provider = 'auto';
+          userDoc.aiConfig.baseUrl = '';
+        } else {
+          if (typeof body.aiConfig.provider === 'string' && body.aiConfig.provider.trim()) {
+            userDoc.aiConfig.provider = body.aiConfig.provider.trim().slice(0, 40);
+          }
+          if (typeof body.aiConfig.model === 'string') {
+            userDoc.aiConfig.model = body.aiConfig.model.trim().slice(0, 120);
+          }
+          if (typeof body.aiConfig.baseUrl === 'string') {
+            userDoc.aiConfig.baseUrl = body.aiConfig.baseUrl.trim().slice(0, 200);
+          }
+          if (typeof body.aiConfig.apiKey === 'string' && body.aiConfig.apiKey.trim()) {
+            const cleanKey = body.aiConfig.apiKey.trim();
+            userDoc.aiConfig.apiKeyEncrypted = privacy.encryptField(cleanKey);
+            userDoc.aiConfig.apiKeyMasked = privacy.maskApiKey(cleanKey);
+          }
         }
       }
 
@@ -1308,6 +1170,8 @@ const server = http.createServer(async (req, res) => {
         budgetCap: Number(body.budgetCap) || 15000,
         estimatedTotal: Number(body.estimatedTotal) || 12000,
         dateRangeText: String(body.dateRangeText || '').slice(0, 60),
+        startDate: String(body.startDate || '').slice(0, 20),
+        endDate: String(body.endDate || '').slice(0, 20),
         status: ['upcoming', 'ongoing', 'completed', 'cancelled'].includes(body.status) ? body.status : 'upcoming',
         selectedTransport: String(body.selectedTransport || '').slice(0, 80),
         selectedHotel: String(body.selectedHotel || '').slice(0, 80),
@@ -1368,6 +1232,50 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (requestPath === '/api/user/tickets' && req.method === 'POST') {
+    try {
+      const session = privacy.verifySessionCookie(req);
+      if (!session) {
+        sendJson(res, 401, { error: 'Not authenticated' });
+        return;
+      }
+      const body = await readJsonBody(req);
+      const subject = String(body.subject || '').trim().slice(0, 140);
+      const description = String(body.description || '').trim().slice(0, 1200);
+      if (!subject || !description) {
+        sendJson(res, 400, { error: 'Ticket subject and description are required.' });
+        return;
+      }
+      const ticket = {
+        ticketId: String(body.ticketId || `TP-${Math.floor(4000 + Math.random() * 5999)}`).slice(0, 32),
+        category: String(body.category || 'Booking Help').slice(0, 60),
+        tripRef: String(body.tripRef || 'general').slice(0, 64),
+        tripLabel: String(body.tripLabel || 'General Inquiry / Current Plan').slice(0, 100),
+        subject,
+        description,
+        status: 'Open',
+        createdAt: new Date().toISOString(),
+      };
+      if (session.mode !== 'db') {
+        sendJson(res, 200, { ok: true, savedToDb: false, ticket });
+        return;
+      }
+      const userDoc = await TripUser.findById(session.userId);
+      if (!userDoc) {
+        sendJson(res, 404, { error: 'Profile not found' });
+        return;
+      }
+      if (!Array.isArray(userDoc.supportTickets)) userDoc.supportTickets = [];
+      userDoc.supportTickets.unshift(ticket);
+      if (userDoc.supportTickets.length > 30) userDoc.supportTickets.length = 30;
+      await userDoc.save();
+      sendJson(res, 200, { ok: true, savedToDb: true, ticket });
+    } catch (err) {
+      sendJson(res, 500, { error: 'Could not save support ticket', detail: err.message });
+    }
+    return;
+  }
+
   if (requestPath === '/api/user/export' && req.method === 'GET') {
     try {
       const session = privacy.verifySessionCookie(req);
@@ -1377,7 +1285,7 @@ const server = http.createServer(async (req, res) => {
       }
       let payload;
       if (session.mode === 'ephemeral') {
-        payload = { exportedAt: new Date().toISOString(), user: buildEphemeralUserObj(session.displayName, session.homeCity, session.theme) };
+        payload = { exportedAt: new Date().toISOString(), user: buildEphemeralUserObj(session.displayName, session.homeCity, session.theme, session.subscription) };
       } else {
         const userDoc = await TripUser.findById(session.userId);
         payload = { exportedAt: new Date().toISOString(), user: sanitizeTripUserForClient(userDoc, true) };
@@ -1421,6 +1329,319 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (requestPath === '/api/payments/config' && req.method === 'GET') {
+    const rzp = getRazorpayConfig();
+    sendJson(res, 200, {
+      activeGateway: rzp.enabled ? 'razorpay' : 'sandbox',
+      razorpayKeyId: rzp.enabled ? rzp.keyId : '',
+      currency: 'INR',
+      plans: Object.values(PAYMENT_PLANS),
+    });
+    return;
+  }
+
+  if (requestPath === '/api/payments/create-order' && req.method === 'POST') {
+    try {
+      const session = privacy.verifySessionCookie(req);
+      if (!session) {
+        sendJson(res, 401, { error: 'Please sign in first to upgrade your account.' });
+        return;
+      }
+      const body = await readJsonBody(req);
+      const plan = PAYMENT_PLANS[body.planCode || 'pro_monthly'];
+      if (!plan) {
+        sendJson(res, 400, { error: 'Invalid subscription plan selected.' });
+        return;
+      }
+
+      // Guard against duplicate upgrade charges when user already holds an active Pro plan
+      let existingSub = session.mode === 'ephemeral' ? session.subscription : null;
+      if (session.mode === 'db' && session.userId) {
+        const currentUser = await TripUser.findById(session.userId).lean();
+        existingSub = currentUser?.subscription || null;
+      }
+      if (
+        existingSub &&
+        existingSub.plan === 'pro' &&
+        existingSub.status === 'active' &&
+        (!existingSub.expiresAt || new Date(existingSub.expiresAt).getTime() > Date.now())
+      ) {
+        sendJson(res, 400, {
+          error: 'Your Pro 3D Voyager plan is already active! View your receipt instead.',
+          alreadyPro: true,
+        });
+        return;
+      }
+
+      pruneExpiredOrders();
+      const userKey = getSessionUserKey(session);
+      const rzp = getRazorpayConfig();
+
+      if (rzp.enabled) {
+        const authB64 = Buffer.from(`${rzp.keyId}:${rzp.keySecret}`, 'utf8').toString('base64');
+        const rzpResp = await fetch('https://api.razorpay.com/v1/orders', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Basic ${authB64}`,
+          },
+          body: JSON.stringify({
+            amount: plan.amountPaise,
+            currency: 'INR',
+            receipt: `tp_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+            notes: {
+              planCode: plan.code,
+              userMode: session.mode,
+            },
+          }),
+        });
+        const rzpData = await rzpResp.json().catch(() => null);
+        if (!rzpResp.ok || !rzpData?.id) {
+          sendJson(res, 502, {
+            error: rzpData?.error?.description || 'Razorpay could not create order. Check RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET in .env.',
+          });
+          return;
+        }
+        const expiresAtMs = Date.now() + 20 * 60 * 1000;
+        PENDING_PAYMENT_ORDERS.set(rzpData.id, {
+          orderId: rzpData.id,
+          userKey,
+          planCode: plan.code,
+          amountPaise: plan.amountPaise,
+          gateway: 'razorpay',
+          expiresAtMs,
+        });
+        sendJson(res, 200, {
+          ok: true,
+          gateway: 'razorpay',
+          keyId: rzp.keyId,
+          orderId: rzpData.id,
+          amountPaise: rzpData.amount,
+          amountInr: plan.amountInr,
+          currency: 'INR',
+          plan,
+        });
+        return;
+      }
+
+      const orderId = `order_tp_${crypto.randomBytes(7).toString('hex')}`;
+      const expiresAtMs = Date.now() + 15 * 60 * 1000;
+      const orderToken = privacy.signPaymentOrderToken({
+        orderId,
+        userKey,
+        planCode: plan.code,
+        amountPaise: plan.amountPaise,
+        expiresAtMs,
+      });
+      PENDING_PAYMENT_ORDERS.set(orderId, {
+        orderId,
+        userKey,
+        planCode: plan.code,
+        amountPaise: plan.amountPaise,
+        gateway: 'sandbox',
+        expiresAtMs,
+      });
+      sendJson(res, 200, {
+        ok: true,
+        gateway: 'sandbox',
+        orderId,
+        orderToken,
+        amountPaise: plan.amountPaise,
+        amountInr: plan.amountInr,
+        currency: 'INR',
+        plan,
+      });
+    } catch (err) {
+      sendJson(res, 500, { error: 'Could not initialize payment order', detail: err.message });
+    }
+    return;
+  }
+
+  if (requestPath === '/api/payments/verify' && req.method === 'POST') {
+    try {
+      const session = privacy.verifySessionCookie(req);
+      if (!session) {
+        sendJson(res, 401, { error: 'Not authenticated' });
+        return;
+      }
+      const body = await readJsonBody(req);
+      const userKey = getSessionUserKey(session);
+      const gateway = body.gateway === 'razorpay' ? 'razorpay' : 'sandbox';
+      const orderId = String(body.orderId || body.razorpay_order_id || '').trim();
+      const pending = PENDING_PAYMENT_ORDERS.get(orderId);
+
+      if (!pending || pending.userKey !== userKey || pending.gateway !== gateway || Date.now() > pending.expiresAtMs) {
+        sendJson(res, 400, { error: 'Payment order missing, expired, or does not belong to your active session.' });
+        return;
+      }
+
+      const plan = PAYMENT_PLANS[pending.planCode];
+      if (!plan) {
+        sendJson(res, 400, { error: 'Plan configuration unavailable.' });
+        return;
+      }
+
+      let paymentId = '';
+      let methodLabel = '';
+
+      if (gateway === 'razorpay') {
+        const rzp = getRazorpayConfig();
+        const rzpPayId = String(body.razorpay_payment_id || '').trim();
+        const rzpSig = String(body.razorpay_signature || '').trim();
+        if (!rzp.enabled || !privacy.verifyRazorpaySignature(orderId, rzpPayId, rzpSig, rzp.keySecret)) {
+          sendJson(res, 400, { error: 'Razorpay signature verification failed. Payment not applied.' });
+          return;
+        }
+        paymentId = rzpPayId;
+        methodLabel = 'Razorpay Checkout';
+      } else {
+        const tokenValid = privacy.verifyPaymentOrderToken(pending, body.orderToken);
+        if (!tokenValid) {
+          sendJson(res, 400, { error: 'Order HMAC signature mismatch or expired.' });
+          return;
+        }
+        const check = validateSandboxMethodInput(body.method, body.details);
+        if (!check.ok) {
+          sendJson(res, 400, { error: check.error });
+          return;
+        }
+        paymentId = `pay_tp_${crypto.randomBytes(7).toString('hex')}`;
+        methodLabel = check.methodLabel;
+      }
+
+      // Single-use order consumed only after cryptographic + method verification succeeds
+      PENDING_PAYMENT_ORDERS.delete(orderId);
+
+      const activatedAt = new Date();
+      const expiresAt = new Date(activatedAt.getTime() + plan.days * 86400000);
+      const paymentIdMasked = privacy.maskPaymentId(paymentId);
+      const receipt = {
+        orderId,
+        paymentId,
+        paymentIdMasked,
+        planCode: plan.code,
+        planLabel: plan.label,
+        amountInr: plan.amountInr,
+        currency: 'INR',
+        gateway,
+        method: methodLabel,
+        paidAt: activatedAt.toISOString(),
+        expiresAt: expiresAt.toISOString(),
+      };
+
+      if (session.mode === 'db' && session.userId) {
+        const userDoc = await TripUser.findById(session.userId);
+        if (!userDoc) {
+          sendJson(res, 404, { error: 'Account profile not found.' });
+          return;
+        }
+        const existingHistory = Array.isArray(userDoc.subscription?.paymentHistory)
+          ? userDoc.subscription.paymentHistory
+          : [];
+        userDoc.subscription = {
+          plan: 'pro',
+          planLabel: plan.label,
+          billingCycle: plan.cycle,
+          gateway,
+          status: 'active',
+          lastOrderId: orderId,
+          lastPaymentIdMasked: paymentIdMasked,
+          amountPaidInr: plan.amountInr,
+          currency: 'INR',
+          activatedAt,
+          expiresAt,
+          paymentHistory: [
+            {
+              orderId,
+              paymentIdMasked,
+              planCode: plan.code,
+              amountInr: plan.amountInr,
+              gateway,
+              method: methodLabel,
+              paidAt: activatedAt,
+            },
+            ...existingHistory,
+          ].slice(0, 15),
+        };
+        await userDoc.save();
+        sendJson(res, 200, {
+          ok: true,
+          verified: true,
+          gateway,
+          receipt,
+          user: sanitizeTripUserForClient(userDoc, true),
+        });
+        return;
+      }
+
+      const subObj = {
+        plan: 'pro',
+        planLabel: plan.label,
+        billingCycle: plan.cycle,
+        gateway,
+        status: 'active',
+        lastOrderId: orderId,
+        lastPaymentIdMasked: paymentIdMasked,
+        amountPaidInr: plan.amountInr,
+        currency: 'INR',
+        activatedAt: activatedAt.toISOString(),
+        expiresAt: expiresAt.toISOString(),
+        paymentHistory: [
+          {
+            orderId,
+            paymentIdMasked,
+            planCode: plan.code,
+            amountInr: plan.amountInr,
+            gateway,
+            method: methodLabel,
+            paidAt: activatedAt.toISOString(),
+          },
+        ],
+      };
+      const token = privacy.signSessionToken({
+        mode: 'ephemeral',
+        displayName: session.displayName,
+        homeCity: session.homeCity,
+        theme: session.theme,
+        subscription: subObj,
+      });
+      sendJson(
+        res,
+        200,
+        {
+          ok: true,
+          verified: true,
+          gateway,
+          receipt,
+          user: buildEphemeralUserObj(session.displayName, session.homeCity, session.theme, subObj),
+        },
+        { 'Set-Cookie': privacy.buildSessionCookieHeader(token) }
+      );
+    } catch (err) {
+      sendJson(res, 500, { error: 'Payment verification error', detail: err.message });
+    }
+    return;
+  }
+
+  if (requestPath === '/api/route-geo' && req.method === 'GET') {
+    try {
+      const fullUrl = new URL(req.url, `http://${HOST}:${PORT}`);
+      const fromLat = Number(fullUrl.searchParams.get('fromLat'));
+      const fromLon = Number(fullUrl.searchParams.get('fromLon'));
+      const toLat = Number(fullUrl.searchParams.get('toLat'));
+      const toLon = Number(fullUrl.searchParams.get('toLon'));
+      if ([fromLat, fromLon, toLat, toLon].some((v) => Number.isNaN(v))) {
+        sendJson(res, 400, { error: 'fromLat, fromLon, toLat, toLon numeric params required' });
+        return;
+      }
+      const routeGeo = await fetchRouteGeometry(fromLat, fromLon, toLat, toLon);
+      sendJson(res, 200, routeGeo);
+    } catch {
+      sendJson(res, 500, { error: 'Route geometry lookup failed' });
+    }
+    return;
+  }
+
   if (requestPath === '/api/weather' && req.method === 'GET') {
     try {
       const fullUrl = new URL(req.url, `http://${HOST}:${PORT}`);
@@ -1455,7 +1676,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       const baseCity = await geocodeCityOnline(cityName);
-      const city = await enrichUnknownCityWithAI(baseCity);
+      const city = await enrichCityGeoOnly(baseCity);
       sendJson(res, 200, { city });
     } catch {
       sendJson(res, 400, { error: 'Invalid JSON request' });
@@ -1464,73 +1685,9 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (requestPath === '/api/ai-plan' && req.method === 'POST') {
-    try {
-      const body = await readJsonBody(req);
-      const prompt = String(body.prompt || '').trim();
-      const rawDefaults = {
-        fromName: String(body.from || 'Indore').trim(),
-        toName: String(body.to || 'Ujjain').trim(),
-        days: Math.min(21, Math.max(1, Number(body.days) || 3)),
-        travelers: Math.min(20, Math.max(1, Number(body.travelers) || 2)),
-        budgetCap: Math.max(1500, Number(body.budget) || 15000),
-      };
-      const intent = parsePromptIntent(prompt, rawDefaults);
-      const history = Array.isArray(body.history) ? body.history : [];
-      const [fromPre, toPre] = await Promise.all([
-        geocodeCityOnline(intent.fromName),
-        geocodeCityOnline(intent.toName),
-      ]);
-      const destWeather = await fetchLiveWeather(toPre.lat, toPre.lon, toPre.name);
-
-      const groqResult = await callGroqTripPlanner({
-        prompt,
-        fromName: fromPre.name || intent.fromName,
-        toName: toPre.name || intent.toName,
-        days: intent.days,
-        travelers: intent.travelers,
-        budgetCap: intent.budgetCap,
-        history,
-        weather: destWeather,
-      });
-
-      if (groqResult) {
-        if (groqResult.isTripPlan && groqResult.trip) {
-          const finalTo = groqResult.trip.to || toPre;
-          groqResult.trip.weather = await fetchLiveWeather(finalTo.lat, finalTo.lon, finalTo.name);
-          if (!VALID_LANDMARKS.has(groqResult.trip.landmarkType)) {
-            groqResult.trip.landmarkType = inferLandmarkType(
-              finalTo.name,
-              groqResult.trip.tag || '',
-              groqResult.trip.terrainPreset,
-              groqResult.trip.weather?.elevation
-            );
-          }
-        }
-        sendJson(res, 200, groqResult);
-        return;
-      }
-
-      const fallback = buildFallbackTrip({
-        prompt,
-        fromCity: fromPre,
-        toCity: toPre,
-        days: intent.days,
-        explicitDays: intent.explicitDays,
-        travelers: intent.travelers,
-        budgetCap: intent.budgetCap,
-      });
-      fallback.trip.weather = destWeather;
-      fallback.trip.landmarkType = inferLandmarkType(
-        toPre.name,
-        toPre.tag,
-        toPre.terrainPreset,
-        destWeather?.elevation
-      );
-      fallback.aiStatus = lastGroqIssue || 'fallback-engine';
-      sendJson(res, 200, fallback);
-    } catch {
-      sendJson(res, 400, { error: 'Invalid AI plan request' });
-    }
+    sendJson(res, 410, {
+      error: 'Server-side AI is disabled. All AI requests run directly in your browser using your own API key.',
+    });
     return;
   }
 
@@ -1555,9 +1712,31 @@ const server = http.createServer(async (req, res) => {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const rangeHeader = req.headers.range;
+
+    if (rangeHeader && (ext === '.mp4' || ext === '.webm')) {
+      const match = String(rangeHeader).match(/bytes=(\d*)-(\d*)/);
+      if (match) {
+        const start = match[1] ? parseInt(match[1], 10) : 0;
+        const end = match[2] ? Math.min(parseInt(match[2], 10), stats.size - 1) : stats.size - 1;
+        if (start <= end && start < stats.size) {
+          res.writeHead(206, {
+            'Content-Range': `bytes ${start}-${end}/${stats.size}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': end - start + 1,
+            'Content-Type': contentType,
+            'Cache-Control': 'no-cache',
+          });
+          fs.createReadStream(filePath, { start, end }).pipe(res);
+          return;
+        }
+      }
+    }
 
     res.writeHead(200, {
       'Content-Type': contentType,
+      'Content-Length': stats.size,
+      'Accept-Ranges': 'bytes',
       'Cache-Control': 'no-cache',
     });
 

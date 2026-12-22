@@ -12,6 +12,8 @@ const savedTripSchema = new mongoose.Schema(
     budgetCap: { type: Number, default: 15000 },
     estimatedTotal: { type: Number, default: 12000 },
     dateRangeText: { type: String, default: '' },
+    startDate: { type: String, default: '' },
+    endDate: { type: String, default: '' },
     status: {
       type: String,
       enum: ['upcoming', 'ongoing', 'completed', 'cancelled'],
@@ -25,10 +27,38 @@ const savedTripSchema = new mongoose.Schema(
   { _id: false, timestamps: true }
 );
 
+const paymentHistorySchema = new mongoose.Schema(
+  {
+    orderId: { type: String, required: true },
+    paymentIdMasked: { type: String, default: '' },
+    planCode: { type: String, default: 'pro_monthly' },
+    amountInr: { type: Number, required: true },
+    gateway: { type: String, default: 'sandbox' },
+    method: { type: String, default: '' },
+    paidAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
+const supportTicketSchema = new mongoose.Schema(
+  {
+    ticketId: { type: String, required: true },
+    category: { type: String, default: 'Booking Help' },
+    tripRef: { type: String, default: 'general' },
+    tripLabel: { type: String, default: 'General Inquiry / Current Plan' },
+    subject: { type: String, required: true, maxlength: 140 },
+    description: { type: String, required: true, maxlength: 1200 },
+    status: { type: String, default: 'Open' },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const tripUserSchema = new mongoose.Schema(
   {
     displayName: { type: String, required: true, trim: true, maxlength: 80 },
     mobileHash: { type: String, unique: true, sparse: true, index: true },
+    passwordHash: { type: String, required: true },
     mobileEncrypted: { type: String, default: '' },
     mobileMasked: { type: String, default: '' },
     emailEncrypted: { type: String, default: '' },
@@ -37,16 +67,45 @@ const tripUserSchema = new mongoose.Schema(
     preferences: {
       theme: { type: String, enum: ['daylight', 'cosmic'], default: 'daylight' },
       saveTripsToDb: { type: Boolean, default: true },
-      strictBudgetCap: { type: Boolean, default: true },
-      twoFactorEnabled: { type: Boolean, default: true },
       travelStyle: { type: String, default: 'Balanced Explorer' },
+      agentPreferences: {
+        transportModes: { type: [String], default: ['Train', 'Flight'] },
+        priority: { type: String, default: 'Cheapest' },
+        hotelMinStars: { type: String, default: '3 Star & above (Recommended)' },
+        nearCityCenter: { type: Boolean, default: true },
+        stayTypes: { type: [String], default: ['Hotel', 'Homestay'] },
+        pace: { type: String, default: 'Balanced' },
+        interests: { type: [String], default: ['Nature', 'Adventure', 'Food'] },
+      },
     },
     privacy: {
       consentAccepted: { type: Boolean, default: false },
       consentTimestamp: { type: Date, default: null },
       consentVersion: { type: String, default: 'v1-aes256gcm' },
     },
+    aiConfig: {
+      provider: { type: String, trim: true, default: 'auto' },
+      model: { type: String, trim: true, default: '' },
+      baseUrl: { type: String, trim: true, default: '' },
+      apiKeyEncrypted: { type: String, default: '' },
+      apiKeyMasked: { type: String, default: '' },
+    },
+    subscription: {
+      plan: { type: String, enum: ['free', 'pro'], default: 'free' },
+      planLabel: { type: String, default: 'Explorer (Free)' },
+      billingCycle: { type: String, enum: ['none', 'monthly', 'yearly'], default: 'none' },
+      gateway: { type: String, default: '' },
+      status: { type: String, enum: ['inactive', 'active'], default: 'inactive' },
+      lastOrderId: { type: String, default: '' },
+      lastPaymentIdMasked: { type: String, default: '' },
+      amountPaidInr: { type: Number, default: 0 },
+      currency: { type: String, default: 'INR' },
+      activatedAt: { type: Date, default: null },
+      expiresAt: { type: Date, default: null },
+      paymentHistory: { type: [paymentHistorySchema], default: [] },
+    },
     savedTrips: { type: [savedTripSchema], default: [] },
+    supportTickets: { type: [supportTicketSchema], default: [] },
     lastActiveAt: { type: Date, default: Date.now },
   },
   {
