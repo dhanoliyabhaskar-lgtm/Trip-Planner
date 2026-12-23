@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <!-- Custom 3D Glassmorphic Stylesheet -->
   <link rel="stylesheet" href="style.css" />
+  <!-- html2pdf.js Bundle (html2canvas + jsPDF) for Direct Colorful PDF Exports -->
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js"></script>
 
   <!-- Three.js 0.187.0 ES Module Import Map -->
   <script type="importmap">
@@ -138,9 +140,9 @@
 
         <!-- Breadcrumb / Active Page Pill -->
         <div class="flex items-center gap-2 min-w-0">
-          <span class="hidden sm:inline text-xs font-medium text-slate-400">TripPlanner 3D</span>
-          <i class="hidden sm:inline fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
-          <span id="topBarPageBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold truncate">
+          <span class="hidden xl:inline text-xs font-medium text-slate-400 whitespace-nowrap">TripPlanner 3D</span>
+          <i class="hidden xl:inline fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
+          <span id="topBarPageBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold whitespace-nowrap shrink-0">
             <i class="fa-solid fa-house text-[11px]"></i>
             Home
           </span>
@@ -148,27 +150,44 @@
       </div>
 
       <!-- Right Controls: Daylight / Cosmic 3D Switch + AI Agent Status + Profile -->
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <button type="button" id="cosmicToggleBtn" onclick="toggleCosmicMode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold shadow-sm transition" title="Switch between Daylight 3D Glass (Default) and Cosmic 3D Dark">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="cosmicToggleBtn" onclick="toggleCosmicMode()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold shadow-sm shrink-0 transition" title="Switch between Daylight 3D Glass (Default) and Cosmic 3D Dark">
           <i id="cosmicToggleIcon" class="fa-solid fa-moon text-cyan-300"></i>
-          <span id="cosmicToggleLabel" class="hidden sm:inline">Cosmic 3D</span>
+          <span id="cosmicToggleLabel" class="hidden lg:inline whitespace-nowrap">Cosmic 3D</span>
         </button>
 
-        <button type="button" id="headerAiEngineBtn" onclick="openProfileAiKeySection()" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition" title="Configure your personal Browser AI API Key & Model">
+        <button type="button" id="headerAiEngineBtn" onclick="openProfileAiKeySection()" class="hidden md:flex items-center gap-2 px-2.5 xl:px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-semibold hover:bg-amber-100 shrink-0 transition" title="Configure your personal Browser AI API Key & Model">
           <span id="headerAiDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="headerAiLabel">AI Key: Not Set</span>
+          <span id="headerAiLabel" class="hidden xl:inline whitespace-nowrap">AI Key: Not Set</span>
         </button>
 
-        <button type="button" id="privacyStatusBtn" onclick="switchPage('settings', 'security')" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition" title="View Privacy Vault & MongoDB Encryption Settings">
+        <button type="button" id="privacyStatusBtn" onclick="switchPage('settings', 'security')" class="hidden md:flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-xs font-bold hover:bg-indigo-100 shrink-0 transition" title="View Privacy Vault & MongoDB Encryption Settings">
           <i class="fa-solid fa-shield-halved text-emerald-600"></i>
-          <span id="privacyStatusLabel">Privacy Vault</span>
+          <span id="privacyStatusLabel" class="hidden xl:inline whitespace-nowrap">Privacy Vault</span>
         </button>
 
-        <button type="button" onclick="switchPage('settings', 'profile')" class="flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 rounded-full bg-[#0f172a] hover:bg-[#1e293b] text-white text-xs font-semibold shadow-md transition">
-          <div id="headerProfileAvatar" class="w-7 h-7 rounded-full logo-gradient flex items-center justify-center text-[11px] font-bold">GT</div>
-          <span id="headerProfileName" class="hidden sm:inline">Guest Traveler</span>
-          <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 hidden sm:inline"></i>
-        </button>
+        <div id="headerProfileMenuWrap" class="relative shrink-0">
+          <button type="button" id="headerProfileBtn" onclick="toggleHeaderProfileMenu()" aria-haspopup="menu" aria-expanded="false" class="flex items-center gap-2 pl-1.5 pr-2.5 lg:pr-3.5 py-1.5 rounded-full bg-[#0f172a] hover:bg-[#1e293b] text-white text-xs font-semibold shadow-md transition">
+            <div id="headerProfileAvatar" class="w-7 h-7 rounded-full logo-gradient flex items-center justify-center text-[11px] font-bold shrink-0">GT</div>
+            <span id="headerProfileName" class="hidden lg:inline max-w-[130px] truncate">Guest Traveler</span>
+            <i id="headerProfileChevron" class="fa-solid fa-chevron-down text-[9px] text-slate-400 hidden sm:inline transition-transform duration-200"></i>
+          </button>
+
+          <div id="headerProfileMenu" role="menu" aria-labelledby="headerProfileBtn" class="hidden absolute right-0 top-full mt-2 w-56 rounded-2xl bg-white border border-slate-200/90 shadow-2xl p-1.5 z-50 text-slate-800">
+            <div class="px-3 py-2 border-b border-slate-200/70 mb-1">
+              <div id="headerProfileMenuName" class="text-xs font-extrabold text-slate-900 truncate">Guest Traveler</div>
+              <div id="headerProfileMenuRole" class="text-[10px] font-semibold text-indigo-600 mt-0.5">Private Guest Mode</div>
+            </div>
+            <button type="button" role="menuitem" onclick="toggleHeaderProfileMenu(false); switchPage('settings', 'profile');" class="w-full px-3 py-2 rounded-xl hover:bg-indigo-50 text-left text-xs font-bold text-slate-700 hover:text-indigo-700 flex items-center gap-2.5 transition">
+              <i class="fa-regular fa-user text-indigo-500 w-4 text-center"></i>
+              <span>Profile View</span>
+            </button>
+            <button type="button" role="menuitem" id="headerProfileAuthBtn" onclick="handleHeaderProfileAuthAction()" class="w-full px-3 py-2 rounded-xl hover:bg-indigo-50 text-left text-xs font-bold text-indigo-700 flex items-center gap-2.5 transition mt-0.5">
+              <i id="headerProfileAuthIcon" class="fa-solid fa-right-to-bracket w-4 text-center"></i>
+              <span id="headerProfileAuthLabel">Sign In</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -181,9 +200,9 @@
       <section id="page-home" class="page-section active">
         <!-- Interactive 3D Hero Stage (Spacious Tall Viewport, Zero Overlap) -->
         <div class="hero-3d-stage relative rounded-[26px] overflow-hidden mb-5">
-          <div class="grid grid-cols-1 lg:grid-cols-12 items-center min-h-[430px] lg:min-h-[500px]">
+          <div class="grid grid-cols-1 xl:grid-cols-12 items-center min-h-[400px] xl:min-h-[500px]">
             <!-- Left Hero Copy & Clean Quick Switcher -->
-            <div class="lg:col-span-6 relative z-10 px-6 sm:px-10 py-8 lg:py-12 flex flex-col items-start">
+            <div class="xl:col-span-6 relative z-10 px-5 sm:px-8 xl:px-10 py-6 sm:py-8 xl:py-12 flex flex-col items-start min-w-0">
               <!-- Compact Top Weather Pill -->
               <button type="button" id="heroWeatherPill" onclick="openActiveHeroDrawer('weather')" title="Click to inspect destination weather & forecast" class="mb-5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-slate-200 inline-flex items-center gap-2 transition">
                 <span id="heroWeatherEmoji" class="text-sm leading-none">🌤️</span>
@@ -209,7 +228,7 @@
               </div>
 
               <!-- Launch 3D Landmark & AI Chat CTA -->
-              <div class="mt-5 flex flex-wrap sm:flex-nowrap gap-2">
+              <div class="mt-5 flex flex-wrap gap-2">
                 <button type="button" onclick="openActiveHeroTerrain()" class="btn-gradient px-3.5 py-2.5 rounded-xl text-white text-[11px] sm:text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shadow-lg">
                   <i class="fa-solid fa-landmark"></i> Launch 3D Scene View
                 </button>
@@ -223,7 +242,7 @@
             </div>
 
             <!-- Right Interactive Google-Earth-Style 3D Globe Viewport -->
-            <div class="lg:col-span-6 relative h-[360px] sm:h-[430px] lg:h-[500px] w-full">
+            <div class="xl:col-span-6 relative h-[300px] sm:h-[380px] xl:h-[500px] w-full">
               <canvas id="hero3dCanvas" aria-label="Interactive 3D Earth Globe"></canvas>
               <div id="heroPinOverlay" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
 
@@ -256,68 +275,64 @@
         </div>
 
         <!-- Separate Glassmorphic Search Panel (Zero Overlap Below Hero) -->
-        <div class="tp-card card-3d relative z-20 p-4 sm:p-5 mt-0 mb-7">
+        <div class="tp-card card-3d relative z-20 p-3.5 sm:p-5 mt-0 mb-7 min-w-0 max-w-full overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
             <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold inline-flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
               Approx. Estimates • Instant AI Preview
             </span>
-            <button type="button" onclick="swapRouteCities()" class="lg:hidden px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold inline-flex items-center gap-1">
+            <button type="button" onclick="swapRouteCities()" class="xl:hidden px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-bold inline-flex items-center gap-1">
               <i class="fa-solid fa-right-left"></i> Swap Cities
             </button>
           </div>
           <datalist id="cityDatalist"></datalist>
-          <div id="homeSearchGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_auto_1.2fr_1.85fr_1.15fr_1.15fr] gap-2.5 items-center">
-            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition">
+          <div id="homeSearchGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.15fr)_auto_minmax(0,1.15fr)_minmax(0,1.8fr)_minmax(0,1.08fr)_auto] gap-2.5 items-stretch xl:items-center min-w-0">
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition min-w-0">
               <i class="fa-solid fa-location-dot text-indigo-600 text-sm shrink-0"></i>
               <div class="min-w-0 flex-1">
-                <label for="homeFromInput" class="text-[10px] text-slate-400 font-semibold uppercase block">From (Any City)</label>
-                <input id="homeFromInput" type="text" list="cityDatalist" value="" placeholder="Any origin city" onchange="onCityInputChanged('from', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();onCityInputChanged('from', this.value);}" class="bg-transparent text-sm font-semibold text-slate-800 w-full focus:outline-none" />
+                <label for="homeFromInput" class="text-[10px] text-slate-400 font-semibold uppercase block truncate">From (Any City)</label>
+                <input id="homeFromInput" type="text" list="cityDatalist" value="" placeholder="Any origin city" onchange="onCityInputChanged('from', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();onCityInputChanged('from', this.value);}" class="bg-transparent text-sm font-semibold text-slate-800 w-full min-w-0 focus:outline-none" />
               </div>
             </div>
-            <button type="button" onclick="swapRouteCities()" title="Swap Origin and Destination" aria-label="Swap route cities" class="hidden lg:flex w-8 h-8 rounded-xl bg-slate-100 hover:bg-indigo-50 border border-slate-200 text-indigo-600 items-center justify-center shrink-0 transition">
+            <button type="button" onclick="swapRouteCities()" title="Swap Origin and Destination" aria-label="Swap route cities" class="hidden xl:flex w-8 h-8 rounded-xl bg-slate-100 hover:bg-indigo-50 border border-slate-200 text-indigo-600 items-center justify-center shrink-0 transition">
               <i class="fa-solid fa-right-left text-xs"></i>
             </button>
-            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition">
+            <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition min-w-0">
               <i class="fa-solid fa-mountain-sun text-cyan-600 text-sm shrink-0"></i>
               <div class="min-w-0 flex-1">
-                <label for="homeToInput" class="text-[10px] text-slate-400 font-semibold uppercase block">To (Any City)</label>
-                <input id="homeToInput" type="text" list="cityDatalist" value="" placeholder="Any destination" onchange="onCityInputChanged('to', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();onCityInputChanged('to', this.value);}" class="bg-transparent text-sm font-semibold text-slate-800 w-full focus:outline-none" />
+                <label for="homeToInput" class="text-[10px] text-slate-400 font-semibold uppercase block truncate">To (Any City)</label>
+                <input id="homeToInput" type="text" list="cityDatalist" value="" placeholder="Any destination" onchange="onCityInputChanged('to', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();onCityInputChanged('to', this.value);}" class="bg-transparent text-sm font-semibold text-slate-800 w-full min-w-0 focus:outline-none" />
               </div>
             </div>
-            <div class="sm:col-span-2 lg:col-span-1 flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition">
+            <div class="sm:col-span-2 xl:col-span-1 flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition min-w-0">
               <i class="fa-regular fa-calendar text-violet-600 text-sm shrink-0"></i>
               <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                   <label for="homeStartDate" class="text-[10px] text-slate-400 font-semibold uppercase">Dates</label>
-                  <span id="homeDaysBadge" class="text-[10px] font-bold text-cyan-500">5 Days</span>
+                  <span id="homeDaysBadge" class="text-[10px] font-bold text-cyan-500 whitespace-nowrap">5 Days</span>
                 </div>
-                <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-800">
-                  <input id="homeStartDate" type="date" value="2026-12-26" onchange="onHomeDateChanged('start')" class="bg-transparent w-full min-w-0 focus:outline-none" />
-                  <span class="shrink-0">–</span>
-                  <input id="homeEndDate" type="date" value="2026-12-30" onchange="onHomeDateChanged('end')" class="bg-transparent w-full min-w-0 focus:outline-none" />
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 text-[11px] font-semibold text-slate-800">
+                  <input id="homeStartDate" type="date" value="2026-12-26" onchange="onHomeDateChanged('start')" class="bg-transparent flex-1 min-w-[105px] focus:outline-none" />
+                  <span class="shrink-0 hidden sm:inline">–</span>
+                  <input id="homeEndDate" type="date" value="2026-12-30" onchange="onHomeDateChanged('end')" class="bg-transparent flex-1 min-w-[105px] focus:outline-none" />
                 </div>
                 <div id="homeDateError" class="hidden text-[10px] font-semibold text-rose-500 mt-0.5">Return date cannot be before start date.</div>
               </div>
             </div>
-            <div class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition min-w-[118px]">
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus-within:border-indigo-400 transition min-w-0">
               <i class="fa-solid fa-user-group text-emerald-600 text-sm shrink-0"></i>
               <div class="min-w-0 flex-1">
-                <label for="homeTravelers" class="text-[10px] text-slate-400 font-semibold uppercase block">Travelers</label>
-                <select id="homeTravelers" onchange="updatePlannerCalculations()" class="bg-transparent text-sm font-semibold text-slate-800 w-full pr-1 focus:outline-none cursor-pointer">
-                  <option value="1">1 Solo</option>
-                  <option value="2" selected>2 People</option>
-                  <option value="3">3 People</option>
-                  <option value="4">4 Group</option>
-                  <option value="5">5 People</option>
-                  <option value="6">6 Family</option>
-                  <option value="8">8 Group</option>
-                  <option value="10">10 Group</option>
-                  <option value="12">12 Group</option>
-                </select>
+                <div class="flex items-center justify-between gap-1">
+                  <label for="homeTravelers" class="text-[10px] text-slate-400 font-semibold uppercase">Travelers</label>
+                  <span class="text-[9px] font-bold text-emerald-600 whitespace-nowrap">1–999</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <input id="homeTravelers" type="number" inputmode="numeric" min="1" max="999" step="1" value="2" oninput="onHomeTravelersInput(false)" onchange="onHomeTravelersInput(true)" class="bg-transparent text-sm font-semibold text-slate-800 w-16 min-w-0 focus:outline-none tabular-nums" />
+                  <span id="homeTravelersUnit" class="text-xs font-semibold text-slate-500 whitespace-nowrap">People</span>
+                </div>
               </div>
             </div>
-            <button type="button" onclick="handlePlanMyTrip()" class="sm:col-span-2 lg:col-span-1 btn-gradient text-white font-bold text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 whitespace-nowrap">
+            <button type="button" onclick="handlePlanMyTrip()" class="w-full sm:col-span-1 xl:col-span-1 btn-gradient text-white font-bold text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 whitespace-nowrap">
               <span>Plan My Trip</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
@@ -325,21 +340,21 @@
         </div>
 
         <!-- Dynamic Home Mode Workbench (Compare / Itinerary Builder / Budget Optimizer) -->
-        <div id="homeModePanel" class="hidden tp-card card-3d p-5 mx-2 sm:mx-6 mb-6"></div>
+        <div id="homeModePanel" class="hidden tp-card card-3d p-4 sm:p-5 mb-6 min-w-0 max-w-full overflow-hidden"></div>
 
         <!-- Personalized Plan Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-8 space-y-4">
-            <div class="flex items-center justify-between">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <div class="xl:col-span-8 space-y-4 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-star text-amber-400"></i> Your Personalized Trip Plan
               </h2>
-              <button type="button" onclick="switchPage('trips')" class="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3.5 py-1.5 rounded-full transition">View All Trips →</button>
+              <button type="button" onclick="switchPage('trips')" class="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3.5 py-1.5 rounded-full shrink-0 transition">View All Trips →</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
               <!-- Best Pick 3D Card (Click or press Enter to open Full Trip Details Sidebar) -->
-              <div id="bestPickCard" role="button" tabindex="0" aria-label="Open Full Trip Details Sidebar" onclick="if(!event.target.closest('button')){openActiveHeroDrawer('all');}" onkeydown="if((event.key==='Enter'||event.key===' ')&&!event.target.closest('button')){event.preventDefault();openActiveHeroDrawer('all');}" class="card-3d md:col-span-7 relative rounded-[22px] overflow-hidden min-h-[295px] shadow-lg group cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400" title="Click to open Right Trip Details Sidebar">
+              <div id="bestPickCard" role="button" tabindex="0" aria-label="Open Full Trip Details Sidebar" onclick="if(!event.target.closest('button')){openActiveHeroDrawer('all');}" onkeydown="if((event.key==='Enter'||event.key===' ')&&!event.target.closest('button')){event.preventDefault();openActiveHeroDrawer('all');}" class="card-3d md:col-span-7 relative rounded-[22px] overflow-hidden min-h-[260px] sm:min-h-[295px] shadow-lg group cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400" title="Click to open Right Trip Details Sidebar">
                 <img id="bestPickImg" src="https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80" alt="Destination Valley" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='https://placehold.co/800x500/1e293b/ffffff?text=Trip+Plan'" />
                 <div class="absolute inset-0 bg-gradient-to-t from-[#0a1124]/95 via-[#0a1124]/30 to-transparent"></div>
                 <div class="relative h-full p-5 flex flex-col justify-between card-3d-pop">
@@ -416,7 +431,7 @@
           </div>
 
           <!-- Dark-header Your Trip Itinerary -->
-          <div class="lg:col-span-4 tp-card card-3d overflow-hidden flex flex-col">
+          <div class="xl:col-span-4 tp-card card-3d overflow-hidden flex flex-col min-w-0">
             <div class="bg-[#0f1a38] text-white px-5 py-4 flex items-center justify-between">
               <div class="flex items-center gap-2.5">
                 <i class="fa-regular fa-calendar-check text-cyan-400"></i>
@@ -435,7 +450,7 @@
             </div>
             <div class="px-4 pb-4">
               <button type="button" onclick="downloadActiveItinerary()" class="w-full py-2.5 rounded-xl border border-indigo-300 text-indigo-700 hover:bg-indigo-50 text-xs font-bold flex items-center justify-center gap-2 transition">
-                <i class="fa-solid fa-download"></i> Download Itinerary
+                <i class="fa-solid fa-file-pdf"></i> Download Itinerary PDF
               </button>
             </div>
           </div>
@@ -465,41 +480,41 @@
         </div>
 
         <!-- Quick Stats Row (4 3D Tilt KPI Cards + 3D Icon Cubes) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          <div class="tp-card card-3d p-4 sm:p-5 flex items-center gap-4">
-            <div class="icon-3d w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+          <div class="tp-card card-3d p-3 sm:p-5 flex items-center gap-2.5 sm:gap-4 min-w-0 overflow-hidden">
+            <div class="icon-3d w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm sm:text-lg shrink-0">
               <i class="fa-solid fa-plane-departure"></i>
             </div>
-            <div>
-              <div class="text-xs font-medium text-slate-500">Upcoming Trips</div>
-              <div id="upcomingTripsCount" class="text-2xl font-extrabold text-slate-900">0</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] sm:text-xs font-medium text-slate-500 leading-tight">Upcoming Trips</div>
+              <div id="upcomingTripsCount" class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-tight tabular-nums truncate">0</div>
             </div>
           </div>
-          <div class="tp-card card-3d p-4 sm:p-5 flex items-center gap-4">
-            <div class="icon-3d w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+          <div class="tp-card card-3d p-3 sm:p-5 flex items-center gap-2.5 sm:gap-4 min-w-0 overflow-hidden">
+            <div class="icon-3d w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm sm:text-lg shrink-0">
               <i class="fa-solid fa-piggy-bank"></i>
             </div>
-            <div>
-              <div class="text-xs font-medium text-slate-500">Total Budget Saved</div>
-              <div id="savedBudgetTotal" class="text-2xl font-extrabold text-slate-900">₹0</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] sm:text-xs font-medium text-slate-500 leading-tight">Total Budget Saved</div>
+              <div id="savedBudgetTotal" class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-tight tabular-nums break-words">₹0</div>
             </div>
           </div>
-          <div class="tp-card card-3d p-4 sm:p-5 flex items-center gap-4">
-            <div class="icon-3d w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg shrink-0">
+          <div class="tp-card card-3d p-3 sm:p-5 flex items-center gap-2.5 sm:gap-4 min-w-0 overflow-hidden">
+            <div class="icon-3d w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-sm sm:text-lg shrink-0">
               <i class="fa-solid fa-circle-check"></i>
             </div>
-            <div>
-              <div class="text-xs font-medium text-slate-500">Completed Trips</div>
-              <div id="completedTripsCount" class="text-2xl font-extrabold text-slate-900">0</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] sm:text-xs font-medium text-slate-500 leading-tight">Completed Trips</div>
+              <div id="completedTripsCount" class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-tight tabular-nums truncate">0</div>
             </div>
           </div>
-          <div class="tp-card card-3d p-4 sm:p-5 flex items-center gap-4">
-            <div class="icon-3d w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-lg shrink-0">
+          <div class="tp-card card-3d p-3 sm:p-5 flex items-center gap-2.5 sm:gap-4 min-w-0 overflow-hidden">
+            <div class="icon-3d w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-sm sm:text-lg shrink-0">
               <i class="fa-solid fa-microchip"></i>
             </div>
-            <div>
-              <div class="text-xs font-medium text-slate-500">Active AI Agents</div>
-              <div class="text-2xl font-extrabold text-slate-900">4/4 <span class="text-xs font-bold text-emerald-600">Online</span></div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] sm:text-xs font-medium text-slate-500 leading-tight">Active AI Agents</div>
+              <div class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-tight flex flex-wrap items-baseline gap-1">4/4 <span class="text-[11px] sm:text-xs font-bold text-emerald-600">Online</span></div>
             </div>
           </div>
         </div>
@@ -521,7 +536,7 @@
 
         <!-- User Planned Trips Grid (Starts Empty — Populated by User & Encrypted MongoDB Vault) -->
         <h3 id="tripsSectionHeading" class="hidden text-base font-extrabold text-slate-900 mb-3.5">Your Planned Trips</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" id="tripsGrid"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5" id="tripsGrid"></div>
 
         <!-- Empty State -->
         <div id="tripsEmptyState" class="tp-card p-10 text-center mt-4">
@@ -565,7 +580,7 @@
         </div>
 
         <!-- Saved Plans Grid (Starts Empty — Populated When User Saves Drafts) -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6" id="savedGrid"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6" id="savedGrid"></div>
 
         <!-- Saved Plans Empty State -->
         <div id="savedEmptyState" class="tp-card p-10 text-center mb-6">
@@ -589,9 +604,9 @@
           <p class="text-xs sm:text-sm text-slate-500 mt-1">Customize your profile, travel style, and how your AI agents collaborate</p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
           <!-- Inner Settings Sub-Nav -->
-          <div class="lg:col-span-3">
+          <div class="xl:col-span-3">
             <div class="tp-card p-3 space-y-1">
               <button type="button" data-tab="profile" onclick="switchSettingsTab('profile')" class="settings-tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 transition">
                 <i class="fa-regular fa-user w-4 text-center"></i> Profile &amp; Account
@@ -606,7 +621,7 @@
           </div>
 
           <!-- Dynamic Settings Panels -->
-          <div class="lg:col-span-9 space-y-5">
+          <div class="xl:col-span-9 space-y-5 min-w-0">
 
             <!-- Panel: AI Agent Preferences -->
             <div id="settings-panel-agents" class="settings-panel hidden space-y-5">
@@ -630,7 +645,7 @@
                   </div>
                   <div>
                     <label class="text-xs font-bold text-slate-700 block mb-2">Optimization Priority</label>
-                    <div id="prefPriorityWrap" class="inline-flex p-1 rounded-xl bg-slate-100">
+                    <div id="prefPriorityWrap" class="inline-flex flex-wrap max-w-full p-1 rounded-xl bg-slate-100">
                       <button type="button" data-pref-priority="Cheapest" onclick="selectPriority(this)" class="priority-btn px-4 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm text-xs font-bold">Cheapest</button>
                       <button type="button" data-pref-priority="Fastest" onclick="selectPriority(this)" class="priority-btn px-4 py-1.5 rounded-lg text-slate-600 text-xs font-semibold">Fastest</button>
                       <button type="button" data-pref-priority="Comfort" onclick="selectPriority(this)" class="priority-btn px-4 py-1.5 rounded-lg text-slate-600 text-xs font-semibold">Comfort</button>
@@ -727,7 +742,7 @@
                 </div>
                 <div>
                   <label for="settingPhone" class="text-xs font-bold text-slate-700 block mb-1.5">Mobile Number (AES-256 Encrypted in MongoDB)</label>
-                  <input id="settingPhone" type="tel" placeholder="+91 98765 43210" value="" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-400" />
+                  <input id="settingPhone" type="tel" inputmode="tel" maxlength="16" placeholder="+91 00000 00000" value="" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:border-indigo-400" />
                 </div>
                 <div>
                   <label for="settingHomeCity" class="text-xs font-bold text-slate-700 block mb-1.5">Home City (Optional)</label>
@@ -782,6 +797,10 @@
                         <i class="fa-solid fa-eye text-xs"></i>
                       </button>
                     </div>
+                    <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline transition">
+                      <span>Don't have key? Create new one</span>
+                      <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                    </a>
                   </div>
 
                   <div>
@@ -929,7 +948,7 @@
         </div>
 
         <!-- 4 Quick Help Category Cards (Filter FAQs by Category) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
           <button type="button" onclick="filterFAQCategory('agents')" class="tp-card tp-card-interactive card-3d p-5 text-left">
             <div class="icon-3d w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-robot"></i></div>
             <h3 class="text-sm font-bold text-slate-900">Getting Started with AI Agents</h3>
@@ -953,9 +972,9 @@
         </div>
 
         <!-- Live AI Support Chat + FAQ & Ticket Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
           <!-- Left: FAQ Accordions + Ticket Form -->
-          <div class="lg:col-span-7 space-y-6">
+          <div class="xl:col-span-7 space-y-6 min-w-0">
             <!-- FAQ Accordion -->
             <div class="tp-card p-6">
               <div class="flex items-center justify-between gap-2 mb-4">
@@ -992,7 +1011,7 @@
                   </button>
                   <div class="faq-content px-4">
                     <div class="faq-inner">
-                      <p class="text-xs text-slate-600 leading-relaxed py-3.5">Yes! Open any trip in "My Trips" or the Home dashboard and click "Download Itinerary" or "Download .txt" to save an offline copy. Manage Private Zero-DB vs encrypted MongoDB vault settings anytime under Settings → Bookings &amp; Security.</p>
+                      <p class="text-xs text-slate-600 leading-relaxed py-3.5">Yes! Open any trip in "My Trips" or the Home dashboard and click "Download Itinerary PDF" or "Download PDF" to save a colorful offline PDF copy. Manage Private Zero-DB vs encrypted MongoDB vault settings anytime under Settings → Bookings &amp; Security.</p>
                     </div>
                   </div>
                 </div>
@@ -1042,8 +1061,8 @@
           </div>
 
           <!-- Right: Live AI Support Chat Widget -->
-          <div class="lg:col-span-5">
-            <div class="tp-card overflow-hidden flex flex-col h-[520px] sticky top-24">
+          <div class="xl:col-span-5 min-w-0">
+            <div class="tp-card overflow-hidden flex flex-col h-[460px] sm:h-[520px] xl:sticky xl:top-24">
               <div class="bg-[#0f1a38] text-white px-5 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                   <div class="w-9 h-9 rounded-xl logo-gradient flex items-center justify-center">
@@ -1092,7 +1111,7 @@
 
   <!-- ==================== 2-STEP 3D ROUTE & DESTINATION SCENE MODAL ==================== -->
   <div id="terrainModal3D" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[58] hidden items-center justify-center p-2 sm:p-5" onclick="if (event.target === this) close3DTerrainModal()">
-    <div class="relative w-full max-w-6xl h-[85vh] min-h-[520px] rounded-[26px] overflow-hidden border border-cyan-400/30 shadow-2xl bg-[#071026] flex flex-col">
+    <div class="relative w-full max-w-6xl h-[90vh] sm:h-[85vh] min-h-[420px] sm:min-h-[520px] rounded-2xl sm:rounded-[26px] overflow-hidden border border-cyan-400/30 shadow-2xl bg-[#071026] flex flex-col">
       <!-- Top Bar -->
       <div class="px-4 sm:px-5 py-3 bg-[#0a1430]/95 border-b border-white/10 flex flex-wrap items-center justify-between gap-2.5 z-20">
         <div class="flex items-center gap-3 min-w-0">
@@ -1113,7 +1132,7 @@
             <span id="terrainNextStepLabel">Next: Destination 3D</span>
             <i class="fa-solid fa-arrow-right text-[10px]"></i>
           </button>
-          <div id="terrainDayButtons" class="hidden items-center gap-1.5 max-w-[340px] lg:max-w-[520px] overflow-x-auto py-0.5"></div>
+          <div id="terrainDayButtons" class="hidden items-center gap-1.5 max-w-full sm:max-w-[340px] lg:max-w-[520px] overflow-x-auto py-0.5"></div>
           <button type="button" aria-label="Close 3D terrain explorer" onclick="close3DTerrainModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
             <i class="fa-solid fa-xmark"></i>
           </button>
@@ -1234,17 +1253,22 @@
 
   <!-- ==================== RIGHT TRIP DETAILS INSPECTOR SIDEBAR ==================== -->
   <div id="itineraryDrawerBackdrop" class="fixed inset-0 bg-slate-950/55 backdrop-blur-sm z-50 hidden" onclick="closeItineraryDrawer()"></div>
-  <aside id="itineraryDrawer" class="fixed top-0 right-0 h-screen w-full max-w-xl bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+  <aside id="itineraryDrawer" class="fixed top-0 right-0 h-screen w-full max-w-xl bg-white z-50 shadow-2xl transform translate-x-full transition-all duration-300 flex flex-col">
     <div class="bg-[#0f1a38] text-white px-5 py-4 space-y-3 border-b border-white/10">
       <div class="flex items-start justify-between gap-3">
-        <div>
+        <div class="min-w-0">
           <div id="drawerSubtitleBadge" class="text-[11px] text-cyan-300 font-bold uppercase tracking-wider">Full AI Trip Inspector Sidebar</div>
-          <h3 id="drawerTitle" class="text-lg font-extrabold mt-0.5">Select a Route</h3>
+          <h3 id="drawerTitle" class="text-lg font-extrabold mt-0.5 truncate">Select a Route</h3>
           <p id="drawerMetaSummary" class="text-xs text-slate-300 mt-0.5">Live Weather • Transport (Train / Flight / Bus) • Hotels • Attractions</p>
         </div>
-        <button type="button" aria-label="Close trip inspector sidebar" onclick="closeItineraryDrawer()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition shrink-0">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="drawerExpandBtn" onclick="toggleDrawerFullscreen()" aria-label="Expand to full screen" aria-pressed="false" title="Expand to full screen" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-cyan-300 hover:text-white flex items-center justify-center transition">
+            <i id="drawerExpandIcon" class="fa-solid fa-expand text-xs"></i>
+          </button>
+          <button type="button" aria-label="Close trip inspector sidebar" onclick="closeItineraryDrawer()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
       </div>
       <div class="flex flex-wrap gap-1.5" id="inspectorTabBar">
         <button type="button" data-itab="all" onclick="switchInspectorTab('all')" class="inspector-tab-btn active px-3 py-1 rounded-full text-[11px] font-bold bg-white/10 hover:bg-white/20 transition">All Info</button>
@@ -1270,7 +1294,7 @@
         <i class="fa-solid fa-suitcase-rolling"></i> Save to My Trips
       </button>
       <button type="button" id="drawerDownloadBtn" onclick="downloadActiveDrawer()" class="btn-gradient flex-1 py-2.5 px-3 rounded-xl text-white text-xs font-bold flex items-center justify-center gap-1.5">
-        <i class="fa-solid fa-download"></i> Download .txt
+        <i class="fa-solid fa-file-pdf"></i> Download PDF
       </button>
     </div>
   </aside>
@@ -1563,7 +1587,7 @@
 
         <div class="flex flex-wrap gap-2.5">
           <button type="button" onclick="downloadLatestPaymentReceipt()" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold flex items-center justify-center gap-2 transition">
-            <i class="fa-solid fa-download"></i> Download Receipt (.txt)
+            <i class="fa-solid fa-file-pdf"></i> Download Receipt (.pdf)
           </button>
           <button type="button" onclick="closePremiumModal()" class="btn-gradient flex-1 py-2.5 px-4 rounded-xl text-white text-xs font-bold">
             Continue to TripPlanner 3D
@@ -1764,11 +1788,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div id="welcomeNameFieldWrap" class="hidden sm:col-span-2">
                 <label for="welcomeNameInput" class="text-xs font-bold text-slate-700 block mb-1">Full Name <span class="text-rose-500">*</span></label>
-                <input id="welcomeNameInput" type="text" minlength="2" maxlength="80" placeholder="e.g. Bhaskar Kumar" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white" />
+                <input id="welcomeNameInput" type="text" minlength="2" maxlength="80" placeholder="e.g. John Doe" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white" />
               </div>
               <div id="welcomeMobileFieldWrap" class="sm:col-span-2">
-                <label for="welcomeMobileInput" class="text-xs font-bold text-slate-700 block mb-1">Username / Mobile Number <span id="welcomeMobileReqStar" class="text-rose-500">*</span></label>
-                <input id="welcomeMobileInput" type="tel" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white" />
+                <label for="welcomeMobileInput" class="text-xs font-bold text-slate-700 block mb-1">Mobile Number (10 Digits) <span id="welcomeMobileReqStar" class="text-rose-500">*</span></label>
+                <input id="welcomeMobileInput" type="tel" inputmode="tel" maxlength="16" required placeholder="+91 00000 00000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white" />
               </div>
               <div id="welcomePasswordFieldWrap" class="sm:col-span-2">
                 <label for="welcomePasswordInput" class="text-xs font-bold text-slate-700 block mb-1">Password <span id="welcomePasswordReqStar" class="text-rose-500">*</span></label>
@@ -1816,6 +1840,10 @@
                         <i class="fa-solid fa-eye text-[11px]"></i>
                       </button>
                     </div>
+                    <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline transition">
+                      <span>Don't have key? Create new one</span>
+                      <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                    </a>
                   </div>
                   <div>
                     <label for="welcomeAiProviderSelect" class="text-[11px] font-bold text-slate-700 block mb-1">AI Provider</label>

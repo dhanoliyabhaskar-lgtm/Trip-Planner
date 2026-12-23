@@ -1083,6 +1083,62 @@ function getLocalIsoDate(dateObj = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
+const MAX_TRAVELERS_LIMIT = 999;
+
+function clampTravelersCount(rawVal, fallback = 2) {
+  const parsed = parseInt(String(rawVal ?? '').trim(), 10);
+  if (Number.isNaN(parsed)) {
+    return Math.min(MAX_TRAVELERS_LIMIT, Math.max(1, parseInt(String(fallback), 10) || 2));
+  }
+  return Math.min(MAX_TRAVELERS_LIMIT, Math.max(1, parsed));
+}
+
+function setHomeTravelersValue(count) {
+  const safe = clampTravelersCount(count, 2);
+  const travEl = document.getElementById('homeTravelers');
+  const unitEl = document.getElementById('homeTravelersUnit');
+  if (travEl) travEl.value = String(safe);
+  if (unitEl) unitEl.innerText = safe === 1 ? 'Solo' : 'People';
+  return safe;
+}
+
+function onHomeTravelersInput(commit = false) {
+  const travEl = document.getElementById('homeTravelers');
+  const unitEl = document.getElementById('homeTravelersUnit');
+  if (!travEl) return;
+
+  const raw = String(travEl.value ?? '').trim();
+  if (!raw) {
+    if (commit) {
+      setHomeTravelersValue(2);
+      updatePlannerCalculations();
+    }
+    return;
+  }
+
+  const parsed = parseInt(raw, 10);
+  if (Number.isNaN(parsed) || parsed < 1) {
+    if (commit) {
+      setHomeTravelersValue(1);
+      updatePlannerCalculations();
+    }
+    return;
+  }
+
+  if (parsed > MAX_TRAVELERS_LIMIT) {
+    setHomeTravelersValue(MAX_TRAVELERS_LIMIT);
+    showToast(`Maximum group limit is ${MAX_TRAVELERS_LIMIT} travelers.`);
+    updatePlannerCalculations();
+    return;
+  }
+
+  if (commit && String(parsed) !== raw) {
+    travEl.value = String(parsed);
+  }
+  if (unitEl) unitEl.innerText = parsed === 1 ? 'Solo' : 'People';
+  updatePlannerCalculations();
+}
+
 function getActivePlannerInputs() {
   const startVal = document.getElementById('homeStartDate')?.value;
   const endVal = document.getElementById('homeEndDate')?.value;
@@ -1101,8 +1157,7 @@ function getActivePlannerInputs() {
     }
   }
 
-  const travelersVal = parseInt(document.getElementById('homeTravelers')?.value || '2', 10);
-  const travelers = Number.isNaN(travelersVal) ? 2 : Math.max(1, travelersVal);
+  const travelers = clampTravelersCount(document.getElementById('homeTravelers')?.value, 2);
 
   return { days, travelers, budgetCap: null, startVal, endVal, isDateOrderValid };
 }
@@ -3018,6 +3073,47 @@ function nudgeFloatingPanelClearOfRightDrawer() {
   }
 }
 
+let isDrawerFullscreen = false;
+
+function setDrawerFullscreenState(expanded) {
+  isDrawerFullscreen = Boolean(expanded);
+  const drawer = document.getElementById('itineraryDrawer');
+  const expandBtn = document.getElementById('drawerExpandBtn');
+  const expandIcon = document.getElementById('drawerExpandIcon');
+  const floatingRoot = document.getElementById('floatingAiRoot');
+
+  if (drawer) {
+    drawer.classList.toggle('max-w-xl', !isDrawerFullscreen);
+    drawer.classList.toggle('max-w-none', isDrawerFullscreen);
+    drawer.classList.toggle('drawer-fullscreen', isDrawerFullscreen);
+    drawer.classList.toggle('z-[57]', isDrawerFullscreen);
+    drawer.classList.toggle('z-50', !isDrawerFullscreen);
+  }
+  if (expandBtn) {
+    expandBtn.setAttribute('aria-pressed', String(isDrawerFullscreen));
+    expandBtn.setAttribute('aria-label', isDrawerFullscreen ? 'Restore sidebar size' : 'Expand to full screen');
+    expandBtn.title = isDrawerFullscreen ? 'Restore sidebar size' : 'Expand to full screen';
+  }
+  if (expandIcon) {
+    expandIcon.className = isDrawerFullscreen
+      ? 'fa-solid fa-compress text-xs'
+      : 'fa-solid fa-expand text-xs';
+  }
+  if (floatingRoot && drawer && !drawer.classList.contains('translate-x-full')) {
+    if (isDrawerFullscreen) {
+      floatingRoot.classList.add('pointer-events-none', 'opacity-0');
+    } else {
+      floatingRoot.classList.remove('pointer-events-none', 'opacity-0');
+      floatingRoot.style.right = window.innerWidth > 768 ? '600px' : '24px';
+    }
+  }
+}
+
+function toggleDrawerFullscreen(forceExpanded) {
+  const next = typeof forceExpanded === 'boolean' ? forceExpanded : !isDrawerFullscreen;
+  setDrawerFullscreenState(next);
+}
+
 function openItineraryDrawer(key, terrainCityKey, initialTab = 'all') {
   activeDrawerTripKey = key || `${activeOriginKey || 'origin'}->${activeDestKey || 'manali'}`;
   activeInspectorTab = initialTab || 'all';
@@ -3065,20 +3161,24 @@ function openItineraryDrawer(key, terrainCityKey, initialTab = 'all') {
     };
   }
 
+  setDrawerFullscreenState(false);
   document.getElementById('itineraryDrawerBackdrop')?.classList.remove('hidden');
   document.getElementById('itineraryDrawer')?.classList.remove('translate-x-full');
   const floatingRoot = document.getElementById('floatingAiRoot');
   if (floatingRoot && window.innerWidth > 768) {
+    floatingRoot.classList.remove('pointer-events-none', 'opacity-0');
     floatingRoot.style.right = '600px';
   }
   nudgeFloatingPanelClearOfRightDrawer();
 }
 
 function closeItineraryDrawer() {
+  setDrawerFullscreenState(false);
   document.getElementById('itineraryDrawerBackdrop')?.classList.add('hidden');
   document.getElementById('itineraryDrawer')?.classList.add('translate-x-full');
   const floatingRoot = document.getElementById('floatingAiRoot');
   if (floatingRoot) {
+    floatingRoot.classList.remove('pointer-events-none', 'opacity-0');
     floatingRoot.style.right = '24px';
   }
 }
@@ -3581,7 +3681,7 @@ async function applyAiTripToWorkspace(tripObj, openSidebar = false) {
 
   const inputs = getActivePlannerInputs();
   const days = Math.min(30, Math.max(1, Number(tripObj.days) || inputs.days || 3));
-  const travelers = Math.max(1, Number(tripObj.travelers) || inputs.travelers || 2);
+  const travelers = clampTravelersCount(tripObj.travelers || inputs.travelers, 2);
 
   const startEl = document.getElementById('homeStartDate');
   const endEl = document.getElementById('homeEndDate');
@@ -3599,17 +3699,7 @@ async function applyAiTripToWorkspace(tripObj, openSidebar = false) {
     document.getElementById('homeDateError')?.classList.add('hidden');
   }
 
-  const travEl = document.getElementById('homeTravelers');
-  if (travEl && travelers >= 1) {
-    const strVal = String(travelers);
-    if (!Array.from(travEl.options).some((o) => o.value === strVal)) {
-      const opt = document.createElement('option');
-      opt.value = strVal;
-      opt.textContent = `${travelers} ${travelers === 1 ? 'Solo' : 'People'}`;
-      travEl.appendChild(opt);
-    }
-    travEl.value = strVal;
-  }
+  setHomeTravelersValue(travelers);
 
   const routeKey = `${fromKey}->${toKey}`;
   if (tripObj.activeMode && ['hybrid', 'train', 'bus', 'flight', 'car'].includes(String(tripObj.activeMode).toLowerCase())) {
@@ -4066,14 +4156,14 @@ function createTripCardInMyTrips({ tripId, fromKey, toKey, days, travelers, budg
           </div>
         </div>
         <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-          <div class="flex items-center justify-between">
-            <div>
+          <div class="flex items-center justify-between gap-2 min-w-0">
+            <div class="min-w-0">
               <div class="text-[10px] text-slate-400 font-semibold uppercase">AI Estimate • Your Plan</div>
-              <div class="trip-card-cost-line text-base font-extrabold text-slate-900">${getTripCardCostSubHtml(resolvedAiCost, resolvedPlannedBudget)}</div>
+              <div class="trip-card-cost-line text-sm sm:text-base font-extrabold text-slate-900 break-words">${getTripCardCostSubHtml(resolvedAiCost, resolvedPlannedBudget)}</div>
             </div>
-            <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">${skipDbSync ? 'Vault Synced' : '4/4 Agents Ready'}</span>
+            <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg shrink-0">${skipDbSync ? 'Vault Synced' : '4/4 Agents Ready'}</span>
           </div>
-          <div class="flex gap-1.5">
+          <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="openItineraryDrawer('${routeKey}', '${toKey}', 'all')" class="flex-1 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">Full Details</button>
             <button type="button" onclick="toggleCompleteTrip('${routeKey}')" class="${completeBtnClass}" title="${isCompleted ? 'Completed ✓ (Click to mark Upcoming)' : 'Mark Trip Completed'}"><i class="${isCompleted ? 'fa-solid' : 'fa-regular'} fa-circle-check"></i></button>
             <button type="button" onclick="openManageBookingModal('${routeKey}', '${escapeHTML(routeTitle)}')" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" title="Trip &amp; Booking Tracker"><i class="fa-solid fa-ticket"></i></button>
@@ -4274,7 +4364,55 @@ async function handlePlanMyTrip() {
   }
 }
 
-function downloadTripFile(key, title) {
+async function exportHtmlReportAsPdf(htmlMarkup, filename, fallbackTitle) {
+  if (typeof window.html2pdf === 'function') {
+    const container = document.createElement('div');
+    container.style.cssText =
+      'width:700px;margin:0 auto;padding:8px;background:#ffffff;color:#0f172a;font-family:"Plus Jakarta Sans",Inter,-apple-system,Segoe UI,sans-serif;box-sizing:border-box;';
+    container.innerHTML = htmlMarkup;
+
+    try {
+      const pdfPromise = window
+        .html2pdf()
+        .set({
+          margin: [8, 8, 10, 8],
+          filename,
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            scrollX: 0,
+            scrollY: 0,
+            logging: false,
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['css', 'legacy'], avoid: ['.pdf-avoid-break'] },
+        })
+        .from(container)
+        .save();
+
+      await Promise.race([
+        pdfPromise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('PDF timeout')), 15000)),
+      ]);
+      return true;
+    } finally {
+      document.querySelectorAll('.html2pdf__overlay').forEach((el) => el.remove());
+    }
+  }
+
+  const win = window.open('', '_blank', 'width=820,height=920');
+  if (!win) {
+    showToast('Unable to open PDF generator — please allow popups or check network.');
+    return false;
+  }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHTML(fallbackTitle || filename)}</title><style>*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-sizing:border-box;}body{margin:0;padding:18px;background:#fff;font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;}</style></head><body>${htmlMarkup}<script>window.onload=function(){window.focus();window.print();};</script></body></html>`);
+  win.document.close();
+  return true;
+}
+
+async function downloadTripFile(key, title) {
   const data =
     customTripDetails[key] ||
     buildRichTripDetails(activeOriginKey, key && CITY_CATALOG[key] ? key : activeDestKey || 'manali', getActivePlannerInputs().days, 2, 30000);
@@ -4282,64 +4420,180 @@ function downloadTripFile(key, title) {
   const heading = title || `${data.from?.name || 'Origin'} → ${data.to?.name || 'Destination'}`;
   const bookingInfo = managedTripBookings[key];
   const tr = data.transport || {};
+  const destKey = data.to?.key || activeDestKey;
+  const w = data.weather || (destKey ? CITY_WEATHER_CACHE[destKey] : null);
   const aiBd = getAiCostBreakdownForTrip(data);
   const customBd = data.customBudget || aiBd;
   const { aiTotal, customTotal } = computeBudgetSummaryTotals(aiBd, customBd);
-  const lines = [
-    `================================================`,
-    `  TripPlanner 3D — Multi-Agent AI Trip Report`,
-    `  Route: ${heading}`,
-    `================================================`,
-    '',
-    `--- Budget & Category Spend Split ---`,
-    `AI Estimated Total   : ${formatINR(aiTotal)}`,
-    `Your Planned Budget  : ${formatINR(customTotal)}`,
-    ...BUDGET_CATEGORIES.map((c) => `* ${c.label.padEnd(23)}: AI ${formatINR(aiBd[c.key] || 0)} | Your Limit ${formatINR(customBd[c.key] || 0)}`),
-    '',
-    `--- Transport Options ---`,
-    ...(data.hybridRoute?.recommended && Array.isArray(data.hybridRoute.legs)
-      ? [
-          `Hybrid : ${data.hybridRoute.summary} (${data.hybridRoute.totalDuration}) - ${formatINR(data.hybridRoute.totalCostPerPerson || 0)}/person`,
-          ...data.hybridRoute.legs.map((l, i) => `   Leg ${i + 1}: ${l.from} -> ${l.to} [${l.mode.toUpperCase()}] | ${l.duration} | ${l.priceRange} (${l.note})`),
-        ]
-      : []),
-    `Train  : ${tr.train?.duration || '-'} | ${tr.train?.priceRange || '-'} (${tr.train?.bestOption || ''})`,
-    `Flight : ${tr.flight?.duration || '-'} | ${tr.flight?.priceRange || '-'} (${tr.flight?.bestOption || ''})`,
-    `Bus    : ${tr.bus?.duration || '-'} | ${tr.bus?.priceRange || '-'} (${tr.bus?.bestOption || ''})`,
-    '',
-    `--- Available Hotels ---`,
-    ...(data.hotels || []).map((h) => `* ${h.name} [${h.tier}] - ${formatINR(h.pricePerNight)}/night (${h.area})`),
-    '',
-    `--- Must-Visit Places ---`,
-    ...(data.places || []).map((p, idx) => `${idx + 1}. ${p.name} (${p.bestTime}) - ${p.tip}`),
-    '',
-  ];
+  const diffBd = aiTotal - customTotal;
+  const dayColors = ['#4f46e5', '#0891b2', '#059669', '#d97706', '#db2777'];
+  const daySoftBg = ['#eef2ff', '#ecfeff', '#ecfdf5', '#fffbeb', '#fdf2f8'];
 
-  if (bookingInfo) {
-    lines.push(`Selected Transport : ${bookingInfo.transport}`);
-    lines.push(`Selected Stay      : ${bookingInfo.hotel}`);
-    lines.push(`Status             : ${bookingInfo.status.toUpperCase()}`);
-    lines.push('');
-  }
+  const weatherBannerHtml = w
+    ? `<div class="pdf-avoid-break" style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#ecfeff 0%,#eef2ff 100%);border:1px solid #bae6fd;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#0f172a;">Weather Snapshot • ${escapeHTML(w.city || data.to?.name || '')}</div>
+            <div style="font-size:11px;font-weight:700;color:#0284c7;margin-top:2px;">${escapeHTML(String(w.tempC))}°C • ${escapeHTML(w.condition || '')} • Tip: ${escapeHTML(w.tip || 'Comfortable sightseeing weather.')}</div>
+          </div>
+          <div style="text-align:right;font-size:10px;font-weight:700;color:#475569;white-space:nowrap;">
+            Humidity ${escapeHTML(String(w.humidity))}%<br/>Wind ${escapeHTML(String(w.windKmh))} km/h
+          </div>
+        </div>
+      </div>`
+    : '';
 
-  lines.push('--- Day-by-Day Schedule ---');
-  (data.itinerary || []).forEach((d) => {
-    lines.push(`${d.d}: ${d.t}`);
-    lines.push(`   ${d.desc}`);
-    lines.push('');
-  });
+  const hybridHtml =
+    data.hybridRoute?.recommended && Array.isArray(data.hybridRoute.legs) && data.hybridRoute.legs.length >= 2
+      ? `<div style="margin-bottom:10px;padding:10px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fcd34d;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:800;color:#92400e;">Smart Hybrid Multi-Leg Route</span>
+            <span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:#f59e0b;color:#0f172a;">${escapeHTML(data.hybridRoute.totalDuration || '')} • ${formatINR(data.hybridRoute.totalCostPerPerson || 0)}/person</span>
+          </div>
+          <div style="font-size:10px;color:#78350f;font-weight:600;margin-bottom:6px;">${escapeHTML(data.hybridRoute.summary || '')}</div>
+          ${data.hybridRoute.legs
+            .map(
+              (l, i) => `<div style="display:flex;justify-content:space-between;padding:5px 8px;border-radius:7px;background:#ffffff;border:1px solid #fde68a;margin-top:4px;font-size:10px;">
+                <span><strong>Leg ${i + 1} [${escapeHTML(String(l.mode || '').toUpperCase())}]:</strong> ${escapeHTML(l.from)} → ${escapeHTML(l.to)} (${escapeHTML(l.note || '')})</span>
+                <span style="font-weight:800;color:#0369a1;white-space:nowrap;margin-left:8px;">${escapeHTML(l.duration || '')} • ${escapeHTML(l.priceRange || '')}</span>
+              </div>`
+            )
+            .join('')}
+        </div>`
+      : '';
 
-  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const bookingHtml = bookingInfo
+    ? `<div class="pdf-avoid-break" style="margin-bottom:14px;padding:11px 14px;border-radius:12px;background:#ecfdf5;border:1px solid #6ee7b7;">
+        <div style="font-size:11px;font-weight:800;color:#065f46;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;">Selected Booking Status • ${escapeHTML(String(bookingInfo.status || 'upcoming').toUpperCase())}</div>
+        <div style="font-size:11px;color:#064e3b;"><strong>Transport:</strong> ${escapeHTML(bookingInfo.transport || '-')} &nbsp;|&nbsp; <strong>Stay:</strong> ${escapeHTML(bookingInfo.hotel || '-')}</div>
+      </div>`
+    : '';
+
+  const htmlReport = `
+    <div style="width:100%;font-family:'Plus Jakarta Sans',Inter,-apple-system,Segoe UI,sans-serif;color:#0f172a;background:#ffffff;box-sizing:border-box;">
+      <!-- Vibrant Gradient Header Banner -->
+      <div class="pdf-avoid-break" style="padding:20px 22px;border-radius:16px;background:linear-gradient(135deg,#0f172a 0%,#312e81 52%,#0891b2 100%);color:#ffffff;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+          <div>
+            <div style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(34,211,238,0.22);border:1px solid rgba(103,232,249,0.45);color:#a5f3fc;font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:7px;">TripPlanner 3D • Multi-Agent Blueprint</div>
+            <h1 style="margin:0;font-size:21px;font-weight:800;line-height:1.2;color:#ffffff;">${escapeHTML(heading)}</h1>
+            <p style="margin:6px 0 0;font-size:11px;color:#e0f2fe;">${Number(data.days || 4)} Days • ${Number(data.travelers || 2)} ${Number(data.travelers || 2) === 1 ? 'Traveler' : 'Travelers'}${data.distanceKm ? ` • ~${Number(data.distanceKm).toLocaleString('en-IN')} km` : ''}</p>
+          </div>
+          <div style="text-align:right;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.22);padding:8px 12px;border-radius:12px;">
+            <div style="font-size:9px;color:#bae6fd;text-transform:uppercase;font-weight:700;">Your Planned Budget</div>
+            <div style="font-size:17px;font-weight:800;color:#ffffff;margin-top:2px;">${formatINR(customTotal)}</div>
+          </div>
+        </div>
+      </div>
+
+      ${weatherBannerHtml}
+      ${bookingHtml}
+
+      <!-- 7-Category Budget & Spend Split -->
+      <div class="pdf-avoid-break" style="margin-bottom:14px;padding:14px;border-radius:14px;border:1px solid #c7d2fe;background:#f8fafc;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:800;color:#3730a3;text-transform:uppercase;letter-spacing:0.04em;">Budget &amp; 7-Category Spend Split</div>
+          <span style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:${diffBd >= 0 ? '#d1fae5' : '#fef3c7'};color:${diffBd >= 0 ? '#065f46' : '#92400e'};">
+            AI Est: ${formatINR(aiTotal)} • ${diffBd >= 0 ? `Saving ${formatINR(diffBd)}` : `Over by ${formatINR(Math.abs(diffBd))}`}
+          </span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+          ${BUDGET_CATEGORIES.map(
+            (c) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-radius:8px;background:#ffffff;border:1px solid #e2e8f0;font-size:10px;">
+              <span style="font-weight:700;color:#334155;">${escapeHTML(c.label)}</span>
+              <span style="font-weight:800;color:#4f46e5;">${formatINR(customBd[c.key] || 0)} <span style="font-weight:600;color:#64748b;font-size:9px;">(AI ${formatINR(aiBd[c.key] || 0)})</span></span>
+            </div>`
+          ).join('')}
+        </div>
+      </div>
+
+      <!-- Transport Options -->
+      <div class="pdf-avoid-break" style="margin-bottom:14px;padding:14px;border-radius:14px;border:1px solid #bae6fd;background:#f0f9ff;">
+        <div style="font-size:12px;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:9px;">Transport Time &amp; Fare Comparison</div>
+        ${hybridHtml}
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+          ${[
+            { title: 'Train', bg: '#eef2ff', border: '#c7d2fe', color: '#4338ca', info: tr.train },
+            { title: 'Flight', bg: '#ecfeff', border: '#a5f3fc', color: '#0e7490', info: tr.flight },
+            { title: 'Bus', bg: '#ecfdf5', border: '#a7f3d0', color: '#047857', info: tr.bus },
+          ]
+            .map(
+              (m) => `<div style="padding:9px 10px;border-radius:10px;background:${m.bg};border:1px solid ${m.border};">
+                <div style="font-size:11px;font-weight:800;color:${m.color};">${m.title}</div>
+                <div style="font-size:11px;font-weight:800;color:#0f172a;margin-top:3px;">${escapeHTML(m.info?.duration || '-')}</div>
+                <div style="font-size:10px;font-weight:700;color:${m.color};margin-top:2px;">${escapeHTML(m.info?.priceRange || '-')}</div>
+                <div style="font-size:9px;color:#475569;margin-top:3px;line-height:1.3;">${escapeHTML(m.info?.bestOption || '')}</div>
+              </div>`
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <!-- Hotels & Must-Visit Places -->
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px;">
+        <div class="pdf-avoid-break" style="padding:12px;border-radius:14px;border:1px solid #ddd6fe;background:#faf5ff;">
+          <div style="font-size:11px;font-weight:800;color:#6d28d9;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">Available Hotels</div>
+          ${(data.hotels || [])
+            .map(
+              (h) => `<div style="padding:7px 9px;border-radius:9px;background:#ffffff;border:1px solid #ede9fe;margin-bottom:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span style="font-size:10px;font-weight:800;color:#0f172a;">${escapeHTML(h.name)}</span>
+                  <span style="font-size:9px;font-weight:800;padding:1px 6px;border-radius:999px;background:#ede9fe;color:#5b21b6;">${escapeHTML(h.tier || 'Stay')}</span>
+                </div>
+                <div style="font-size:9px;color:#475569;margin-top:2px;">${escapeHTML(h.area || '')}${h.rating ? ` • ★ ${escapeHTML(String(h.rating))}` : ''}</div>
+                <div style="font-size:10px;font-weight:800;color:#059669;margin-top:2px;">${formatINR(h.pricePerNight || 0)}/night</div>
+              </div>`
+            )
+            .join('')}
+        </div>
+        <div class="pdf-avoid-break" style="padding:12px;border-radius:14px;border:1px solid #fbcfe8;background:#fdf2f8;">
+          <div style="font-size:11px;font-weight:800;color:#be185d;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">Must-Visit Places</div>
+          ${(data.places || [])
+            .map(
+              (p, idx) => `<div style="padding:7px 9px;border-radius:9px;background:#ffffff;border:1px solid #fce7f3;margin-bottom:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span style="font-size:10px;font-weight:800;color:#0f172a;">${idx + 1}. ${escapeHTML(p.name)}</span>
+                  <span style="font-size:9px;font-weight:700;color:#be185d;">${escapeHTML(p.bestTime || '')}</span>
+                </div>
+                <div style="font-size:9px;color:#475569;margin-top:2px;line-height:1.35;">${escapeHTML(p.tip || '')}</div>
+              </div>`
+            )
+            .join('')}
+        </div>
+      </div>
+
+      <!-- Colorful Day-by-Day Itinerary Timeline -->
+      <div style="padding:14px;border-radius:14px;border:1px solid #cbd5e1;background:#ffffff;">
+        <div style="font-size:12px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">Day-by-Day Travel Schedule</div>
+        ${(data.itinerary || [])
+          .map((d, idx) => {
+            const accent = dayColors[idx % dayColors.length];
+            const soft = daySoftBg[idx % daySoftBg.length];
+            return `<div class="pdf-avoid-break" style="display:flex;gap:10px;padding:9px 11px;border-radius:10px;background:${soft};border-left:4px solid ${accent};margin-bottom:8px;">
+              <div style="min-width:22px;height:22px;border-radius:999px;background:${accent};color:#ffffff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${idx + 1}</div>
+              <div>
+                <div style="font-size:11px;font-weight:800;color:${accent};">${escapeHTML(d.d)} — <span style="color:#0f172a;">${escapeHTML(d.t)}</span></div>
+                <div style="font-size:10px;color:#334155;margin-top:3px;line-height:1.45;">${escapeHTML(d.desc)}</div>
+              </div>
+            </div>`;
+          })
+          .join('')}
+      </div>
+
+      <div style="margin-top:12px;text-align:center;font-size:9px;color:#64748b;">
+        Generated by <strong>TripPlanner 3D</strong> • Multi-Agent Travel Blueprint
+      </div>
+    </div>`;
+
   const slug = heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  a.href = url;
-  a.download = `${slug || 'trip-itinerary'}.txt`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast(`Downloaded ${a.download}!`);
+  const filename = `${slug || 'trip-itinerary'}.pdf`;
+  showToast('Generating colorful PDF itinerary...');
+  try {
+    const ok = await exportHtmlReportAsPdf(htmlReport, filename, `${heading} — TripPlanner 3D`);
+    if (ok) showToast(`Downloaded ${filename}!`);
+  } catch {
+    showToast('Could not generate PDF cleanly — please try again.');
+  }
 }
 
 function downloadActiveItinerary() {
@@ -4402,7 +4656,18 @@ function refreshTripCounts() {
   const completedEl = document.getElementById('completedTripsCount');
   if (completedEl) completedEl.innerText = completedCount;
   const savedBudgetEl = document.getElementById('savedBudgetTotal');
-  if (savedBudgetEl) savedBudgetEl.innerText = formatINR(savedBudget);
+  if (savedBudgetEl) {
+    const formatted = formatINR(savedBudget);
+    savedBudgetEl.innerText = formatted;
+    savedBudgetEl.title = formatted;
+    if (formatted.length >= 10) {
+      savedBudgetEl.className = 'text-xs sm:text-xl lg:text-2xl font-extrabold text-slate-900 leading-tight tabular-nums break-words';
+    } else if (formatted.length >= 7) {
+      savedBudgetEl.className = 'text-sm sm:text-xl lg:text-2xl font-extrabold text-slate-900 leading-tight tabular-nums break-words';
+    } else {
+      savedBudgetEl.className = 'text-lg sm:text-2xl font-extrabold text-slate-900 leading-tight tabular-nums break-words';
+    }
+  }
 
   const heading = document.getElementById('tripsSectionHeading');
   if (heading) heading.classList.toggle('hidden', allCards.length === 0);
@@ -4696,13 +4961,13 @@ function renderSavedPlanCard(planKey, planObj) {
           <p class="text-xs text-slate-200">${Number(planObj.days || 4)} Days • ${Number(planObj.travelers || 2)} People</p>
         </div>
       </div>
-      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div class="flex items-center justify-between">
-          <div>
+      <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Approx. Estimate vs Target</div>
-            <div id="savedPrice_${escapeHTML(planKey)}" class="text-lg font-extrabold text-slate-900">${formatINR(planObj.budgetValue || 0)} <span class="text-xs font-medium ${withinBudget ? 'text-emerald-600' : 'text-amber-600'}">(Target ${formatINR(planObj.budgetCap || planObj.budgetValue || 0)})</span></div>
+            <div id="savedPrice_${escapeHTML(planKey)}" class="text-base sm:text-lg font-extrabold text-slate-900 break-words">${formatINR(planObj.budgetValue || 0)} <span class="text-xs font-medium ${withinBudget ? 'text-emerald-600' : 'text-amber-600'}">(Target ${formatINR(planObj.budgetCap || planObj.budgetValue || 0)})</span></div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold">${withinBudget ? 'Within Target' : 'Flexible Draft'}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold shrink-0 whitespace-nowrap">${withinBudget ? 'Within Target' : 'Flexible Draft'}</span>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
@@ -5099,18 +5364,7 @@ async function customizeSavedPlan(planKey) {
     document.getElementById('homeDateError')?.classList.add('hidden');
   }
 
-  const planTravelers = Math.max(1, Number(plan.travelers || plan.fullDetails?.travelers || 2));
-  const travEl = document.getElementById('homeTravelers');
-  if (travEl) {
-    const strV = String(planTravelers);
-    if (!Array.from(travEl.options).some((o) => o.value === strV)) {
-      const opt = document.createElement('option');
-      opt.value = strV;
-      opt.textContent = `${planTravelers} ${planTravelers === 1 ? 'Solo' : 'People'}`;
-      travEl.appendChild(opt);
-    }
-    travEl.value = strV;
-  }
+  const planTravelers = setHomeTravelersValue(plan.travelers || plan.fullDetails?.travelers || 2);
 
   const routeKey = `${activeOriginKey || 'origin'}->${activeDestKey}`;
   if (plan.fullDetails && Array.isArray(plan.fullDetails.itinerary) && plan.fullDetails.itinerary.length) {
@@ -5392,6 +5646,7 @@ function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
   if (!user) return;
 
   applyProfileToHeader(user.displayName);
+  updateHeaderProfileMenuState();
   updateFloatingAiWelcomeGreeting();
 
   const badgeEl = document.getElementById('privacyStatusLabel');
@@ -5430,7 +5685,7 @@ function applyUserSessionToUI(user, { hydrateTrips = false } = {}) {
       el.value = '';
       el.placeholder = 'Disabled in Zero-DB Private mode';
     } else {
-      el.placeholder = el.id === 'settingEmail' ? 'name@example.com' : '+91 98765 43210';
+      el.placeholder = el.id === 'settingEmail' ? 'name@example.com' : '+91 00000 00000';
     }
   });
   if (!isZeroDb) {
@@ -5655,6 +5910,16 @@ function hideWelcomeGate() {
   document.getElementById('welcomeGate')?.classList.add('hidden');
 }
 
+function normalizeMobile10Digits(raw) {
+  const text = String(raw || '').trim();
+  if (!text || /[a-zA-Z]/.test(text)) return '';
+  const digits = text.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+  if (digits.length === 10) return digits;
+  return '';
+}
+
 async function handleWelcomeSubmit(e) {
   e.preventDefault();
   const errBox = document.getElementById('welcomeErrorBox');
@@ -5663,6 +5928,13 @@ async function handleWelcomeSubmit(e) {
 
   const name = document.getElementById('welcomeNameInput')?.value.trim() || '';
   const mobile = document.getElementById('welcomeMobileInput')?.value.trim() || '';
+  if (!normalizeMobile10Digits(mobile)) {
+    if (errBox) {
+      errBox.innerText = 'Please enter a valid 10-digit mobile number (e.g. 00000 00000 or +91 00000 00000).';
+      errBox.classList.remove('hidden');
+    }
+    return;
+  }
   const password = document.getElementById('welcomePasswordInput')?.value || '';
   const homeCity = document.getElementById('welcomeCityInput')?.value.trim() || '';
   const email = document.getElementById('welcomeEmailInput')?.value.trim() || '';
@@ -5892,12 +6164,62 @@ function applyProfileToHeader(name) {
   const headerAvatar = document.getElementById('headerProfileAvatar');
   if (headerName) headerName.innerText = cleanName;
   if (headerAvatar) headerAvatar.innerText = initials;
+  updateHeaderProfileMenuState();
+}
+
+function updateHeaderProfileMenuState() {
+  const isSignedIn = currentUserSession?.mode === 'db';
+  const menuName = document.getElementById('headerProfileMenuName');
+  const menuRole = document.getElementById('headerProfileMenuRole');
+  const authBtn = document.getElementById('headerProfileAuthBtn');
+  const authIcon = document.getElementById('headerProfileAuthIcon');
+  const authLabel = document.getElementById('headerProfileAuthLabel');
+
+  if (menuName) menuName.innerText = currentUserSession?.displayName || 'Guest Traveler';
+  if (menuRole) menuRole.innerText = isSignedIn ? 'AES-256 Vault Account' : 'Private Guest Mode';
+
+  if (authBtn && authIcon && authLabel) {
+    if (isSignedIn) {
+      authBtn.className = 'w-full px-3 py-2 rounded-xl hover:bg-rose-50 text-left text-xs font-bold text-rose-600 flex items-center gap-2.5 transition mt-0.5';
+      authIcon.className = 'fa-solid fa-right-from-bracket w-4 text-center';
+      authLabel.innerText = 'Log Out';
+    } else {
+      authBtn.className = 'w-full px-3 py-2 rounded-xl hover:bg-indigo-50 text-left text-xs font-bold text-indigo-700 flex items-center gap-2.5 transition mt-0.5';
+      authIcon.className = 'fa-solid fa-right-to-bracket w-4 text-center';
+      authLabel.innerText = 'Sign In';
+    }
+  }
+}
+
+function toggleHeaderProfileMenu(forceOpen) {
+  const menu = document.getElementById('headerProfileMenu');
+  const btn = document.getElementById('headerProfileBtn');
+  const chev = document.getElementById('headerProfileChevron');
+  if (!menu || !btn) return;
+  updateHeaderProfileMenuState();
+  const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
+  menu.classList.toggle('hidden', !nextOpen);
+  btn.setAttribute('aria-expanded', String(nextOpen));
+  if (chev) chev.classList.toggle('rotate-180', nextOpen);
+}
+
+function handleHeaderProfileAuthAction() {
+  toggleHeaderProfileMenu(false);
+  if (currentUserSession?.mode === 'db') {
+    logoutTripSession();
+  } else {
+    openWelcomeGateDirectly('login');
+  }
 }
 
 async function saveAllSettings() {
   const displayName = document.getElementById('settingName')?.value.trim() || currentUserSession?.displayName || 'Traveler';
   const email = document.getElementById('settingEmail')?.value.trim() || '';
   const mobile = document.getElementById('settingPhone')?.value.trim() || '';
+  if (mobile && !isZeroDbSession() && !normalizeMobile10Digits(mobile)) {
+    showToast('Please enter a valid 10-digit mobile number.');
+    return;
+  }
   const homeCity = document.getElementById('settingHomeCity')?.value.trim() || '';
   const travelStyle = document.getElementById('settingTravelStyle')?.value || 'Balanced Explorer';
   const saveTripsToDb = Boolean(document.getElementById('settingSaveTripsToggle')?.checked);
@@ -6612,7 +6934,7 @@ function showLatestPaymentReceipt() {
   renderPaymentReceiptView(rec);
 }
 
-function downloadLatestPaymentReceipt() {
+async function downloadLatestPaymentReceipt() {
   const sub = currentUserSession?.subscription;
   const hist = sub?.paymentHistory?.[0];
   const rec = latestPaymentReceipt || {
@@ -6625,25 +6947,69 @@ function downloadLatestPaymentReceipt() {
     paidAt: sub?.activatedAt || hist?.paidAt || new Date().toISOString(),
     expiresAt: sub?.expiresAt || '',
   };
-  const lines = [
-    'TripPlanner 3D — Verified Subscription Receipt',
-    '================================================',
-    `Account Holder : ${currentUserSession?.displayName || 'Traveler'}`,
-    `Plan           : ${rec.planLabel}`,
-    `Amount Paid    : INR ${rec.amountInr}`,
-    `Order ID       : ${rec.orderId}`,
-    `Payment Ref    : ${rec.paymentIdMasked || rec.paymentId}`,
-    `Gateway/Method : ${rec.gateway} (${rec.method})`,
-    `Paid At        : ${rec.paidAt}`,
-    `Valid Until    : ${rec.expiresAt}`,
-  ].join('\n');
-  const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `TripPlanner-Receipt-${rec.orderId || 'PRO'}.txt`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-  showToast('Payment receipt downloaded!');
+
+  const receiptHtml = `
+    <div style="width:100%;font-family:'Plus Jakarta Sans',Inter,-apple-system,Segoe UI,sans-serif;color:#0f172a;background:#ffffff;box-sizing:border-box;">
+      <div class="pdf-avoid-break" style="padding:22px 24px;border-radius:16px;background:linear-gradient(135deg,#0f172a 0%,#4f46e5 55%,#06b6d4 100%);color:#ffffff;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(16,185,129,0.24);border:1px solid rgba(110,231,183,0.5);color:#a7f3d0;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:7px;">Verified Payment Receipt</div>
+            <h1 style="margin:0;font-size:21px;font-weight:800;color:#ffffff;">TripPlanner 3D Membership</h1>
+            <p style="margin:4px 0 0;font-size:11px;color:#e0f2fe;">Official Server-Signed Pro Unlock Confirmation</p>
+          </div>
+          <div style="text-align:right;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25);padding:10px 14px;border-radius:12px;">
+            <div style="font-size:9px;color:#bae6fd;text-transform:uppercase;font-weight:700;">Amount Paid</div>
+            <div style="font-size:20px;font-weight:800;color:#ffffff;margin-top:2px;">₹${escapeHTML(String(rec.amountInr || 99))} INR</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pdf-avoid-break" style="padding:18px 20px;border-radius:14px;border:1px solid #cbd5e1;background:#f8fafc;">
+        <div style="font-size:12px;font-weight:800;color:#3730a3;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Transaction Details</div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:11px;">
+          <div style="padding:10px 12px;border-radius:10px;background:#ffffff;border:1px solid #e2e8f0;">
+            <div style="color:#64748b;font-size:10px;font-weight:700;">Account Holder</div>
+            <div style="color:#0f172a;font-weight:800;margin-top:3px;">${escapeHTML(currentUserSession?.displayName || 'Traveler')}</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:10px;background:#ffffff;border:1px solid #e2e8f0;">
+            <div style="color:#64748b;font-size:10px;font-weight:700;">Membership Plan</div>
+            <div style="color:#4f46e5;font-weight:800;margin-top:3px;">${escapeHTML(rec.planLabel || 'Pro 3D Voyager')}</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:10px;background:#ffffff;border:1px solid #e2e8f0;">
+            <div style="color:#64748b;font-size:10px;font-weight:700;">Order ID</div>
+            <div style="color:#0f172a;font-weight:800;margin-top:3px;font-family:monospace;">${escapeHTML(String(rec.orderId || '-'))}</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:10px;background:#ffffff;border:1px solid #e2e8f0;">
+            <div style="color:#64748b;font-size:10px;font-weight:700;">Payment Reference</div>
+            <div style="color:#0f172a;font-weight:800;margin-top:3px;font-family:monospace;">${escapeHTML(String(rec.paymentIdMasked || rec.paymentId || '-'))}</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:10px;background:#ffffff;border:1px solid #e2e8f0;">
+            <div style="color:#64748b;font-size:10px;font-weight:700;">Gateway / Method</div>
+            <div style="color:#059669;font-weight:800;margin-top:3px;">${escapeHTML(String(rec.gateway || 'sandbox'))} (${escapeHTML(String(rec.method || 'Verified'))})</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:10px;background:#ffffff;border:1px solid #e2e8f0;">
+            <div style="color:#64748b;font-size:10px;font-weight:700;">Valid Until</div>
+            <div style="color:#0f172a;font-weight:800;margin-top:3px;">${escapeHTML(rec.expiresAt ? new Date(rec.expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Active Pro')}</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:9px 12px;border-radius:9px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:10px;color:#065f46;font-weight:700;">
+          Paid Timestamp: ${escapeHTML(String(rec.paidAt || '-'))}
+        </div>
+      </div>
+
+      <div style="margin-top:14px;text-align:center;font-size:10px;color:#64748b;">
+        Thank you for upgrading to <strong>TripPlanner 3D Pro</strong>!
+      </div>
+    </div>`;
+
+  const filename = `TripPlanner-Receipt-${String(rec.orderId || 'PRO').replace(/[^a-zA-Z0-9_-]/g, '')}.pdf`;
+  showToast('Generating colorful PDF receipt...');
+  try {
+    const ok = await exportHtmlReportAsPdf(receiptHtml, filename, `Payment Receipt — ${rec.orderId || 'PRO'}`);
+    if (ok) showToast(`Payment receipt downloaded (${filename})!`);
+  } catch {
+    showToast('Could not generate PDF receipt — please try again.');
+  }
 }
 
 /* ==================== BOOTSTRAP ==================== */
@@ -6669,8 +7035,17 @@ window.addEventListener('tripplanner3d:ready', () => {
   syncActiveRouteTo3DGlobe();
 });
 
+document.addEventListener('click', (event) => {
+  const wrap = document.getElementById('headerProfileMenuWrap');
+  const menu = document.getElementById('headerProfileMenu');
+  if (wrap && menu && !menu.classList.contains('hidden') && !wrap.contains(event.target)) {
+    toggleHeaderProfileMenu(false);
+  }
+});
+
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
+    toggleHeaderProfileMenu(false);
     close3DTerrainModal();
     closeItineraryDrawer();
     closeCompareModal();

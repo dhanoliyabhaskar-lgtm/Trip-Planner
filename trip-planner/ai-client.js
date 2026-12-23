@@ -788,7 +788,7 @@ Respond ONLY with a single raw JSON object (no markdown fences) matching this ex
     "from": { "name": "Origin City Name", "lat": number, "lon": number },
     "to": { "name": "Destination City Name", "lat": number, "lon": number },
     "days": integer (1-30),
-    "travelers": integer (1-20),
+    "travelers": integer (1-999),
     "budgetCap": integer (INR),
     "estimatedTotal": integer (realistic total INR for all travelers),
     "costBreakdown": {

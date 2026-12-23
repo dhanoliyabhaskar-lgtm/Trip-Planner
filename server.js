@@ -1132,7 +1132,7 @@ const server = http.createServer(async (req, res) => {
       if (typeof body.mobile === 'string' && body.mobile.trim()) {
         const norm = privacy.normalizeMobile(body.mobile);
         if (!norm) {
-          sendJson(res, 400, { error: 'Please enter a valid 10–15 digit mobile number.' });
+          sendJson(res, 400, { error: 'Please enter a valid 10-digit mobile number.' });
           return;
         }
         const nextHash = privacy.blindHash(norm);
@@ -1245,7 +1245,7 @@ const server = http.createServer(async (req, res) => {
         toKey: String(body.toKey || ''),
         toName: String(body.toName || 'Destination').slice(0, 80),
         days: Number(body.days) || 3,
-        travelers: Number(body.travelers) || 2,
+        travelers: Math.min(999, Math.max(1, Math.round(Number(body.travelers) || 2))),
         budgetCap: Number(body.budgetCap) || 15000,
         estimatedTotal: Number(body.estimatedTotal) || 12000,
         dateRangeText: String(body.dateRangeText || '').slice(0, 60),
@@ -1337,7 +1337,7 @@ const server = http.createServer(async (req, res) => {
         fromKey: String(body.fromKey || '').slice(0, 64),
         destKey: String(body.destKey || '').slice(0, 64),
         days: Number(body.days) || 4,
-        travelers: Number(body.travelers) || 2,
+        travelers: Math.min(999, Math.max(1, Math.round(Number(body.travelers) || 2))),
         duration: String(body.duration || '').slice(0, 60),
         transport: String(body.transport || '').slice(0, 80),
         stay: String(body.stay || '').slice(0, 80),
