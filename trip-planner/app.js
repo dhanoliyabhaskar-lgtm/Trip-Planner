@@ -4720,7 +4720,7 @@ function renderSavedPlanCard(planKey, planObj) {
         </div>
         <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="convertSavedPlanToTrip('${escapeHTML(planKey)}')" class="btn-gradient flex-1 py-2.5 rounded-xl text-white text-xs font-bold">Convert to Trip</button>
-          <button type="button" onclick="customizeSavedPlan('${escapeHTML(planKey)}')" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">Customize with AI</button>
+          <button type="button" onclick="customizeSavedPlan('${escapeHTML(planKey)}')" class="px-4 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">Edit</button>
           <button type="button" aria-label="Remove saved plan" onclick="removeSavedCard(this)" class="px-3 py-2.5 rounded-xl border border-slate-200 text-rose-500 hover:bg-rose-50 text-xs transition"><i class="fa-regular fa-trash-can"></i></button>
         </div>
       </div>
@@ -5058,7 +5058,6 @@ async function resolveCityEntryForSavedPlan(rawKey, rawCityObj, fallbackName, co
 }
 
 async function customizeSavedPlan(planKey) {
-  if (!requireUserAiKey('Customize with AI')) return;
   const plan = savedPlanCatalog[planKey];
   if (!plan) return;
   activeEditingSavedPlanKey = planKey;

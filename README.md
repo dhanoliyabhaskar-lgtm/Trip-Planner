@@ -79,6 +79,20 @@ Trip-Planner/
 
 ---
 
+## Deploy Live on Render (`render.yaml`)
+
+1. Push your latest repository changes to GitHub (`Render` pulls directly from your GitHub repo).
+2. Leave **Root Directory** blank (repo root `.`) — **do not** set it to `trip-planner`, because `package.json` and `server.js` at the root automatically serve only the `trip-planner/` frontend while keeping `hotel-agent/` separate.
+3. Choose either option on [Render](https://dashboard.render.com):
+   - **Option A — Render Blueprint (Recommended):** Click **New → Blueprint**, select your `Trip-Planner` repository (uses `render.yaml`), and paste your MongoDB connection string (`mongodb+srv://...`) when prompted for **`MONGO_URI`**.
+   - **Option B — Manual Web Service:** Click **New → Web Service**, select `Trip-Planner`, keep **Root Directory** empty, set **Build Command** = `npm install`, **Start Command** = `npm start`, **Health Check Path** = `/api/health`, then open **Environment → Environment Variables** and add:
+     - `MONGO_URI` = your MongoDB Atlas connection URI (remember to allow `0.0.0.0/0` in MongoDB Atlas Network Access)
+     - `DATA_ENCRYPTION_KEY` = any random 64-hex or long secret string
+     - `SESSION_SECRET` = any random 64-hex or long secret string
+     - `ALLOW_SANDBOX_PAYMENTS` = `true` (if you want demo ₹99 / ₹999 Pro upgrades without live Razorpay keys)
+
+---
+
 ## Team & Contributions
 
 | Member | Role | Responsibilities |

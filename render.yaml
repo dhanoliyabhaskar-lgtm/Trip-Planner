@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: tripplanner-3d
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: ALLOW_SANDBOX_PAYMENTS
+        value: "true"
+      - key: MONGO_URI
+        sync: false
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true

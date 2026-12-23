@@ -8,7 +8,7 @@ const TripUser = require('./models/TripUser');
 const privacy = require('./lib/privacy');
 
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || (process.env.RENDER || process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
 const PUBLIC_DIR = path.resolve(__dirname, 'trip-planner');
 
 function loadEnvFile() {
@@ -37,12 +37,13 @@ function loadEnvFile() {
 
 loadEnvFile();
 
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/tripplanner';
+const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/tripplanner';
 let dbConnected = false;
 
 async function initMongoConnection() {
   try {
-    await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 4000 });
+    const isRemoteMongo = !/127\.0\.0\.1|localhost/i.test(MONGO_URI);
+    await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: isRemoteMongo ? 10000 : 4000 });
     dbConnected = mongoose.connection.readyState === 1;
     const safeMongoUri = MONGO_URI.replace(/\/\/([^:/@]+):([^@]+)@/, '//$1:****@');
     console.log(`MongoDB connected cleanly (collection: tripusers) -> ${safeMongoUri}`);
@@ -2019,7 +2020,8 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`TripPlanner local server running at http://localhost:${PORT}`);
+  const displayHost = HOST === '0.0.0.0' ? 'localhost' : HOST;
+  console.log(`TripPlanner local server running at http://${displayHost}:${PORT} (bound ${HOST})`);
   console.log(`Serving files from: ${PUBLIC_DIR}`);
-  console.log(`Health endpoint: http://localhost:${PORT}/api/health`);
+  console.log(`Health endpoint: http://${displayHost}:${PORT}/api/health`);
 });
