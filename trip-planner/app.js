@@ -3996,6 +3996,7 @@ function switchPage(pageId, settingsSubTab) {
 
   if (pageId === 'home') window.TripPlanner3D?.focusHero();
   if (pageId === 'settings' && settingsSubTab) switchSettingsTab(settingsSubTab);
+  if (pageId === 'help') requestAnimationFrame(updateFaqScrollHint);
 
   toggleMobileSidebar(false);
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -6378,116 +6379,337 @@ function renderSupportTickets() {
 }
 
 /* ==================== HELP & SUPPORT PAGE ==================== */
-function filterFAQCategory(category) {
-  const cat = category || 'all';
-  const resetBtn = document.getElementById('faqResetFilterBtn');
-  if (resetBtn) resetBtn.classList.toggle('hidden', cat === 'all');
+const HELP_FAQ_DATA = [
+  {
+    category: 'agents',
+    categoryLabel: 'AI Agents',
+    badgeClass: 'bg-indigo-50 text-indigo-700',
+    q: 'How do the 4 AI agents collaborate to build my trip?',
+    a: 'The Budget Agent sets your total INR ceiling first. Transport and Hotel Agents negotiate trains, flights, buses, or hybrid connections and stays within their budget share, while the Tourism Agent schedules optimized daily highlights.'
+  },
+  {
+    category: 'bookings',
+    categoryLabel: 'Bookings',
+    badgeClass: 'bg-blue-50 text-blue-700',
+    q: 'How do I book suggested trains, flights, buses, or hotels?',
+    a: 'Open any trip from Home or "My Trips" to inspect Transport & Stay options and partner booking links, or use the Trip & Booking Tracker on your trip card to record your chosen travel mode and stay.'
+  },
+  {
+    category: 'budget',
+    categoryLabel: 'Budget & Refunds',
+    badgeClass: 'bg-emerald-50 text-emerald-700',
+    q: 'How does the INR Budget Manager split and calculate my trip cost?',
+    a: 'Estimates split across 7 categories (Intercity Transport, Stay, Food, Local Cab, Sightseeing, Shopping, and Emergency Buffer). Open any trip Sidebar → Budget tab to adjust sliders live and recalculate totals.'
+  },
+  {
+    category: 'privacy',
+    categoryLabel: 'Account & Privacy',
+    badgeClass: 'bg-amber-50 text-amber-700',
+    q: 'What is the difference between Guest (Zero-DB) mode and Encrypted Vault mode?',
+    a: 'Guest (Zero-DB) keeps plans and tickets strictly inside your current browser tab session. Signed-in mode uses salted passwords and AES-256 encrypted email & BYOK API keys stored in your personal MongoDB vault.'
+  },
+  {
+    category: 'agents',
+    categoryLabel: 'AI Agents',
+    badgeClass: 'bg-indigo-50 text-indigo-700',
+    q: 'What happens if I have not added my own AI API Key yet?',
+    a: 'When planning a trip without a personal key, you can choose "Place Trip With AI" (opens the key box + direct "Don\'t have key? Create new one" Groq link) or "Continue Without AI" to use the built-in smart local engine.'
+  },
+  {
+    category: 'agents',
+    categoryLabel: 'AI Agents',
+    badgeClass: 'bg-indigo-50 text-indigo-700',
+    q: 'Which AI providers work and do AI calls stay on my browser?',
+    a: 'Yes! TripPlanner 3D runs AI requests directly from your browser using Bring-Your-Own-Key across 14+ providers including Groq, Gemini, OpenAI, Anthropic, OpenRouter, Mistral, DeepSeek, Together, Fireworks, Cerebras, and more.'
+  },
+  {
+    category: 'agents',
+    categoryLabel: 'AI Agents',
+    badgeClass: 'bg-indigo-50 text-indigo-700',
+    q: 'How do the 3D Earth Globe and 2-Step 3D Scene View work?',
+    a: 'The interactive 3D Globe highlights any origin and destination worldwide and resumes auto-spinning 10 seconds after you finish dragging. Click "3D Scene View" for Step 1 (animated transit route) and Step 2 (landmark & compact D1–D30 day beacons).'
+  },
+  {
+    category: 'bookings',
+    categoryLabel: 'Bookings',
+    badgeClass: 'bg-blue-50 text-blue-700',
+    q: 'Can I customize, reorder days, or expand my full trip plan?',
+    a: 'Yes! Click "Edit" on any saved plan or drag-and-drop (or use the up/down arrows) inside the Sidebar / Itinerary Drawer to reorder days, click the expand icon beside Close for full-screen view, and explore all budget tiers.'
+  },
+  {
+    category: 'bookings',
+    categoryLabel: 'Bookings',
+    badgeClass: 'bg-blue-50 text-blue-700',
+    q: 'Can I download a colorful PDF of my itinerary and payment receipt?',
+    a: 'Yes! Click "Download Itinerary PDF" or "Download PDF" on any trip to save a colorful formatted PDF itinerary, and click "Download PDF Receipt" after upgrading to Pro for an instant offline payment receipt.'
+  },
+  {
+    category: 'agents',
+    categoryLabel: 'AI Agents',
+    badgeClass: 'bg-indigo-50 text-indigo-700',
+    q: 'How does the draggable Floating AI Chat Orb work?',
+    a: 'Drag the glowing bottom-right AI orb anywhere on screen or click it to chat in English or Hinglish (e.g., "2-day Indore to Ujjain under 8000"). It auto-fills your Home trip inputs and gives direct "See Full Plan" and "3D Scene" shortcuts.'
+  },
+  {
+    category: 'bookings',
+    categoryLabel: 'Bookings',
+    badgeClass: 'bg-blue-50 text-blue-700',
+    q: 'How does hybrid multi-leg travel (e.g., Train + Bus) work?',
+    a: 'For destinations without direct airports or railheads—such as Indore → Nainital—the Transport Agent plans multi-leg hybrid routes (for example, Train to Delhi followed by Volvo Bus to Nainital) with stage-by-stage timing and fare estimates.'
+  },
+  {
+    category: 'budget',
+    categoryLabel: 'Budget & Refunds',
+    badgeClass: 'bg-emerald-50 text-emerald-700',
+    q: 'How can I compare budget tiers or lower my trip cost?',
+    a: 'Open "All Budget Tiers" on the Home dashboard or Sidebar → Budget tab to compare Backpacker, Standard, Comfort, and Luxury tiers side by side without guessing an upfront limit, then tune individual spend sliders.'
+  },
+  {
+    category: 'bookings',
+    categoryLabel: 'Bookings',
+    badgeClass: 'bg-blue-50 text-blue-700',
+    q: 'Can I cancel, restore, or mark a planned trip as Completed?',
+    a: 'In "My Trips", open the Trip & Booking Tracker (ticket icon) on any card to update your transport or stay status, cancel/restore a trip, or manually mark it Completed. Past trips with travel & stay details auto-complete too.'
+  },
+  {
+    category: 'budget',
+    categoryLabel: 'Budget & Refunds',
+    badgeClass: 'bg-emerald-50 text-emerald-700',
+    q: 'How do Pro Membership pricing and upgrades work?',
+    a: 'Pro Membership is available at ₹99/month or ₹999/year via Go Premium → Upgrade in the left sidebar. Once active, your sidebar card updates to Pro Active and lets you download your colorful PDF receipt anytime.'
+  },
+  {
+    category: 'bookings',
+    categoryLabel: 'Bookings',
+    badgeClass: 'bg-blue-50 text-blue-700',
+    q: 'What if a suggested train shows RAC or Waitlist (RLWL/PQWL)?',
+    a: 'RAC lets you board with a shared berth, while RLWL/PQWL only confirms on earlier cancellations. If your departure date is near, switch to the alternate bus, flight, or hybrid route shown in Transport Details.'
+  },
+  {
+    category: 'privacy',
+    categoryLabel: 'Account & Privacy',
+    badgeClass: 'bg-amber-50 text-amber-700',
+    q: 'Is it safe to save my personal AI API key inside Profile Settings?',
+    a: 'Yes. API calls run directly from your browser, and when signed in your personal key is AES-256 encrypted before saving to MongoDB. In Guest (Zero-DB) mode it stays in memory only—avoid saving keys on shared public devices.'
+  },
+  {
+    category: 'budget',
+    categoryLabel: 'Budget & Refunds',
+    badgeClass: 'bg-emerald-50 text-emerald-700',
+    q: 'How long do cancellations or partner booking refunds take?',
+    a: 'Refunds are processed by the official airline, IRCTC, or stay partner under their checkout policy and typically credit back to your original payment method within 5–7 business days.'
+  },
+  {
+    category: 'agents',
+    categoryLabel: 'AI Agents',
+    badgeClass: 'bg-indigo-50 text-indigo-700',
+    q: 'How do my Profile & Settings preferences affect AI trip planning?',
+    a: 'Your saved travel pace, preferred stay tier, transport priority, and interests in Settings are stored with your session and automatically passed into your AI trip prompts.'
+  },
+  {
+    category: 'bookings',
+    categoryLabel: 'Bookings',
+    badgeClass: 'bg-blue-50 text-blue-700',
+    q: 'Does TripPlanner support large group sizes and long itineraries?',
+    a: 'Yes! Set anywhere from 1 to 999 travelers and multi-week date ranges right on the Home planner. Stay nights, transport fares, budget caps, and compact 3D waypoint beacons automatically scale to your group and duration.'
+  },
+  {
+    category: 'privacy',
+    categoryLabel: 'Account & Privacy',
+    badgeClass: 'bg-amber-50 text-amber-700',
+    q: 'Why do my Guest trips clear when I close the browser tab?',
+    a: 'Private (Zero-DB) mode intentionally avoids permanent databases so your travel activity disappears when the session ends. Create a password-protected account with a 10-digit mobile number anytime for persistent vault sync.'
+  },
+  {
+    category: 'agents',
+    categoryLabel: 'AI Agents',
+    badgeClass: 'bg-indigo-50 text-indigo-700',
+    q: 'Can the 3D Destination View render any city or unknown town?',
+    a: 'Yes! Besides bespoke landmarks (like temples in Ujjain, Eiffel Tower in Paris, or Burj Khalifa in Dubai), AI terrain tags classify mountains, beaches, riverfronts, heritage forts, forests, or plains so any location renders a matching 3D scene.'
+  },
+  {
+    category: 'privacy',
+    categoryLabel: 'Account & Privacy',
+    badgeClass: 'bg-amber-50 text-amber-700',
+    q: 'How do support tickets work and where are they saved?',
+    a: 'Submit the "Report an Issue" form below to generate a #TP-XXXX tracking reference immediately. Signed-in accounts sync tickets to your encrypted MongoDB profile; Guest sessions log them locally for your active session.'
+  }
+];
 
-  let firstMatch = null;
-  document.querySelectorAll('#faqList .faq-item').forEach((item) => {
-    const cats = (item.dataset.cat || '').split(/\s+/);
-    const show = cat === 'all' || cats.includes(cat);
-    item.style.display = show ? '' : 'none';
-    if (show && !firstMatch) firstMatch = item;
+let activeHelpFaqCategory = 'all';
+
+function updateFaqScrollHint() {
+  const listEl = document.getElementById('faqList');
+  const hintEl = document.getElementById('faqFadeHint');
+  if (!listEl || !hintEl) return;
+  const hasOverflow = listEl.scrollHeight > listEl.clientHeight + 6;
+  const atBottom = listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 12;
+  hintEl.style.opacity = hasOverflow && !atBottom ? '1' : '0';
+}
+
+function renderHelpFAQs() {
+  const searchInput = document.getElementById('faqSearchInput');
+  const clearBtn = document.getElementById('clearSearchBtn');
+  const rawQuery = searchInput ? searchInput.value.trim() : '';
+  const query = rawQuery.toLowerCase();
+
+  if (clearBtn) {
+    clearBtn.classList.toggle('hidden', rawQuery.length === 0);
+  }
+
+  const filtered = HELP_FAQ_DATA.filter((item) => {
+    const matchesCat = activeHelpFaqCategory === 'all' || item.category === activeHelpFaqCategory;
+    const matchesSearch =
+      !query ||
+      item.q.toLowerCase().includes(query) ||
+      item.a.toLowerCase().includes(query) ||
+      item.categoryLabel.toLowerCase().includes(query);
+    return matchesCat && matchesSearch;
   });
 
-  if (firstMatch && cat !== 'all') {
-    firstMatch.classList.add('open');
-    firstMatch.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const listEl = document.getElementById('faqList');
+  const emptyEl = document.getElementById('faqEmptyState');
+  const countBadge = document.getElementById('faqCountBadge');
+  const subtitle = document.getElementById('faqSubtitle');
+  if (!listEl) return;
+
+  if (countBadge) {
+    countBadge.innerText = `${filtered.length} ${filtered.length === 1 ? 'FAQ' : 'FAQs'}`;
   }
+
+  if (subtitle) {
+    if (activeHelpFaqCategory === 'all' && !query) {
+      subtitle.innerText = `Ordered by importance • ${HELP_FAQ_DATA.length} helpful answers across all topics`;
+    } else if (activeHelpFaqCategory !== 'all' && !query) {
+      const catNames = {
+        agents: 'AI Agents',
+        bookings: 'Bookings',
+        budget: 'Budget & Refunds',
+        privacy: 'Account & Privacy',
+      };
+      subtitle.innerText = `Filtered by topic: ${catNames[activeHelpFaqCategory] || 'All'}`;
+    } else {
+      subtitle.innerText = `Showing results for "${rawQuery}"`;
+    }
+  }
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '';
+    listEl.classList.add('hidden');
+    if (emptyEl) emptyEl.classList.remove('hidden');
+    const hintEl = document.getElementById('faqFadeHint');
+    if (hintEl) hintEl.style.opacity = '0';
+    return;
+  }
+
+  listEl.classList.remove('hidden');
+  if (emptyEl) emptyEl.classList.add('hidden');
+  listEl.innerHTML = filtered
+    .map(
+      (item) => `
+      <div class="faq-item border border-slate-200/90 rounded-2xl bg-white overflow-hidden transition-all" data-cat="${escapeHTML(item.category)}">
+        <button type="button" onclick="toggleFAQ(this)" class="w-full px-4 sm:px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50/80 transition focus:outline-none">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+            ${activeHelpFaqCategory === 'all' ? `<span class="inline-flex self-start px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${item.badgeClass}">${escapeHTML(item.categoryLabel)}</span>` : ''}
+            <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHTML(item.q)}</span>
+          </div>
+          <i class="fa-solid fa-chevron-down faq-chevron text-xs text-slate-400 shrink-0 transition-transform duration-200"></i>
+        </button>
+        <div class="faq-content px-4 sm:px-5">
+          <div class="faq-inner">
+            <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed pb-4 pt-3 border-t border-slate-100">${escapeHTML(item.a)}</p>
+          </div>
+        </div>
+      </div>`
+    )
+    .join('');
+
+  listEl.scrollTop = 0;
+  requestAnimationFrame(updateFaqScrollHint);
 }
 
 function toggleFAQ(btn) {
   btn.parentElement.classList.toggle('open');
+  setTimeout(updateFaqScrollHint, 320);
 }
 
-function searchFAQ() {
-  const q = (document.getElementById('helpSearchInput')?.value || '').trim().toLowerCase();
-  const resetBtn = document.getElementById('faqResetFilterBtn');
-  if (resetBtn) resetBtn.classList.toggle('hidden', !q);
-  document.querySelectorAll('#faqList .faq-item').forEach((item) => {
-    item.style.display = item.innerText.toLowerCase().includes(q) ? '' : 'none';
+function selectHelpFaqCategory(cat) {
+  activeHelpFaqCategory = cat || 'all';
+  document.querySelectorAll('#categoryPills .cat-pill').forEach((pill) => {
+    pill.classList.toggle('active', pill.dataset.cat === activeHelpFaqCategory);
   });
+  renderHelpFAQs();
 }
 
-function appendChat(text, sender) {
-  const box = document.getElementById('chatMessages');
-  if (!box) return;
-  const safeText = escapeHTML(text);
-  if (sender === 'user') {
-    box.insertAdjacentHTML(
-      'beforeend',
-      `<div class="flex justify-end">
-        <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs shadow-sm max-w-[85%]">${safeText}</div>
-      </div>`
-    );
-  } else {
-    box.insertAdjacentHTML(
-      'beforeend',
-      `<div class="flex items-start gap-2.5">
-        <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 text-xs"><i class="fa-solid fa-robot"></i></div>
-        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs text-slate-700 shadow-sm max-w-[85%]">${safeText}</div>
-      </div>`
-    );
-  }
-  box.scrollTop = box.scrollHeight;
+function resetHelpFaqFilters() {
+  const searchInput = document.getElementById('faqSearchInput');
+  if (searchInput) searchInput.value = '';
+  selectHelpFaqCategory('all');
 }
 
-async function sendQuickPrompt(prompt) {
-  if (!requireUserAiKey('Help AI Assistant')) return;
-  appendChat(prompt, 'user');
-  try {
-    const data = await window.TripPlannerAI.planTripWithBrowserAi({
-      userConfig: userAiState,
-      prompt,
-      fromName: getCity(activeOriginKey)?.name || '',
-      toName: getCity(activeDestKey)?.name || '',
-      days: getActivePlannerInputs().days,
-      travelers: getActivePlannerInputs().travelers,
-      budgetCap: getActivePlannerInputs().budgetCap,
-      agentPreferences: readAgentPreferencesFromDOM(),
-    });
-    if (data?.ok && data?.reply) {
-      appendChat(data.reply, 'ai');
-      return;
-    }
-    if (data?.authFailed || data?.missingKey) {
-      openProfileAiKeySection({ highlight: true, reason: data.error });
-      return;
-    }
-    appendChat(data?.error || 'Could not reach your AI provider from browser.', 'ai');
+function copySupportEmail() {
+  const email = 'support@tripplanner.ai';
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard
+      .writeText(email)
+      .then(() => showToast(`Copied ${email} to clipboard!`))
+      .catch(() => fallbackCopyEmail(email));
     return;
-  } catch {
-    // Fallback below
   }
-  appendChat(
-    'Open Profile Settings to verify your AI API key or use the 3D Explorer controls on Home!',
-    'ai'
-  );
+  fallbackCopyEmail(email);
 }
 
-function handleChatSubmit(e) {
-  e.preventDefault();
-  const input = document.getElementById('chatInput');
-  const val = input.value.trim();
-  if (!val) return;
-  input.value = '';
-  sendQuickPrompt(val);
+function fallbackCopyEmail(email) {
+  const el = document.createElement('textarea');
+  el.value = email;
+  el.setAttribute('readonly', '');
+  el.style.position = 'fixed';
+  el.style.opacity = '0';
+  document.body.appendChild(el);
+  el.select();
+  try {
+    document.execCommand('copy');
+    showToast(`Copied ${email} to clipboard!`);
+  } catch {
+    showToast(`Email: ${email}`);
+  }
+  document.body.removeChild(el);
+}
+
+function initHelpSupportPage() {
+  const listEl = document.getElementById('faqList');
+  if (listEl && !listEl.dataset.scrollBound) {
+    listEl.addEventListener('scroll', updateFaqScrollHint);
+    listEl.dataset.scrollBound = '1';
+  }
+  if (!window.__helpResizeBound) {
+    window.addEventListener('resize', updateFaqScrollHint);
+    window.__helpResizeBound = true;
+  }
+  renderHelpFAQs();
 }
 
 async function submitTicket(e) {
   e.preventDefault();
   const catEl = document.getElementById('ticketCategorySelect');
   const tripEl = document.getElementById('ticketTripSelect');
+  const customRefEl = document.getElementById('ticketCustomRefInput');
   const subjectEl = document.getElementById('ticketSubjectInput');
   const descEl = document.getElementById('ticketDescInput');
 
-  const category = catEl?.value || 'Booking Help';
+  const category = catEl?.value || 'AI Agents & Planning';
   const tripRef = tripEl?.value || 'general';
-  const tripLabel = tripEl?.options?.[tripEl.selectedIndex]?.text || 'General Inquiry';
+  const customNote = (customRefEl?.value || '').trim();
+  const selectedLabel = tripEl?.options?.[tripEl.selectedIndex]?.text || 'General Inquiry';
+  const tripLabel =
+    tripRef === 'general' && customNote
+      ? customNote
+      : customNote
+        ? `${selectedLabel} — ${customNote}`
+        : selectedLabel;
   const subject = subjectEl?.value.trim() || 'Trip Support Request';
   const description = descEl?.value.trim() || '';
-  const ticketId = `TP-${Math.floor(4000 + Math.random() * 5999)}`;
+  const ticketId = `TP-${Math.floor(1000 + Math.random() * 9000)}`;
 
   const ticket = {
     ticketId,
@@ -6526,11 +6748,22 @@ async function submitTicket(e) {
     // Offline/session fallback already saved
   }
 
+  const refEl = document.getElementById('generatedRefId');
+  const noteEl = document.getElementById('issuePersistNote');
+  const confirmEl = document.getElementById('issueConfirmation');
+  if (refEl) refEl.innerText = `#${ticketId}`;
+  if (noteEl) {
+    noteEl.innerText = savedToDb
+      ? 'Saved to your encrypted MongoDB vault. Our team will reply within ~2 hours.'
+      : 'Logged for your active session. Our team will get back to you within ~2 hours.';
+  }
+  if (confirmEl) confirmEl.classList.remove('hidden');
+
   e.target.reset();
   showToast(
     savedToDb
-      ? `Support ticket #${ticketId} saved to MongoDB! Reply within 2 hours.`
-      : `Support ticket #${ticketId} logged! We will reply within 2 hours.`
+      ? `Issue #${ticketId} saved to MongoDB! Reply within ~2 hours.`
+      : `Issue #${ticketId} submitted! We will reply within ~2 hours.`
   );
 }
 
@@ -7026,6 +7259,7 @@ document.addEventListener('DOMContentLoaded', () => {
   refreshSavedCounts();
   applyTripFilters();
   bindSavedCardClicks();
+  initHelpSupportPage();
   initFloatingAiDrag();
   initCard3DTilt();
   syncActiveRouteTo3DGlobe();

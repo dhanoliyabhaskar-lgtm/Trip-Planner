@@ -822,16 +822,67 @@ function createHeroGlobe() {
   controls.rotateSpeed = 0.65;
   controls.autoRotate = false;
 
-  // Pause idle sway when user manually explores the globe
+  // Pause auto-spin when user clicks/drags/zooms the globe, and smoothly resume after 10s idle
+  const AUTO_SPIN_RESUME_DELAY_MS = 10000;
   let userDragging = false;
   let userInteracted = false;
+  let autoSpinResumeTimer = null;
+
+  function pauseAutoSpinAndScheduleResume(onlyIfNotDragging = true) {
+    userInteracted = true;
+    if (autoSpinResumeTimer) {
+      clearTimeout(autoSpinResumeTimer);
+      autoSpinResumeTimer = null;
+    }
+    if (!onlyIfNotDragging || !userDragging) {
+      autoSpinResumeTimer = setTimeout(() => {
+        autoSpinResumeTimer = null;
+        if (!userDragging) {
+          userInteracted = false;
+        }
+      }, AUTO_SPIN_RESUME_DELAY_MS);
+    }
+  }
+
   controls.addEventListener('start', () => {
     userDragging = true;
     userInteracted = true;
+    if (autoSpinResumeTimer) {
+      clearTimeout(autoSpinResumeTimer);
+      autoSpinResumeTimer = null;
+    }
   });
   controls.addEventListener('end', () => {
     userDragging = false;
+    pauseAutoSpinAndScheduleResume(true);
   });
+  canvas.addEventListener(
+    'pointerdown',
+    () => {
+      userInteracted = true;
+      if (autoSpinResumeTimer) {
+        clearTimeout(autoSpinResumeTimer);
+        autoSpinResumeTimer = null;
+      }
+    },
+    { passive: true }
+  );
+  canvas.addEventListener(
+    'pointerup',
+    () => {
+      if (!userDragging) {
+        pauseAutoSpinAndScheduleResume(true);
+      }
+    },
+    { passive: true }
+  );
+  canvas.addEventListener(
+    'wheel',
+    () => {
+      pauseAutoSpinAndScheduleResume(false);
+    },
+    { passive: true }
+  );
 
   // Soft studio + planetary rim lighting (no harsh specular hotspot)
   scene.add(new THREE.AmbientLight(0xcbd5e1, 1.55));
@@ -1269,6 +1320,7 @@ function createHeroGlobe() {
   }
 
   function stepZoom(delta) {
+    pauseAutoSpinAndScheduleResume(true);
     const currentDist = camera.position.length();
     const nextDist = Math.max(MIN_STATE_DIST, Math.min(MAX_EARTH_DIST, currentDist + delta));
     targetCamPos = camera.position.clone().normalize().multiplyScalar(nextDist);
@@ -1303,6 +1355,7 @@ function createHeroGlobe() {
   const planeNext = new THREE.Vector3();
   const reduced = isReducedMotion();
   let heroVisible = true;
+  let prevRenderTime = 0;
 
   const observer = new IntersectionObserver((entries) => {
     heroVisible = entries[0]?.isIntersecting ?? true;
@@ -1311,9 +1364,14 @@ function createHeroGlobe() {
 
   function render(time) {
     const pageHome = document.getElementById('page-home');
-    if (!heroVisible || !pageHome || !pageHome.classList.contains('active')) return;
+    if (!heroVisible || !pageHome || !pageHome.classList.contains('active')) {
+      prevRenderTime = time;
+      return;
+    }
     if (!resizeIfNeeded()) return;
 
+    const dt = prevRenderTime ? Math.min(0.05, Math.max(0, (time - prevRenderTime) * 0.001)) : 0.016;
+    prevRenderTime = time;
     const t = time * 0.001;
 
     if (targetCamPos && !userDragging) {
@@ -1328,9 +1386,14 @@ function createHeroGlobe() {
       cloudShell.rotation.y = t * 0.018;
       if (!userInteracted) {
         if (!activeOriginKey && !activeRouteKey) {
-          globeGroup.rotation.y = t * 0.055;
+          globeGroup.rotation.y += dt * 0.055;
         } else {
-          globeGroup.rotation.y = Math.sin(t * 0.35) * 0.055;
+          const twoPi = Math.PI * 2;
+          let curY = ((globeGroup.rotation.y % twoPi) + twoPi) % twoPi;
+          if (curY > Math.PI) curY -= twoPi;
+          globeGroup.rotation.y = curY;
+          const desiredSway = Math.sin(t * 0.35) * 0.055;
+          globeGroup.rotation.y += (desiredSway - globeGroup.rotation.y) * Math.min(1, dt * 3.5);
         }
       }
 

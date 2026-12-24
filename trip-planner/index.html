@@ -932,176 +932,212 @@
       <!-- ======================================================== -->
       <!-- PAGE 5: HELP & SUPPORT                                    -->
       <!-- ======================================================== -->
-      <section id="page-help" class="page-section">
-        <!-- Scenic Header Banner with Search Bar -->
-        <div class="relative rounded-[22px] overflow-hidden shadow-lg mb-6">
+      <section id="page-help" class="page-section space-y-6">
+        <!-- 1. Scenic Hero Banner with Live Search -->
+        <div class="relative rounded-[24px] overflow-hidden shadow-xl">
           <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1600&q=80" alt="Help Banner" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'" />
-          <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-indigo-950/80"></div>
-          <div class="relative px-6 sm:px-10 py-10 text-center max-w-2xl mx-auto">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Help &amp; Support</h1>
-            <p class="text-slate-300 text-xs sm:text-sm mt-1.5 mb-5">How can we help you plan smarter? Search guides, FAQs, or ask our AI assistant</p>
+          <div class="absolute inset-0 bg-gradient-to-r from-[#090F21]/95 via-[#0C152E]/85 to-[#312E81]/80"></div>
+          <div class="relative px-5 sm:px-10 py-9 sm:py-12 text-center max-w-2xl mx-auto">
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Help &amp; Support</h1>
+            <p class="text-slate-300 text-xs sm:text-sm mt-2 mb-6 leading-relaxed">
+              Find clear answers about AI agents, 3D visuals, bookings, budgets, and privacy—or report an issue directly to our team.
+            </p>
             <div class="relative">
               <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input id="helpSearchInput" oninput="searchFAQ()" type="text" placeholder="Search guides, FAQs, or agent help..." class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white text-slate-800 text-sm font-medium shadow-xl focus:outline-none focus:ring-4 focus:ring-indigo-500/30" />
+              <input id="faqSearchInput" oninput="renderHelpFAQs()" type="text" placeholder="Search FAQs, 3D views, bookings, budgets, or privacy..." class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white text-slate-800 text-sm font-medium shadow-2xl focus:outline-none focus:ring-4 focus:ring-indigo-500/35" />
+              <button type="button" id="clearSearchBtn" onclick="resetHelpFaqFilters()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs transition" title="Clear search" aria-label="Clear search">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- 4 Quick Help Category Cards (Filter FAQs by Category) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-          <button type="button" onclick="filterFAQCategory('agents')" class="tp-card tp-card-interactive card-3d p-5 text-left">
-            <div class="icon-3d w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-robot"></i></div>
-            <h3 class="text-sm font-bold text-slate-900">Getting Started with AI Agents</h3>
-            <p class="text-xs text-slate-500 mt-1">Learn how our 4 agents collaborate on your trip.</p>
-          </button>
-          <button type="button" onclick="filterFAQCategory('bookings')" class="tp-card tp-card-interactive card-3d p-5 text-left">
-            <div class="icon-3d w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-ticket"></i></div>
-            <h3 class="text-sm font-bold text-slate-900">Bookings &amp; Cancellations</h3>
-            <p class="text-xs text-slate-500 mt-1">Manage train, flight, and hotel reservations.</p>
-          </button>
-          <button type="button" onclick="filterFAQCategory('budget')" class="tp-card tp-card-interactive card-3d p-5 text-left">
-            <div class="icon-3d w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-wallet"></i></div>
-            <h3 class="text-sm font-bold text-slate-900">Budget &amp; Refund Help</h3>
-            <p class="text-xs text-slate-500 mt-1">Track buffers, category budgets, and refund timelines.</p>
-          </button>
-          <button type="button" onclick="filterFAQCategory('privacy')" class="tp-card tp-card-interactive card-3d p-5 text-left">
-            <div class="icon-3d w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-shield-halved"></i></div>
-            <h3 class="text-sm font-bold text-slate-900">Account &amp; Privacy</h3>
-            <p class="text-xs text-slate-500 mt-1">AES-256 encryption, Zero-DB privacy, and preferences.</p>
-          </button>
+        <!-- 2. Frequently Asked Questions with Compact Filter Pills & Scrollable Container -->
+        <div class="tp-card p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Frequently Asked Questions</h2>
+              <p id="faqSubtitle" class="text-xs text-slate-500 mt-0.5">Ordered by importance across all topics</p>
+            </div>
+            <span id="faqCountBadge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">22 FAQs</span>
+          </div>
+
+          <!-- Compact Horizontal Category Filter Pills -->
+          <div class="flex flex-wrap items-center gap-2 mb-5 pb-4 border-b border-slate-100" id="categoryPills">
+            <button type="button" data-cat="all" onclick="selectHelpFaqCategory('all')" class="cat-pill active px-3.5 sm:px-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold focus:outline-none">
+              All
+            </button>
+            <button type="button" data-cat="agents" onclick="selectHelpFaqCategory('agents')" class="cat-pill px-3.5 sm:px-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold focus:outline-none">
+              AI Agents
+            </button>
+            <button type="button" data-cat="bookings" onclick="selectHelpFaqCategory('bookings')" class="cat-pill px-3.5 sm:px-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold focus:outline-none">
+              Bookings
+            </button>
+            <button type="button" data-cat="budget" onclick="selectHelpFaqCategory('budget')" class="cat-pill px-3.5 sm:px-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold focus:outline-none">
+              Budget &amp; Refunds
+            </button>
+            <button type="button" data-cat="privacy" onclick="selectHelpFaqCategory('privacy')" class="cat-pill px-3.5 sm:px-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold focus:outline-none">
+              Account &amp; Privacy
+            </button>
+          </div>
+
+          <!-- Scrollable FAQ Items Container -->
+          <div class="relative">
+            <div id="faqList" class="faq-scroll max-h-[360px] overflow-y-auto pr-1.5 sm:pr-2 space-y-3"></div>
+
+            <!-- Subtle bottom fade hint when more FAQs are available below -->
+            <div id="faqFadeHint" class="faq-fade-hint pointer-events-none absolute inset-x-0 bottom-0 h-14 flex items-end justify-center pb-1.5 transition-opacity duration-200">
+              <span class="faq-fade-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50/95 border border-indigo-100 text-indigo-700 text-[11px] font-bold shadow-sm">
+                <i class="fa-solid fa-angles-down text-[10px]"></i> Scroll to see more FAQs
+              </span>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="faqEmptyState" class="hidden py-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-xl">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800">No matching questions found</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Try another keyword or reset your filters to view all FAQs.</p>
+            <button type="button" onclick="resetHelpFaqFilters()" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+              Clear Search
+            </button>
+          </div>
         </div>
 
-        <!-- Live AI Support Chat + FAQ & Ticket Grid -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <!-- Left: FAQ Accordions + Ticket Form -->
-          <div class="xl:col-span-7 space-y-6 min-w-0">
-            <!-- FAQ Accordion -->
-            <div class="tp-card p-6">
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <h2 class="text-base font-extrabold text-slate-900">Frequently Asked Questions</h2>
-                <button type="button" id="faqResetFilterBtn" onclick="filterFAQCategory('all')" class="hidden text-xs font-bold text-cyan-400 hover:underline">Show All FAQs</button>
-              </div>
-              <div class="space-y-3" id="faqList">
-                <div class="faq-item open border border-slate-200 rounded-2xl overflow-hidden" data-cat="agents">
-                  <button type="button" onclick="toggleFAQ(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 bg-slate-50/70 hover:bg-slate-100/70 transition">
-                    <span class="text-xs sm:text-sm font-bold text-slate-800">How do the 4 AI agents communicate with each other?</span>
-                    <i class="fa-solid fa-chevron-down faq-chevron text-xs text-slate-400"></i>
+        <!-- 3. Balanced 2-Column Contact Info & Report an Issue Form -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Column: Direct Support & Privacy Note -->
+          <div class="lg:col-span-5 space-y-4 min-w-0">
+            <div class="tp-card p-5 sm:p-6">
+              <h2 class="text-base font-extrabold text-slate-900 mb-1">Contact Support</h2>
+              <p class="text-xs text-slate-500 mb-5">Prefer reaching out directly? Our team is happy to help.</p>
+
+              <div class="space-y-3.5">
+                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                  <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                    <i class="fa-regular fa-envelope"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[11px] font-bold text-slate-400 uppercase">Email Us</div>
+                    <div class="text-sm font-bold text-slate-800 truncate">support@tripplanner.ai</div>
+                  </div>
+                  <button type="button" onclick="copySupportEmail()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 text-[11px] font-bold transition shrink-0">
+                    Copy
                   </button>
-                  <div class="faq-content px-4">
-                    <div class="faq-inner">
-                      <p class="text-xs text-slate-600 leading-relaxed py-3.5">The Budget Agent sets the spend ceiling first. Transport and Hotel Agents negotiate the best travel and stay rates within their share, and the Tourism Agent fills each day with optimized attractions while staying under the remaining budget buffer.</p>
-                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                  <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                    <i class="fa-regular fa-clock"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-bold text-slate-400 uppercase">Support Hours</div>
+                    <div class="text-sm font-bold text-slate-800">9:00 AM – 9:00 PM IST</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Available all 7 days</div>
                   </div>
                 </div>
-                <div class="faq-item border border-slate-200 rounded-2xl overflow-hidden" data-cat="budget">
-                  <button type="button" onclick="toggleFAQ(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 bg-slate-50/70 hover:bg-slate-100/70 transition">
-                    <span class="text-xs sm:text-sm font-bold text-slate-800">How accurate are the estimated INR trip budgets?</span>
-                    <i class="fa-solid fa-chevron-down faq-chevron text-xs text-slate-400"></i>
-                  </button>
-                  <div class="faq-content px-4">
-                    <div class="faq-inner">
-                      <p class="text-xs text-slate-600 leading-relaxed py-3.5">Our estimates split total cost across 7 categories (Intercity Transport, Stay, Food, Local Cab, Sightseeing, Shopping, and Emergency Buffer). Open any trip's Sidebar → Budget tab to adjust every category slider live.</p>
-                    </div>
+
+                <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-100">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-bolt"></i>
                   </div>
-                </div>
-                <div class="faq-item border border-slate-200 rounded-2xl overflow-hidden" data-cat="bookings privacy">
-                  <button type="button" onclick="toggleFAQ(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 bg-slate-50/70 hover:bg-slate-100/70 transition">
-                    <span class="text-xs sm:text-sm font-bold text-slate-800">Can I download my itinerary &amp; control privacy settings?</span>
-                    <i class="fa-solid fa-chevron-down faq-chevron text-xs text-slate-400"></i>
-                  </button>
-                  <div class="faq-content px-4">
-                    <div class="faq-inner">
-                      <p class="text-xs text-slate-600 leading-relaxed py-3.5">Yes! Open any trip in "My Trips" or the Home dashboard and click "Download Itinerary PDF" or "Download PDF" to save a colorful offline PDF copy. Manage Private Zero-DB vs encrypted MongoDB vault settings anytime under Settings → Bookings &amp; Security.</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="faq-item border border-slate-200 rounded-2xl overflow-hidden" data-cat="bookings budget">
-                  <button type="button" onclick="toggleFAQ(this)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 bg-slate-50/70 hover:bg-slate-100/70 transition">
-                    <span class="text-xs sm:text-sm font-bold text-slate-800">What happens if I need to cancel or change a booking?</span>
-                    <i class="fa-solid fa-chevron-down faq-chevron text-xs text-slate-400"></i>
-                  </button>
-                  <div class="faq-content px-4">
-                    <div class="faq-inner">
-                      <p class="text-xs text-slate-600 leading-relaxed py-3.5">Click the Trip &amp; Booking Tracker (ticket icon) on your trip card in My Trips to record your transport mode, stay choice, or cancel/restore a planned trip. Live hotel partner sync will connect with the upcoming hotel module.</p>
-                    </div>
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-bold text-emerald-700 uppercase">Typical Response</div>
+                    <div class="text-sm font-bold text-emerald-900">Within ~2 Hours</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Raise a Support Ticket Card -->
-            <div class="tp-card p-6">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <div>
-                  <h2 class="text-base font-extrabold text-slate-900">Raise a Support Ticket</h2>
-                  <p class="text-xs text-slate-500">Email: <span class="font-semibold text-indigo-600">support@tripplanner.ai</span> • Hours: 9 AM – 9 PM IST</p>
+            <!-- Dual-Mode Privacy & Vault Security Card -->
+            <div class="rounded-[22px] p-5 bg-gradient-to-br from-[#0C152E] to-[#1E2952] text-white shadow-lg border border-white/10">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-shield-halved"></i>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">Avg reply: ~2 hrs</span>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-extrabold">Dual-Mode Privacy &amp; Vault Security</h3>
+                  <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                    Use <span class="font-semibold text-white">Guest (Zero-DB)</span> mode so trips &amp; keys stay strictly in your browser tab, or sign in with salted passwords &amp; <span class="font-semibold text-emerald-300">AES-256 encrypted</span> storage in your MongoDB vault.
+                  </p>
+                </div>
               </div>
-              <form onsubmit="submitTicket(event)" class="space-y-3.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <select id="ticketCategorySelect" aria-label="Issue category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
-                    <option value="Booking Help">Issue Category: Booking Help</option>
-                    <option value="AI Agent Planning Issue">AI Agent Planning Issue</option>
-                    <option value="Budget & Refund">Budget &amp; Refund</option>
-                    <option value="Account & Billing">Account &amp; Billing</option>
+            </div>
+          </div>
+
+          <!-- Right Column: Report an Issue Form -->
+          <div class="lg:col-span-7 tp-card p-5 sm:p-7 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Report an Issue</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Tell us what went wrong and our team will look into it promptly.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">Tracked by ID</span>
+            </div>
+
+            <form id="issueForm" onsubmit="submitTicket(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="ticketCategorySelect" class="block text-xs font-bold text-slate-700 mb-1.5">Issue Category</label>
+                  <select id="ticketCategorySelect" aria-label="Issue category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-indigo-400 focus:bg-white transition">
+                    <option value="AI Agents & Planning">AI Agents &amp; Planning</option>
+                    <option value="Bookings & Cancellations">Bookings &amp; Cancellations</option>
+                    <option value="Budget & Refunds">Budget &amp; Refunds</option>
+                    <option value="3D View & PDF Export">3D View &amp; PDF Export</option>
+                    <option value="Account & Privacy">Account &amp; Privacy</option>
+                    <option value="Bug / UI Issue">Bug / UI Issue</option>
                   </select>
-                  <select id="ticketTripSelect" aria-label="Related trip" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+                </div>
+                <div>
+                  <label for="ticketTripSelect" class="block text-xs font-bold text-slate-700 mb-1.5">Related Trip / Plan</label>
+                  <select id="ticketTripSelect" aria-label="Related trip" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-indigo-400 focus:bg-white transition">
                     <option value="general">General Inquiry / Current Plan</option>
                   </select>
                 </div>
-                <input id="ticketSubjectInput" required type="text" placeholder="Subject (e.g., Need help modifying train date)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-indigo-400" />
-                <textarea id="ticketDescInput" required rows="3" placeholder="Describe your issue..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-indigo-400"></textarea>
-                <button type="submit" class="btn-gradient px-5 py-2.5 rounded-xl text-white text-xs font-bold flex items-center gap-2">
-                  <i class="fa-solid fa-paper-plane"></i> Submit Ticket
+              </div>
+
+              <div>
+                <label for="ticketCustomRefInput" class="block text-xs font-bold text-slate-700 mb-1.5">Route or Plan Reference <span class="font-medium text-slate-400">(Optional)</span></label>
+                <input id="ticketCustomRefInput" type="text" placeholder="e.g., Indore → Ujjain or Delhi → Manali" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-indigo-400 focus:bg-white transition" />
+              </div>
+
+              <div>
+                <label for="ticketSubjectInput" class="block text-xs font-bold text-slate-700 mb-1.5">Subject</label>
+                <input id="ticketSubjectInput" required type="text" placeholder="Brief summary of the issue" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-indigo-400 focus:bg-white transition" />
+              </div>
+
+              <div>
+                <label for="ticketDescInput" class="block text-xs font-bold text-slate-700 mb-1.5">Describe the Issue</label>
+                <textarea id="ticketDescInput" required rows="4" placeholder="Share any helpful details so we can resolve it quickly..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:border-indigo-400 focus:bg-white transition resize-none"></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <span class="text-[11px] text-slate-400"><i class="fa-solid fa-lock mr-1"></i>Your message is kept private</span>
+                <button type="submit" class="btn-gradient px-6 py-3 rounded-xl text-white text-sm font-bold flex items-center gap-2">
+                  <i class="fa-solid fa-paper-plane text-xs"></i> Submit Issue
                 </button>
-              </form>
-              <div id="submittedTicketsList" class="mt-4 space-y-2 hidden"></div>
+              </div>
+            </form>
+
+            <!-- Inline Confirmation Banner -->
+            <div id="issueConfirmation" class="hidden mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-check"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h4 class="text-sm font-extrabold text-emerald-900">Issue reported successfully!</h4>
+                <p class="text-xs text-emerald-700 mt-0.5">
+                  Reference ID: <span id="generatedRefId" class="font-extrabold">#TP-4821</span>. <span id="issuePersistNote">Our team will get back to you within ~2 hours.</span>
+                </p>
+              </div>
+              <button type="button" onclick="document.getElementById('issueConfirmation').classList.add('hidden')" class="text-emerald-600 hover:text-emerald-900 text-xs font-bold shrink-0">Dismiss</button>
             </div>
-          </div>
 
-          <!-- Right: Live AI Support Chat Widget -->
-          <div class="xl:col-span-5 min-w-0">
-            <div class="tp-card overflow-hidden flex flex-col h-[460px] sm:h-[520px] xl:sticky xl:top-24">
-              <div class="bg-[#0f1a38] text-white px-5 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-xl logo-gradient flex items-center justify-center">
-                    <i class="fa-solid fa-robot text-sm"></i>
-                  </div>
-                  <div>
-                    <div class="text-sm font-bold leading-none">TripPlanner AI Assistant</div>
-                    <div class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1.5">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 agent-dot"></span> Online • Instant Replies
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Messages Container -->
-              <div id="chatMessages" class="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/50">
-                <div class="flex items-start gap-2.5">
-                  <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 text-xs"><i class="fa-solid fa-robot"></i></div>
-                  <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs text-slate-700 shadow-sm max-w-[85%]">
-                    Hi Traveler! I'm your TripPlanner AI Support Assistant. Ask me anything about our 4 AI agents, 3D route explorer, budgets, or bookings.
-                  </div>
-                </div>
-              </div>
-
-              <!-- Quick Prompts -->
-              <div class="px-4 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
-                <button type="button" onclick="sendQuickPrompt('How do the 4 AI agents communicate?')" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[10px] font-bold transition">How do the 4 AI agents communicate?</button>
-                <button type="button" onclick="sendQuickPrompt('Can I change my budget mid-plan?')" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[10px] font-bold transition">Can I change my budget mid-plan?</button>
-                <button type="button" onclick="sendQuickPrompt('How to cancel a train booking?')" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-[10px] font-bold transition">How to cancel a train booking?</button>
-              </div>
-
-              <!-- Chat Input -->
-              <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
-                <input id="chatInput" type="text" placeholder="Type your question..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
-                <button type="submit" aria-label="Send message" class="btn-gradient w-10 h-10 rounded-xl text-white flex items-center justify-center shrink-0">
-                  <i class="fa-solid fa-paper-plane text-xs"></i>
-                </button>
-              </form>
-            </div>
+            <!-- Saved / Logged Tickets History -->
+            <div id="submittedTicketsList" class="mt-4 space-y-2.5 hidden"></div>
           </div>
         </div>
       </section>
