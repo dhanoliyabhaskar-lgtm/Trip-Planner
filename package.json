@@ -1,0 +1,12 @@
+{
+  "name": "voya3d-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D Multi-Modal Travel Booking (Bus, Train, Flight) with Gemini AI Concierge & Hardened Backend",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend test"
+  }
+}
