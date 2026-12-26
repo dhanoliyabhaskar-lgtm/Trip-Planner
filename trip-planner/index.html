@@ -1159,19 +1159,19 @@
             <p id="terrainModalSub" class="text-[11px] text-cyan-300 truncate">Step 1: Origin → Destination Route • Click Next for Destination 3D Scene</p>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="w-full sm:w-auto flex flex-wrap items-center justify-end gap-2 min-w-0 max-w-full">
           <!-- Step 1 / Step 2 Switcher -->
-          <button type="button" id="terrainStep1Btn" onclick="window.TripPlanner3D?.setTerrainViewMode('route')" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs font-bold flex items-center gap-1.5 transition">
+          <button type="button" id="terrainStep1Btn" onclick="window.TripPlanner3D?.setTerrainViewMode('route')" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
             <i class="fa-solid fa-map-location-dot text-[11px]"></i> 1. Route View
           </button>
-          <button type="button" id="terrainNextStepBtn" onclick="window.TripPlanner3D?.setTerrainViewMode('destination')" class="btn-gradient px-3.5 py-1.5 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 shadow-lg transition">
+          <button type="button" id="terrainNextStepBtn" onclick="window.TripPlanner3D?.setTerrainViewMode('destination')" class="btn-gradient px-3 sm:px-3.5 py-1.5 rounded-xl text-white text-xs font-bold flex items-center gap-1.5 shadow-lg transition shrink-0">
             <span id="terrainNextStepLabel">Next: Destination 3D</span>
             <i class="fa-solid fa-arrow-right text-[10px]"></i>
           </button>
-          <div id="terrainDayButtons" class="hidden items-center gap-1.5 max-w-full sm:max-w-[340px] lg:max-w-[520px] overflow-x-auto py-0.5"></div>
-          <button type="button" aria-label="Close 3D terrain explorer" onclick="close3DTerrainModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+          <button type="button" aria-label="Close 3D terrain explorer" onclick="close3DTerrainModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition shrink-0 sm:order-last">
             <i class="fa-solid fa-xmark"></i>
           </button>
+          <div id="terrainDayButtons" class="hidden items-center gap-1.5 w-full sm:w-auto min-w-0 max-w-full sm:max-w-[340px] lg:max-w-[520px] overflow-x-auto py-0.5"></div>
         </div>
       </div>
 
