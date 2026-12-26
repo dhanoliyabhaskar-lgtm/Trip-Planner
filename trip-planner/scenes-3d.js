@@ -824,7 +824,6 @@ function createHeroGlobe() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  applyStudioPbrEnvironment(renderer, scene, 0.48);
   const camera = new THREE.PerspectiveCamera(40, 2, 0.1, 100);
 
   // Start looking cleanly at India with full round Earth visible
@@ -832,7 +831,7 @@ function createHeroGlobe() {
   const MIN_STATE_DIST = 3.15; // Strict state-level zoom cap (prevents single-city street zoom)
   const MAX_EARTH_DIST = 8.6;  // Full globe visible in space
   const DEFAULT_FULL_DIST = MAX_EARTH_DIST; // Start 100% zoomed out by default
-  const ROUTE_VIEW_DIST = 4.65;
+  const ROUTE_VIEW_DIST = 5.45;
 
   const indiaDir = latLonToVector3(23.5, 80.5, 1).normalize();
   camera.position.copy(indiaDir.clone().multiplyScalar(DEFAULT_FULL_DIST));
@@ -910,9 +909,9 @@ function createHeroGlobe() {
     { passive: true }
   );
 
-  // Soft studio + planetary rim lighting + shadow casting key sunlight
-  scene.add(new THREE.AmbientLight(0xcbd5e1, 1.35));
-  const dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.75);
+  // Space sunlight + planetary rim lighting + crisp shadow casting key sun
+  scene.add(new THREE.AmbientLight(0x94a3b8, 0.95));
+  const dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.55);
   dirLight.position.set(8, 6, 3);
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.set(1024, 1024);
@@ -924,7 +923,7 @@ function createHeroGlobe() {
   dirLight.shadow.camera.bottom = -3.6;
   dirLight.shadow.bias = -0.0005;
   scene.add(dirLight);
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.45);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.15);
   rimLight.position.set(-7, -3, -6);
   scene.add(rimLight);
 
@@ -934,25 +933,23 @@ function createHeroGlobe() {
 
   const earthGeo = new THREE.SphereGeometry(R, 72, 54);
   const earthMaps = createEarthSurfaceMaps(DESTINATIONS, CONTINENT_POLYGONS);
-  const earthMat = new THREE.MeshPhysicalMaterial({
+  const earthMat = new THREE.MeshStandardMaterial({
     map: earthMaps.map,
     bumpMap: earthMaps.bumpMap,
-    bumpScale: 0.048,
+    bumpScale: 0.05,
     roughnessMap: earthMaps.roughnessMap,
     emissiveMap: earthMaps.emissiveMap,
     emissive: new THREE.Color(0x38bdf8),
-    emissiveIntensity: 1.25,
-    metalness: 0.16,
-    roughness: 0.72,
-    clearcoat: 0.28,
-    clearcoatRoughness: 0.28,
+    emissiveIntensity: 0.85,
+    metalness: 0.12,
+    roughness: 0.86,
   });
   const earthMesh = new THREE.Mesh(earthGeo, earthMat);
   earthMesh.castShadow = true;
   earthMesh.receiveShadow = true;
   globeGroup.add(earthMesh);
 
-  // Subtle stylized translucent cloud wisps shell
+  // Delicate stylized translucent cloud wisps shell
   const cloudCanvas = document.createElement('canvas');
   cloudCanvas.width = 512;
   cloudCanvas.height = 256;
@@ -973,13 +970,13 @@ function createHeroGlobe() {
   const cloudTex = new THREE.CanvasTexture(cloudCanvas);
   cloudTex.colorSpace = THREE.SRGBColorSpace;
   const cloudShell = new THREE.Mesh(
-    new THREE.SphereGeometry(R * 1.022, 48, 32),
-    new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, opacity: 0.55, depthWrite: false })
+    new THREE.SphereGeometry(R * 1.02, 48, 32),
+    new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, opacity: 0.24, depthWrite: false })
   );
   globeGroup.add(cloudShell);
 
-  // Smooth BackSide Fresnel Atmospheric Halo (fades to 0 at outer rim)
-  const atmosGeo = new THREE.SphereGeometry(R * 1.14, 48, 32);
+  // Crisp BackSide Fresnel Atmospheric Rim Halo
+  const atmosGeo = new THREE.SphereGeometry(R * 1.11, 48, 32);
   const atmosMat = new THREE.ShaderMaterial({
     vertexShader: `
       varying vec3 vNormal;
@@ -997,8 +994,8 @@ function createHeroGlobe() {
       void main() {
         vec3 viewDir = normalize(vViewPos);
         float edge = clamp(-dot(vNormal, viewDir), 0.0, 1.0);
-        float glow = pow(edge, 2.8) * 1.75;
-        gl_FragColor = vec4(0.22, 0.74, 0.98, clamp(glow, 0.0, 0.85));
+        float glow = pow(edge, 3.8) * 1.15;
+        gl_FragColor = vec4(0.22, 0.74, 0.98, clamp(glow, 0.0, 0.55));
       }
     `,
     blending: THREE.AdditiveBlending,
@@ -1009,13 +1006,13 @@ function createHeroGlobe() {
   globeGroup.add(new THREE.Mesh(atmosGeo, atmosMat));
 
   // Tilted HDR glowing orbital ring around Earth
-  const orbitRingGeo = new THREE.TorusGeometry(R * 1.28, 0.009, 12, 120);
+  const orbitRingGeo = new THREE.TorusGeometry(R * 1.28, 0.008, 12, 120);
   const orbitRingMat = new THREE.MeshStandardMaterial({
     color: 0x38bdf8,
     emissive: 0x38bdf8,
-    emissiveIntensity: 1.35,
+    emissiveIntensity: 0.95,
     transparent: true,
-    opacity: 0.45,
+    opacity: 0.35,
   });
   const orbitRing = new THREE.Mesh(orbitRingGeo, orbitRingMat);
   orbitRing.rotation.x = Math.PI * 0.42;
@@ -1024,14 +1021,14 @@ function createHeroGlobe() {
 
   // Lightweight InstancedMesh surface rings under destination beacons (low count <= 48)
   const MAX_GLOBE_RING_INSTANCES = 48;
-  const surfaceRingGeo = new THREE.RingGeometry(0.038, 0.056, 18);
+  const surfaceRingGeo = new THREE.RingGeometry(0.032, 0.048, 18);
   const surfaceRingMat = new THREE.MeshStandardMaterial({
     color: 0x38bdf8,
     emissive: 0x38bdf8,
-    emissiveIntensity: 1.15,
+    emissiveIntensity: 0.65,
     side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.68,
   });
   const globeBeaconRings = new THREE.InstancedMesh(surfaceRingGeo, surfaceRingMat, MAX_GLOBE_RING_INSTANCES);
   globeBeaconRings.count = 0;
@@ -1046,9 +1043,9 @@ function createHeroGlobe() {
   heroWake.points.material.size = 0.12;
 
   const bloomPipeline = createSelectiveBloomPipeline(renderer, scene, camera, {
-    strength: 0.42,
-    radius: 0.48,
-    threshold: 1.05,
+    strength: 0.36,
+    radius: 0.36,
+    threshold: 1.18,
     transparentBackground: true,
   });
 
@@ -1187,12 +1184,12 @@ function createHeroGlobe() {
 
     const colHex = d.color || 0x38bdf8;
     const pinMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.032, 14, 14),
+      new THREE.SphereGeometry(0.025, 14, 14),
       new THREE.MeshStandardMaterial({
         color: colHex,
         emissive: colHex,
-        emissiveIntensity: 1.55,
-        roughness: 0.25,
+        emissiveIntensity: 0.65,
+        roughness: 0.3,
       })
     );
     pinMesh.position.copy(pos);
@@ -2435,7 +2432,7 @@ function createTerrainExplorer() {
       );
       lhBase.position.set(1.5, 2.3, -1.5);
       root.add(lhBase);
-      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.64, 1.2, 14), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.45 }));
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.67, 1.05, 14), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.45 }));
       stripe.position.set(1.5, 2.0, -1.5);
       root.add(stripe);
       const lantern = new THREE.Mesh(

@@ -604,7 +604,8 @@ export function createSelectiveBloomPipeline(renderer, scene, camera, options = 
         vec4 bloomed = texture2D(tDiffuse, vUv);
         float rawPeak = max(max(baseTex.r, baseTex.g), baseTex.b);
         float bloomPeak = max(max(bloomed.r, bloomed.g), bloomed.b);
-        float haloAlpha = clamp((bloomPeak - rawPeak) * 1.45, 0.0, 0.92);
+        float deltaGlow = max(0.0, bloomPeak - rawPeak);
+        float haloAlpha = smoothstep(0.02, 0.28, deltaGlow) * 0.88;
         float outAlpha = clamp(max(baseTex.a, haloAlpha), 0.0, 1.0);
         gl_FragColor = vec4(bloomed.rgb, outAlpha);
       }

@@ -247,6 +247,8 @@ textarea:focus-visible {
   height: 100%;
   cursor: grab;
   touch-action: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000000 7%, #000000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000000 7%, #000000 100%);
 }
 
 #hero3dCanvas:active {
